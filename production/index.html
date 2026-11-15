@@ -326,8 +326,8 @@ main{padding:6px 14px 16px;max-width:640px;margin:0 auto;}
   .print-sheet.show .report-range,.print-sheet.show .section-title{color:#333;}
 }
 </style>
-<link rel="stylesheet" href="nipos.css?v=20261025c">
-<link rel="stylesheet" href="layouts.css?v=20261025c">
+<link rel="stylesheet" href="nipos.css?v=20261115d">
+<link rel="stylesheet" href="layouts.css?v=20261115d">
 </head>
 <body>
 
@@ -463,6 +463,7 @@ main{padding:6px 14px 16px;max-width:640px;margin:0 auto;}
         <div style="display:flex;gap:8px;flex:0 0 auto;">
           <button class="btn btn-ghost" id="switchVenueBtn" hidden>Switch venue</button>
           <button class="btn btn-ghost" id="themeToggleBtn" type="button">Light theme</button>
+          <a class="btn btn-ghost" href="app.html" data-app-home hidden>All apps</a>
           <button class="btn btn-ghost" id="accountSignOutBtn">Sign out</button>
         </div>
       </div>
@@ -738,6 +739,7 @@ main{padding:6px 14px 16px;max-width:640px;margin:0 auto;}
     <p id="loginMessage">Enter your PIN to start your shift.</p>
     <input type="password" inputmode="numeric" id="loginPinInput" placeholder="PIN" autocomplete="off">
     <button class="btn btn-accent btn-block" id="loginSubmitBtn">Sign in</button>
+    <a class="start-link" href="app.html">Open the NIPOS start screen</a>
   </div>
 </div>
 <div class="login-gate" id="venuePickerScreen" hidden>
@@ -763,7 +765,8 @@ main{padding:6px 14px 16px;max-width:640px;margin:0 auto;}
 </div>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.js"></script>
-<script src="db.js?v=20261025c"></script>
+<script src="db.js?v=20261115d"></script>
+<script src="nipos-app.js?v=20261115d"></script>
 <script>
 initTheme();
 hydrateIcons();
@@ -1133,7 +1136,7 @@ async function connectDb(){
   } catch (e) { dbNs = null; supabaseClient = null; }
   if (!dbNs) return;
   await restoreSession();
-  setInterval(() => { if (currentVenue) { pullState(PERSISTED_KEYS.filter(i => i.live)); pullRowStores(); checkLockdown(); } }, 1000);
+  setInterval(() => { if (currentVenue) { pullState(PERSISTED_KEYS.filter(i => i.live)); pullRowStores(); checkLockdown(); refreshIfDealsChanged(); } }, 1000);
   setInterval(() => { if (currentVenue) { loadCatalogueFromDb(); refreshCurrentVenue(); } }, 15000); // the catalogue rarely changes, no need to poll it every second
   setInterval(() => { if (currentVenue && currentUser) sendHeartbeat(currentUserId, currentUser.name); }, 45000);
 }
@@ -1311,6 +1314,17 @@ function activeDeals(){
   return venueDeals().filter(d => d.enabled !== false && (forced === true || dealInWindow(d)));
 }
 function isHappyHourNow(){ return activeDeals().length > 0; }
+// A deal switched off in Backend, or one whose times have ended, leaves the till straight away: the
+// "pricing is on" banner, the prices and the discount buttons are redrawn when the deals in force change.
+let dealsShown = null;
+function refreshIfDealsChanged(){
+  const now = JSON.stringify(activeDeals().map(d => [d.id, d.name, dealDescription(d)]));
+  if (dealsShown === null) { dealsShown = now; return; }
+  if (now === dealsShown) return;
+  dealsShown = now;
+  renderCartBar();
+  if (document.getElementById("cartSheet").classList.contains("show")) renderCartSheet();
+}
 const dealType = d => ["price", "multibuy", "bundle", "percent"].includes(d.type) ? d.type : "pair";
 const dealMoney = p => fmt(Math.max(0, Number(p) || 0));
 // An order line as a deal sees it: the product, its size or measure, the drink's own price (what a deal

@@ -8,6 +8,12 @@
 <link rel="icon" type="image/png" sizes="32x32" href="favicon-32x32.png">
 <link rel="icon" type="image/png" sizes="16x16" href="favicon-16x16.png">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
+<!-- Added to the Home Screen from here, Backend installs as the NIPOS app (its start screen). -->
+<link rel="manifest" href="manifest-app.json">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="NIPOS">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@500;600;700;800&family=Atkinson+Hyperlegible+Next:wght@400;500;600;700;800&display=swap">
 <style>
 :root{
@@ -81,6 +87,57 @@ input[type="text"],input[type="password"],input[type="number"],select{width:100%
 .nav-item{min-height:44px;font-size:14.5px;color:var(--text);}
 .nav-item:hover{background:var(--surface-2);}
 .nav-item.active{background:var(--sel-bg);color:var(--sel-ink);}
+.report-types{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:10px;margin:0 0 14px;}
+.report-type{display:flex;flex-direction:column;gap:4px;text-align:left;background:var(--surface);border:1px solid var(--border);border-radius:14px;padding:14px 16px;color:var(--text);font:inherit;cursor:pointer;min-height:44px;}
+.report-type strong{font-size:15px;}
+.report-type span{font-size:13px;color:var(--text-muted);line-height:1.35;}
+.report-type.on{border-color:var(--text);box-shadow:inset 0 0 0 2px var(--text);}
+.report-controls .check{display:flex;align-items:center;gap:10px;min-height:44px;font-size:14px;}
+.report-controls .check input{width:22px;height:22px;}
+.report-doc{display:grid;gap:16px;margin-top:16px;}
+.rp-head{display:flex;justify-content:space-between;align-items:flex-end;gap:12px;flex-wrap:wrap;}
+.rp-head h2{margin:0;font-size:22px;}
+.rp-head p{margin:2px 0 0;}
+.rp-tiles{margin:0;}
+.rp-sec{background:var(--surface);border:1px solid var(--border);border-radius:14px;padding:14px 16px;min-width:0;}
+.rp-sec h3{margin:0 0 8px;font-size:15px;}
+.rp-table th[scope="row"]{text-align:left;font-weight:700;}
+.rp-table td,.rp-table th{font-variant-numeric:tabular-nums;vertical-align:middle;}
+.rp-muted{color:var(--text-muted);}
+.rp-chg{font-weight:800;white-space:nowrap;}
+.rp-chg.up{color:var(--success);}
+.rp-chg.down{color:var(--danger);}
+.rp-share{display:inline-block;width:60px;height:8px;border-radius:4px;background:var(--surface-2);margin-right:8px;vertical-align:middle;overflow:hidden;}
+.rp-share.wide{width:140px;}
+.rp-share span{display:block;height:100%;background:var(--text-muted);}
+.rp-heat{display:inline-flex;flex-direction:column;align-items:center;gap:3px;min-width:52px;font-weight:700;}
+.rp-heat::after{content:"";display:block;height:6px;width:calc(var(--a) * 100%);min-width:4px;border-radius:3px;background:var(--accent);}
+.rp-table tbody th{text-transform:none;letter-spacing:0;font-size:13.5px;color:var(--text);font-weight:700;}
+.rp-wide td{text-align:center;}
+@media print{
+  .sidebar,.mobile-band,#sidebarBackdrop,.page-header,.report-types,.report-controls,#page-reports > .note,.status,[aria-label="Install NIPOS"]{display:none !important;}
+  .app-shell{display:block !important;}
+  .main-content{padding:0 !important;}
+  .page{display:none !important;}
+  #page-reports{display:block !important;}
+  .rp-sec{break-inside:avoid;border-color:#999;}
+  body{background:#fff !important;color:#000 !important;}
+  .rp-sec,.kpi-tile{background:#fff !important;color:#000 !important;}
+}
+.nav-group{margin:0 0 10px;}
+.nav-group:not(:has(.nav-item:not([hidden]))){display:none;}
+.nav-group-title{font-size:11.5px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;color:var(--text-muted);padding:6px 12px 4px;}
+.nav-find{position:relative;padding:0 10px 8px;}
+.nav-find input{width:100%;font-size:14px;}
+.nav-find-results{position:absolute;left:10px;right:10px;top:calc(100% - 4px);z-index:45;background:var(--surface);border:1px solid var(--border);border-radius:12px;box-shadow:var(--shadow);padding:6px;max-height:60vh;overflow-y:auto;}
+.nav-find-results button{display:block;width:100%;text-align:left;background:transparent;border:0;border-radius:8px;color:var(--text);font:inherit;font-size:14px;font-weight:700;padding:8px 10px;min-height:44px;cursor:pointer;}
+.nav-find-results button span{display:block;font-weight:500;font-size:12.5px;color:var(--text-muted);}
+.nav-find-results button:hover,.nav-find-results button[aria-selected="true"]{background:var(--surface-2);}
+.nav-find-results .none{padding:10px;color:var(--text-muted);font-size:13.5px;}
+.sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0;}
+.find-flash{animation:findflash 1.6s ease-out 1;border-radius:12px;}
+@keyframes findflash{0%,40%{box-shadow:0 0 0 4px var(--focus);}100%{box-shadow:0 0 0 0 transparent;}}
+@media (prefers-reduced-motion: reduce){.find-flash{animation:none;outline:3px solid var(--focus);}}
 .nav-item.active::before{content:"";width:4px;align-self:stretch;border-radius:2px;background:currentColor;margin:-4px 2px -4px -4px;}
 .sidebar .venue-band{border-radius:0;}
 .sidebar .venue-band .grow{flex-direction:column;align-items:flex-start;gap:0;}
@@ -350,7 +407,7 @@ table.data-table tr:last-child td{border-bottom:0;}
   .kpi-row{grid-template-columns:1fr 1fr;}
 }
 </style>
-<link rel="stylesheet" href="nipos.css?v=20261025c">
+<link rel="stylesheet" href="nipos.css?v=20261115d">
 </head>
 <body>
 <div class="login-gate" id="loginGate">
@@ -359,6 +416,7 @@ table.data-table tr:last-child td{border-bottom:0;}
     <p id="loginMessage">Enter your PIN for Backend Access.</p>
     <input type="password" inputmode="numeric" id="loginPinInput" placeholder="PIN" aria-label="PIN" autocomplete="off">
     <button class="btn btn-accent btn-block" id="loginSubmitBtn">Sign in</button>
+    <a class="start-link" href="app.html">Open the NIPOS start screen</a>
   </div>
 </div>
 <div class="login-gate" id="systemGate" hidden>
@@ -392,21 +450,40 @@ table.data-table tr:last-child td{border-bottom:0;}
       <div class="grow"><span class="venue-name" data-venue-name></span><span class="staff-name" data-staff-name></span></div>
     </div>
     <div class="sidebar-brand"><span class="brand-name">Backend</span></div>
-    <nav class="sidebar-nav">
-      <button class="nav-item active" data-page="dashboard" aria-current="page">Takings</button>
-      <button class="nav-item" data-page="products">Products</button>
-      <button class="nav-item" data-page="discounts">Discounts</button>
-      <button class="nav-item" data-page="users">Users</button>
-      <button class="nav-item" data-page="notifications" id="navNotifications" hidden>Notifications</button>
-      <button class="nav-item" data-page="venues" id="navVenues" hidden>Venues</button>
-      <button class="nav-item" data-page="kitchens" id="navKitchens" hidden>Kitchens</button>
-      <button class="nav-item" data-page="openorders" id="navOpenOrders" hidden>Open orders</button>
-      <button class="nav-item" data-page="zreads" id="navZReads" hidden>Z Reads</button>
-      <button class="nav-item" data-page="testdata" id="navTestData" hidden>Test Data</button>
-      <button class="nav-item" data-page="settings" id="navSettings" hidden>Settings</button>
-      <button class="nav-item" data-page="hours" id="navHours" hidden>Hours</button>
-      <button class="nav-item" data-page="activity" id="navActivity" hidden>Activity log</button>
-      <button class="nav-item" data-page="themes" id="navThemes" hidden>Master settings</button>
+    <div class="nav-find">
+      <label class="sr-only" for="navFind">Find a page or setting</label>
+      <input type="search" id="navFind" placeholder="Find… e.g. deals, stop, PIN" autocomplete="off" aria-controls="navFindResults" aria-describedby="navFindHint">
+      <span class="sr-only" id="navFindHint">Type to see matching pages and settings, then pick one.</span>
+      <div class="nav-find-results" id="navFindResults" role="listbox" hidden></div>
+    </div>
+    <nav class="sidebar-nav" aria-label="Backend">
+      <div class="nav-group"><div class="nav-group-title">Money</div>
+        <button class="nav-item active" data-page="dashboard" aria-current="page">Takings</button>
+        <button class="nav-item" data-page="reports" id="navReports">Reports</button>
+        <button class="nav-item" data-page="zreads" id="navZReads" hidden>Z Reads</button>
+      </div>
+      <div class="nav-group"><div class="nav-group-title">During service</div>
+        <button class="nav-item" data-page="openorders" id="navOpenOrders" hidden>Open orders</button>
+        <button class="nav-item" data-page="notifications" id="navNotifications" hidden>Messages and pausing</button>
+      </div>
+      <div class="nav-group"><div class="nav-group-title">Menu</div>
+        <button class="nav-item" data-page="products">Products and stops</button>
+        <button class="nav-item" data-page="discounts">Deals and discounts</button>
+      </div>
+      <div class="nav-group"><div class="nav-group-title">Team</div>
+        <button class="nav-item" data-page="users">Staff</button>
+        <button class="nav-item" data-page="hours" id="navHours" hidden>Hours</button>
+      </div>
+      <div class="nav-group"><div class="nav-group-title">Places</div>
+        <button class="nav-item" data-page="venues" id="navVenues" hidden>Venues</button>
+        <button class="nav-item" data-page="kitchens" id="navKitchens" hidden>Kitchens</button>
+      </div>
+      <div class="nav-group"><div class="nav-group-title">System</div>
+        <button class="nav-item" data-page="settings" id="navSettings" hidden>Settings</button>
+        <button class="nav-item" data-page="activity" id="navActivity" hidden>Activity log</button>
+        <button class="nav-item" data-page="themes" id="navThemes" hidden>Master settings</button>
+        <button class="nav-item" data-page="testdata" id="navTestData" hidden>Test Data</button>
+      </div>
       <button class="nav-item nav-notify" id="navNotify" type="button" hidden><span data-icon="bell"></span>Notify</button>
     </nav>
     <div class="sidebar-footer">
@@ -415,7 +492,10 @@ table.data-table tr:last-child td{border-bottom:0;}
         <span class="account-name">Theme</span>
         <button class="icon-btn" id="themeToggleBtn" type="button" aria-label="Switch to light theme"></button>
       </div>
-      <button class="btn btn-ghost btn-block" id="accountSignOutBtn">Sign out</button>
+      <div style="display:flex;gap:8px;">
+        <a class="btn btn-ghost" href="app.html" data-app-home hidden style="text-decoration:none;flex:1;display:inline-flex;align-items:center;justify-content:center;">All apps</a>
+        <button class="btn btn-ghost" id="accountSignOutBtn" style="flex:1;">Sign out</button>
+      </div>
     </div>
   </aside>
 
@@ -469,9 +549,33 @@ table.data-table tr:last-child td{border-bottom:0;}
       </div>
     </section>
 
+    <section class="page" id="page-reports">
+      <div class="page-header"><h1>Reports</h1></div>
+      <p class="note">Pick a report, the dates and the venue, then press Make report. You can download any report as a spreadsheet, or print it (or save it as a PDF from the print window).</p>
+      <div class="report-types" id="reportTypes" role="radiogroup" aria-label="Report"></div>
+      <div class="card report-controls">
+        <div class="edit-row">
+          <label>Period <select id="reportPeriod">
+            <option value="today">Today</option><option value="yesterday">Yesterday</option>
+            <option value="thisweek">This week (from Monday)</option><option value="lastweek">Last week</option>
+            <option value="thismonth">This month</option><option value="lastmonth">Last month</option>
+            <option value="last7" selected>Last 7 days</option><option value="last30">Last 30 days</option>
+            <option value="custom">Pick dates…</option></select></label>
+          <span id="reportCustom" class="edit-row" hidden><label>From <input type="date" id="reportFrom"></label><label>To <input type="date" id="reportTo"></label></span>
+          <label>Venue <select id="reportVenue"></select></label>
+        </div>
+        <label class="check"><input type="checkbox" id="reportTrading" checked>Trading days: count sales before 6am with the night before</label>
+        <label class="check"><input type="checkbox" id="reportCompare" checked>KPI report: compare with the period before</label>
+        <div class="feature-actions"><button type="button" class="btn btn-accent" id="reportRun">Make report</button>
+          <span id="reportActions" hidden><button type="button" class="btn btn-ghost" id="reportCsv">Download as spreadsheet</button><button type="button" class="btn btn-ghost" id="reportPrint">Print or save as PDF</button></span></div>
+        <p class="note" id="reportMsg" role="status"></p>
+      </div>
+      <div id="reportOut"></div>
+    </section>
+
     <section class="page" id="page-products">
       <div class="page-header">
-        <h1>Products</h1>
+        <h1>Products and stops</h1>
         <label class="page-venue" data-page-venue-wrap hidden><span>Venue</span><select data-page-venue aria-label="Venue for Products"></select></label>
         <div class="tab-row">
           <button class="tab-btn active" data-tab="catalogue">Catalogue</button>
@@ -558,7 +662,7 @@ table.data-table tr:last-child td{border-bottom:0;}
     </section>
 
     <section class="page" id="page-discounts">
-      <div class="page-header"><h1>Discounts</h1><label class="page-venue" data-page-venue-wrap hidden><span>Venue</span><select data-page-venue aria-label="Venue for Discounts"></select></label></div>
+      <div class="page-header"><h1>Deals and discounts</h1><label class="page-venue" data-page-venue-wrap hidden><span>Venue</span><select data-page-venue aria-label="Venue for Discounts"></select></label></div>
       <div class="card deals-bar">
         <label for="hhMode" style="font-weight:700;font-size:13.5px;">Deals right now</label>
         <select id="hhMode" style="max-width:320px;">
@@ -579,10 +683,10 @@ table.data-table tr:last-child td{border-bottom:0;}
 
     <section class="page" id="page-users">
       <div class="page-header">
-        <h1>Users</h1>
+        <h1>Staff</h1>
         <div style="display:flex;gap:8px;">
           <button class="btn btn-ghost btn-sm" id="manageGroupsBtn">Manage groups</button>
-          <button class="btn btn-accent btn-sm" id="openAddUserBtn">+ Add user</button>
+          <button class="btn btn-accent btn-sm" id="openAddUserBtn">+ Add staff member</button>
         </div>
       </div>
       <p class="note">Each user signs in with their PIN. Permissions control what they can do.</p>
@@ -641,7 +745,7 @@ table.data-table tr:last-child td{border-bottom:0;}
     </section>
 
     <section class="page" id="page-notifications">
-      <div class="page-header"><h1>Notifications</h1></div>
+      <div class="page-header"><h1>Messages and pausing</h1></div>
       <div class="section-title">Send</div>
       <div class="card">
         <p class="note">The same Notify as on the till: a message to one person, or to everyone at a venue as a banner or a pop-up.</p>
@@ -675,15 +779,6 @@ table.data-table tr:last-child td{border-bottom:0;}
 
     <section class="page" id="page-settings">
       <div class="page-header"><h1>Settings</h1></div>
-      <div class="section-title">Lockdown</div>
-      <div class="card">
-        <p class="note">Blocks staff from placing new orders on the till until you turn it back off. You pick which venues each time.</p>
-        <div style="display:flex;gap:10px;flex-wrap:wrap;">
-          <button class="btn btn-danger" id="toggleSuspendBtn">Suspend Orders</button>
-          <button class="btn btn-ghost" id="toggleServiceBreakBtn">Service Break</button>
-        </div>
-        <p class="note" id="lockdownStatus" role="status" style="margin-top:10px;"></p>
-      </div>
       <div class="section-title">Session</div>
       <div class="card">
         <label class="row" style="border:0;padding:0 0 10px;">
@@ -932,7 +1027,8 @@ table.data-table tr:last-child td{border-bottom:0;}
 </div>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.js"></script>
-<script src="db.js?v=20261025c"></script>
+<script src="db.js?v=20261115d"></script>
+<script src="nipos-app.js?v=20261115d"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.5.1/chart.umd.min.js"></script>
 <script>
 initTheme();
@@ -2201,7 +2297,7 @@ function renderActivityFilters(k){
   const people = users.slice().sort((a, b) => a.name.localeCompare(b.name)).map(u => ({ value: u.id, label: u.name }));
   const venueList = (venues.length ? venues : myVenues).map(v => ({ value: v.id, label: v.name })).concat([{ value: "__backend", label: "NIPOS Backend" }]);
   wrap.innerHTML = actGroupHTML(k, "type", "What", ACTIVITY_TYPES.map(t => ({ value: t.key, label: t.name, hint: t.hint })))
-    + actGroupHTML(k, "screen", "Where it was done", [{ value: "Till", label: "Till" }, { value: "Order screen", label: "Order screen" }, { value: "Backend", label: "Backend" }])
+    + actGroupHTML(k, "screen", "Where it was done", [{ value: "Till", label: "Till" }, { value: "Order screen", label: "Order screen" }, { value: "Backend", label: "Backend" }, { value: "Start screen", label: "NIPOS start screen" }])
     + actGroupHTML(k, "venue", "Venue", venueList)
     + actGroupHTML(k, "person", "Who", people);
   wrap.querySelectorAll("[data-act-check]").forEach(c => { const b = before[c.dataset.actCheck]; if (b && c.value in b) c.checked = b[c.value]; c.addEventListener("change", () => { actFilterSummary(k); showActivity(k); }); });
@@ -2810,6 +2906,7 @@ function showPage(page){
   setTimeout(refreshCornerIdentity, 0);
   document.querySelectorAll(".page").forEach(el => el.classList.remove("active"));
   document.getElementById("page-" + page).classList.add("active");
+  if (page === "reports" && typeof renderReportControls === "function") renderReportControls();
   document.querySelectorAll(".nav-item").forEach(el => {
     el.classList.toggle("active", el.dataset.page === page);
     if (el.dataset.page === page) el.setAttribute("aria-current", "page"); else el.removeAttribute("aria-current");
@@ -2817,6 +2914,105 @@ function showPage(page){
   closeSidebar();
 }
 document.querySelectorAll(".nav-item[data-page]").forEach(el => el.addEventListener("click", () => showPage(el.dataset.page)));
+
+/* ---------- Find: type what you're after and jump straight to it ----------
+   Each entry: what people call it, other words they might type, the page it's on, and optionally a
+   tab to open, a part of the page to bring into view, or a button to press (Add ..., Notify ...).
+   Only pages this person can open are offered. */
+const FIND_INDEX = [
+  ["Takings", "today sales money charts top sellers cash card target", "dashboard"],
+  ["KPI report", "kpi headline numbers average order spend per head compare report", "reports", { report: "kpi" }],
+  ["Full sales breakdown", "report category product hour day staff payment venue discounts refunds breakdown", "reports", { report: "breakdown" }],
+  ["Product performance", "report best sellers worst sellers slow items product mix", "reports", { report: "products" }],
+  ["Staff report", "report staff people who sold tips refunds discounts given", "reports", { report: "staff" }],
+  ["Busy times", "report busiest hour day heatmap staffing rota", "reports", { report: "busy" }],
+  ["Z Read now", "z read close shift end of day zread", "zreads", { target: "#backendZReadBtn" }],
+  ["Past Z Reads", "z read history archive", "zreads", { target: "#zreadsList" }],
+  ["Open orders", "orders not delivered stuck problem refund status", "openorders"],
+  ["Notify someone", "message send private message staff notify", "notifications", { press: "#ntNotifyBtn" }],
+  ["Announce to everyone", "announcement banner pop-up message all staff", "notifications", { press: "#ntAnnounceBtn" }],
+  ["Suspend orders", "pause stop orders lockdown suspend", "notifications", { target: "#ntSuspendBtn" }],
+  ["Service break", "pause break lockdown", "notifications", { target: "#ntBreakBtn" }],
+  ["Staff notification sounds", "sound alert tone lock sound staff", "notifications", { target: "#ntSoundList" }],
+  ["Products", "menu items prices edit product", "products"],
+  ["Add a product", "new product item drink food", "products", { press: "#toggleAddProductBtn" }],
+  ["Put something on stop", "stop out of stock 86 sold out back on sale", "products"],
+  ["Mixers", "mixer spirit dash", "products"],
+  ["Categories", "category menu section order rename stop all", "products", { tab: "categories" }],
+  ["Add a category", "new category section", "products", { tab: "categories", press: "#openAddCategoryBtn" }],
+  ["Deals", "deals happy hour offer pair 2 for 1 multibuy bundle price", "discounts", { target: "#dealsList" }],
+  ["Add a deal", "new deal happy hour offer", "discounts", { press: "#dealAdd" }],
+  ["Deals right now", "force deals on off happy hour now override", "discounts", { target: "#hhMode" }],
+  ["When deals overlap", "overlap best price first deal wins rule", "discounts", { press: "#dealRulesBtn" }],
+  ["Custom offers", "discount percent offer chip till", "discounts", { target: "#offerList" }],
+  ["Staff", "users people accounts permissions pin", "users"],
+  ["Add a staff member", "new user person account pin", "users", { press: "#openAddUserBtn" }],
+  ["Staff groups", "groups roles bar staff manager", "users", { press: "#manageGroupsBtn" }],
+  ["Hours", "clock in out shifts hours worked timesheet rota", "hours"],
+  ["Venues", "venue site bar colour open closed", "venues"],
+  ["Add a venue", "new venue site", "venues", { press: "#openAddVenueBtn" }],
+  ["Discord", "discord webhook channel posts", "venues"],
+  ["Kitchens", "kitchen screen food cooks", "kitchens"],
+  ["Session timeout", "idle sign out minutes session", "settings", { target: "#sessionTimeoutEnabled" }],
+  ["Upload a sound", "sound upload mp3 notification tone", "settings", { target: "#soundUploadInput" }],
+  ["Activity log", "log history who did what audit", "activity"],
+  ["Features", "master settings features switches", "themes", { tab: "ms-features" }],
+  ["Themes", "theme colours look dark mode master theme", "themes", { tab: "ms-looks", target: "#themeGrid" }],
+  ["Till layout", "layout till screen tiles dock", "themes", { tab: "ms-looks", target: "#layoutGrid" }],
+  ["Reset for service", "wipe clear reset sales test night", "themes", { tab: "ms-wipe" }],
+  ["Test data", "maintenance test data clear", "testdata"]
+].map(([label, words, page, opt]) => ({ label, words, page, ...(opt || {}) }));
+function pageOpenable(page){ const nav = document.querySelector(`.nav-item[data-page="${page}"]`); return !!nav && !nav.hidden; }
+function findMatches(q){
+  const terms = q.toLowerCase().split(/\s+/).filter(Boolean);
+  if (!terms.length) return [];
+  return FIND_INDEX.filter(e => pageOpenable(e.page)).map(e => {
+    const label = e.label.toLowerCase(), hay = label + " " + e.words;
+    if (!terms.every(t => hay.includes(t))) return null;
+    return { e, score: (label.startsWith(terms[0]) ? 3 : 0) + (label.includes(terms[0]) ? 2 : 0) };
+  }).filter(Boolean).sort((a, b) => b.score - a.score).slice(0, 8).map(x => x.e);
+}
+function pageName(page){ const nav = document.querySelector(`.nav-item[data-page="${page}"]`); return nav ? nav.textContent.trim() : ""; }
+function goToFound(e){
+  showPage(e.page);
+  const page = document.getElementById("page-" + e.page);
+  if (e.tab) { const t = page.querySelector(`[data-tab="${e.tab}"]`); if (t) t.click(); }
+  if (e.report && typeof pickReport === "function") pickReport(e.report);
+  setTimeout(() => {
+    if (e.press) { const b = document.querySelector(e.press); if (b && !b.disabled) { b.click(); return; } }
+    const el = e.target ? document.querySelector(e.target) : null;
+    if (el && el.offsetParent) { el.scrollIntoView({ block: "center", behavior: "smooth" }); const box = el.closest(".card") || el; box.classList.remove("find-flash"); void box.offsetWidth; box.classList.add("find-flash"); }
+  }, 60);
+}
+(function(){
+  const input = document.getElementById("navFind"), list = document.getElementById("navFindResults");
+  let shown = [], at = 0;
+  function draw(){
+    const q = input.value.trim();
+    shown = findMatches(q); at = 0;
+    if (!q) { list.hidden = true; return; }
+    const featureHit = pageOpenable("themes") ? `<button type="button" role="option" data-find-feature><strong>Search Master settings features</strong><span>for "${esc(q)}"</span></button>` : "";
+    list.innerHTML = shown.map((e, i) => `<button type="button" role="option" data-find="${i}" aria-selected="${i === 0}">${esc(e.label)}<span>${esc(pageName(e.page))}</span></button>`).join("")
+      + (shown.length ? "" : `<div class="none">Nothing called that.</div>`) + featureHit;
+    list.hidden = false;
+  }
+  function pick(i){ const e = shown[i]; if (!e) return; input.value = ""; list.hidden = true; goToFound(e); }
+  input.addEventListener("input", draw);
+  input.addEventListener("keydown", ev => {
+    if (ev.key === "ArrowDown" || ev.key === "ArrowUp") { ev.preventDefault(); if (!shown.length) return; at = (at + (ev.key === "ArrowDown" ? 1 : shown.length - 1)) % shown.length; list.querySelectorAll("[data-find]").forEach((b, i) => b.setAttribute("aria-selected", i === at)); }
+    if (ev.key === "Enter") { ev.preventDefault(); if (shown.length) pick(at); else { const f = list.querySelector("[data-find-feature]"); if (f) f.click(); } }
+    if (ev.key === "Escape") { input.value = ""; list.hidden = true; }
+  });
+  list.addEventListener("click", ev => {
+    const b = ev.target.closest("[data-find]"); if (b) { pick(Number(b.dataset.find)); return; }
+    if (ev.target.closest("[data-find-feature]")) {
+      const q = input.value.trim(); input.value = ""; list.hidden = true;
+      goToFound({ page: "themes", tab: "ms-features" });
+      const fs = document.getElementById("featureSearch"); if (fs) { fs.value = q; fs.dispatchEvent(new Event("input", { bubbles: true })); }
+    }
+  });
+  document.addEventListener("click", ev => { if (!ev.target.closest(".nav-find")) list.hidden = true; });
+})();
 
 function openSidebar(){ document.getElementById("sidebar").classList.add("open"); document.getElementById("sidebarBackdrop").classList.add("show"); }
 function closeSidebar(){ document.getElementById("sidebar").classList.remove("open"); document.getElementById("sidebarBackdrop").classList.remove("show"); }
@@ -4217,10 +4413,11 @@ function renderKitchens(){
   const editable = k => all || ((k.venueIds || []).length > 0 && (k.venueIds || []).every(id => mineIds.has(id))) || !(k.venueIds || []).length;
   const pickVenues = all ? venues : myVenues;
   wrap.innerHTML = kitchens.filter(k => all || (k.venueIds || []).some(id => mineIds.has(id)) || !(k.venueIds || []).length).map(k => !editable(k)
-    ? `<div class="card" style="margin-bottom:12px;max-width:640px;"><strong>${esc(k.name)}</strong><p class="note">Cooks for ${esc(kitchenVenueNames(k.venueIds || []))}. It also cooks for a venue you don't work at, so only a Global Admin can change it.</p></div>`
+    ? `<div class="card" style="margin-bottom:12px;max-width:640px;"><strong>${esc(k.name)}</strong>${k.active === false ? ` <span class="note" style="margin:0;">(closed)</span>` : ""}<p class="note">Cooks for ${esc(kitchenVenueNames(k.venueIds || []))}. It also cooks for a venue you don't work at, so only a Global Admin can change it.</p></div>`
     : `<div class="card kitchen-card" data-kitchen="${esc(k.id)}" style="margin-bottom:12px;max-width:640px;">
       <label class="field" for="kn-${esc(k.id)}">Name</label>
       <input type="text" id="kn-${esc(k.id)}" data-k-name value="${esc(k.name)}" maxlength="60" autocomplete="off">
+      <label class="row" style="border:0;padding:10px 0 0;"><span class="info"><span class="name" style="display:block;">Kitchen open</span><span class="sub" style="display:block;">Off hides this kitchen from the NIPOS start screen and the kitchen screen's list.</span></span><span class="switch"><input type="checkbox" data-k-active ${k.active !== false ? "checked" : ""} aria-label="${esc(k.name)} open"><span class="slider"></span></span></label>
       <fieldset class="kitchen-venues"><legend class="field">Cooks for</legend>
         ${pickVenues.map(v => `<label class="check"><input type="checkbox" data-k-venue="${esc(v.id)}" ${(k.venueIds || []).includes(v.id) ? "checked" : ""}><span class="venue-swatch" style="display:inline-block;vertical-align:-3px;margin-right:6px;background:${VENUE_ACCENTS[venueAccentKey(v)].color}"></span>${esc(v.name)}${taken(v.id) > 1 && (k.venueIds || []).includes(v.id) ? ` <span class="note" style="margin:0;">(also another kitchen)</span>` : ""}</label>`).join("")}
       </fieldset>
@@ -4240,11 +4437,12 @@ async function saveKitchen(k, card){
   const name = card.querySelector("[data-k-name]").value.trim() || "Kitchen";
   const venueIds = [...card.querySelectorAll("[data-k-venue]:checked")].map(i => i.dataset.kVenue);
   if (!canManageAllVenues() && !venueIds.length) { msg.textContent = "Tick at least one of your venues."; return; }
-  const data = { name, venueIds };
+  const active = card.querySelector("[data-k-active]").checked;
+  const data = { name, venueIds, active };
   const { error } = await supabaseClient.from("kitchens").upsert({ id: k.id, ts: k.ts || Date.now(), data });
   if (error) { msg.textContent = "Couldn't save: " + error.message; return; }
   const was = kitchens.find(x => x.id === k.id) || {};
-  const changes = [was.name !== name ? `name ${was.name || "(new)"} → ${name}` : "", JSON.stringify(was.venueIds || []) !== JSON.stringify(venueIds) ? `cooks for ${kitchenVenueNames(was.venueIds || [])} → ${kitchenVenueNames(venueIds)}` : ""].filter(Boolean).join("; ");
+  const changes = [was.name !== name ? `name ${was.name || "(new)"} → ${name}` : "", JSON.stringify(was.venueIds || []) !== JSON.stringify(venueIds) ? `cooks for ${kitchenVenueNames(was.venueIds || [])} → ${kitchenVenueNames(venueIds)}` : "", (was.active !== false) !== active ? (active ? "opened" : "closed") : ""].filter(Boolean).join("; ");
   logActivity("Kitchen saved", `${name}: ${changes || "nothing changed"}`, null);
   Object.assign(was, data);
   msg.textContent = `${name} saved.`;
@@ -4507,7 +4705,7 @@ function renderLockdownButtons(){
       btn.className = ids.length ? "btn btn-accent" : kind === "suspend" ? "btn btn-danger" : "btn btn-ghost"; });
     if (ids.length) status.push(`${L.verb}: ${ids.length === myVenues.length && myVenues.length > 1 ? "every venue" : ids.map(venueName).join(", ")}.`);
   });
-  ["lockdownStatus", "ntLockStatus"].forEach(id => { document.getElementById(id).textContent = status.join(" ") || "Every till is taking orders."; });
+  ["lockdownStatus", "ntLockStatus"].forEach(id => { const el = document.getElementById(id); if (el) el.textContent = status.join(" ") || "Every till is taking orders."; });
 }
 function openLockdownPicker(kind){
   const L = LOCKDOWNS[kind], on = new Set(lockdownVenues(kind));
@@ -4554,8 +4752,7 @@ function openLockdownPicker(kind){
   el.hidden = false;
   (all || boxes[0]).focus();
 }
-document.getElementById("toggleSuspendBtn").addEventListener("click", () => openLockdownPicker("suspend"));
-document.getElementById("toggleServiceBreakBtn").addEventListener("click", () => openLockdownPicker("break"));
+// Suspend Orders and Service Break live on Messages and pausing (they used to be on Settings too).
 document.getElementById("ntSuspendBtn").addEventListener("click", () => openLockdownPicker("suspend"));
 document.getElementById("ntBreakBtn").addEventListener("click", () => openLockdownPicker("break"));
 
@@ -4712,6 +4909,264 @@ document.getElementById("soundUploadInput").addEventListener("change", async (e)
   msg.textContent = (done.length ? `Added ${done.length}: ${done.join(", ")}.` : "") + (failed.length ? ` Not added: ${failed.join(" ")}` : "");
   renderSoundsList();
 });
+
+/* ---------- Reports: KPI, full sales breakdown, products, staff and busy times ----------
+   Built from the same sales, refunds and tips as Takings, for any period and any of your venues.
+   Bars trade past midnight, so by default a sale before 6am counts towards the night before
+   ("trading day"); untick it to use calendar days. Every report can be downloaded as a spreadsheet
+   or printed (or saved as a PDF from the print window). */
+const REPORT_TYPES = {
+  kpi: { name: "KPI report", about: "The headline numbers, compared with the period before." },
+  breakdown: { name: "Full sales breakdown", about: "Every way of slicing the takings: payments, categories, products, hours, days, staff, venues, discounts, deals and refunds." },
+  products: { name: "Product performance", about: "Every product: how many sold, takings at menu price, share, and what didn't sell." },
+  staff: { name: "Staff report", about: "Each person's orders, takings, average order, discounts, refunds and tips." },
+  busy: { name: "Busy times", about: "Takings by day of the week and hour, to plan staffing." }
+};
+let reportType = "kpi", lastReport = null;
+const TRADING_CUTOFF_H = 6;
+function pickReport(type){
+  if (!REPORT_TYPES[type]) return;
+  reportType = type;
+  document.querySelectorAll("[data-report-type]").forEach(b => { const on = b.dataset.reportType === type; b.setAttribute("aria-checked", on); b.classList.toggle("on", on); });
+  document.getElementById("reportOut").innerHTML = "";
+  document.getElementById("reportActions").hidden = true;
+}
+function renderReportControls(){
+  document.getElementById("reportTypes").innerHTML = Object.entries(REPORT_TYPES).map(([k, t]) =>
+    `<button type="button" role="radio" class="report-type${k === reportType ? " on" : ""}" aria-checked="${k === reportType}" data-report-type="${k}"><strong>${esc(t.name)}</strong><span>${esc(t.about)}</span></button>`).join("");
+  const sel = document.getElementById("reportVenue"), was = sel.value;
+  sel.innerHTML = (myVenues.length > 1 ? `<option value="">All my venues</option>` : "") + myVenues.map(v => `<option value="${esc(v.id)}">${esc(v.name)}</option>`).join("");
+  if ([...sel.options].some(o => o.value === was)) sel.value = was;
+}
+document.getElementById("reportTypes").addEventListener("click", e => { const b = e.target.closest("[data-report-type]"); if (b) pickReport(b.dataset.reportType); });
+document.getElementById("reportPeriod").addEventListener("change", e => { document.getElementById("reportCustom").hidden = e.target.value !== "custom"; });
+document.getElementById("reportRun").addEventListener("click", runReport);
+document.getElementById("reportCsv").addEventListener("click", () => {
+  if (!lastReport) return;
+  const rows = [];
+  lastReport.sections.forEach(sec => { rows.push([sec.title]); rows.push(sec.header); sec.rows.forEach(r => rows.push(r.map(c => c && typeof c === "object" ? c.csv : c))); rows.push([]); });
+  downloadCsv(`${lastReport.file}.csv`, [lastReport.title, lastReport.period], rows);
+});
+document.getElementById("reportPrint").addEventListener("click", () => window.print());
+
+// The period as [start, end) in ms, plus a label. Days are trading days (6am to 6am) unless unticked.
+function reportPeriod(){
+  const kind = document.getElementById("reportPeriod").value, trading = document.getElementById("reportTrading").checked;
+  const now = new Date(), cut = trading ? TRADING_CUTOFF_H : 0;
+  // "Today" while it's still before 6am is the night that's still going.
+  const today = new Date(now); if (trading && now.getHours() < cut) today.setDate(today.getDate() - 1); today.setHours(0, 0, 0, 0);
+  const day = (d, n) => { const x = new Date(d); x.setDate(x.getDate() + n); return x; };
+  let from, to; // first and last day, inclusive
+  if (kind === "today") { from = today; to = today; }
+  else if (kind === "yesterday") { from = day(today, -1); to = from; }
+  else if (kind === "thisweek") { from = day(today, -((today.getDay() + 6) % 7)); to = today; }
+  else if (kind === "lastweek") { to = day(today, -((today.getDay() + 6) % 7) - 1); from = day(to, -6); }
+  else if (kind === "thismonth") { from = new Date(today.getFullYear(), today.getMonth(), 1); to = today; }
+  else if (kind === "lastmonth") { from = new Date(today.getFullYear(), today.getMonth() - 1, 1); to = new Date(today.getFullYear(), today.getMonth(), 0); }
+  else if (kind === "last7") { from = day(today, -6); to = today; }
+  else if (kind === "last30") { from = day(today, -29); to = today; }
+  else {
+    const f = document.getElementById("reportFrom").value, t = document.getElementById("reportTo").value;
+    if (!f || !t) return { error: "Pick both dates." };
+    from = new Date(f + "T00:00:00"); to = new Date(t + "T00:00:00");
+    if (to < from) return { error: "The end date is before the start date." };
+  }
+  const startMs = new Date(from).setHours(cut, 0, 0, 0), endMs = Math.min(day(to, 1).setHours(cut, 0, 0, 0), Date.now()) - 1;
+  const days = Math.round((day(to, 1) - from) / 864e5);
+  const dfmt = d => d.toLocaleDateString("en-GB", { weekday: "short", day: "numeric", month: "short", year: "numeric" });
+  const label = days === 1 ? dfmt(from) : `${dfmt(from)} to ${dfmt(to)}`;
+  // One day is compared with the same day a week before; longer periods with the same length just before.
+  const back = days === 1 ? 7 * 864e5 : days * 864e5;
+  return { startMs, endMs, days, label, cut, prev: { startMs: startMs - back, endMs: endMs - back, label: days === 1 ? "the same day last week" : `the ${days} days before` } };
+}
+// The day (YYYY-MM-DD) and hour a sale counts towards.
+function tradingDay(ts, cut){ return localDayKey(ts - cut * 3600e3); }
+async function fetchReportRows(table, startMs, endMs, ids){
+  try {
+    const { data } = await supabaseClient.from(table).select("data,venue_id").in("venue_id", ids).gte("ts", startMs).lte("ts", endMs).limit(50000);
+    return (data || []).map(r => ({ ...r.data, venueId: r.venue_id })).filter(x => !x.isTest);
+  } catch (e) { return []; }
+}
+// Which category each product is in, per venue, read from the menu (sales only keep the name).
+async function reportCatalogue(ids){
+  const out = new Map(), names = new Map();
+  try {
+    const [{ data: cats }, { data: items }] = await Promise.all([
+      supabaseClient.from("categories").select("data,venue_id").in("venue_id", ids),
+      supabaseClient.from("catalogue_items").select("data,venue_id").in("venue_id", ids)]);
+    const catName = new Map((cats || []).map(r => [r.venue_id + "|" + r.data.id, r.data.name]));
+    (items || []).forEach(r => { const c = catName.get(r.venue_id + "|" + r.data.categoryId) || "Other"; out.set(r.venue_id + "|" + r.data.name, c); if (!names.has(r.data.name)) names.set(r.data.name, c); });
+  } catch (e) {}
+  return { byVenue: out, byName: names };
+}
+const isTipLine = n => /^Gratuity\b/i.test(n || "");
+// "Carling (4%) (Pint)" -> "Carling (4%)"; "Malibu (Double & Coke Dash)" -> "Malibu".
+const baseProductName = n => String(n || "").replace(/ \+ .*$/, "").replace(/ \([^)]*\)$/, "");
+function categoryOf(cat, venueId, name){
+  const b = baseProductName(name);
+  return cat.byVenue.get(venueId + "|" + name) || cat.byVenue.get(venueId + "|" + b) || cat.byName.get(name) || cat.byName.get(b) || "Other";
+}
+// Everything a report needs, worked out once from the raw rows.
+function reportFigures(sales, refunds, tips, abandoned, cut, cat){
+  const orders = sales.filter(s => !(s.items || []).length || !(s.items || []).every(i => isTipLine(i.name)));
+  const lines = [];
+  sales.forEach(s => (s.items || []).forEach(i => { if (!isTipLine(i.name)) lines.push({ ...i, venueId: s.venueId, sale: s, category: categoryOf(cat, s.venueId, i.name) }); }));
+  const paid = sales.reduce((n, s) => n + (s.total || 0), 0), refunded = refunds.reduce((n, r) => n + (r.pence || 0), 0);
+  const menu = lines.reduce((n, l) => n + l.pence * l.qty, 0);
+  const discounts = sales.reduce((n, s) => n + (s.discountAmount || 0), 0);
+  const dealSaved = sales.reduce((n, s) => n + (Array.isArray(s.deals) && s.deals.length ? s.deals.reduce((m, d) => m + (d.saved || 0), 0) : (s.listTotal != null ? Math.max(0, s.listTotal - (s.base || 0)) : 0)), 0);
+  const counted = orders.filter(s => !s.splitPart || s.splitPart === 1).length; // a split bill is one order
+  const items = lines.reduce((n, l) => n + l.qty, 0);
+  const net = paid - refunded, tipsTotal = tips.reduce((n, g) => n + (g.amount || 0), 0);
+  const by = (list, key, val) => { const m = new Map(); list.forEach(x => { const k = key(x); m.set(k, (m.get(k) || 0) + val(x)); }); return m; };
+  const hourOf = ts => new Date(ts).getHours();
+  const byHour = by(sales, s => hourOf(s.ts), s => s.total || 0); refunds.forEach(r => byHour.set(hourOf(r.ts), (byHour.get(hourOf(r.ts)) || 0) - (r.pence || 0)));
+  const byDay = by(sales, s => tradingDay(s.ts, cut), s => s.total || 0); refunds.forEach(r => { const k = tradingDay(r.ts, cut); byDay.set(k, (byDay.get(k) || 0) - (r.pence || 0)); });
+  const ordersByHour = by(orders.filter(s => !s.splitPart || s.splitPart === 1), s => hourOf(s.ts), () => 1);
+  const cash = sales.filter(s => (s.method || "card") === "cash").reduce((n, s) => n + (s.total || 0), 0);
+  const card = paid - cash;
+  const refundCash = refunds.filter(r => (r.method || "card") === "cash").reduce((n, r) => n + (r.pence || 0), 0);
+  const products = new Map();
+  lines.forEach(l => { const k = l.name; const p = products.get(k) || { name: k, category: l.category, qty: 0, menu: 0 }; p.qty += l.qty; p.menu += l.pence * l.qty; products.set(k, p); });
+  refunds.forEach(r => { const p = products.get(r.itemName); if (p) { p.refundQty = (p.refundQty || 0) + (r.qty || 0); p.refunded = (p.refunded || 0) + (r.pence || 0); } });
+  const categories = new Map();
+  lines.forEach(l => { const c = categories.get(l.category) || { name: l.category, qty: 0, menu: 0 }; c.qty += l.qty; c.menu += l.pence * l.qty; categories.set(l.category, c); });
+  const best = [...byHour.entries()].sort((a, b) => b[1] - a[1])[0], bestDay = [...byDay.entries()].sort((a, b) => b[1] - a[1])[0];
+  return { sales, refunds, tips, abandoned, orders, lines, paid, refunded, net, menu, discounts, dealSaved, counted, items, tipsTotal, cash, card, refundCash, refundCard: refunded - refundCash,
+    avg: counted ? Math.round(net / counted) : 0, perOrder: counted ? items / counted : 0, byHour, byDay, ordersByHour, products, categories, bestHour: best, bestDay,
+    abandonedValue: abandoned.reduce((n, a) => n + (a.total || 0), 0) };
+}
+const pctOf = (a, b) => b ? Math.round(a / b * 1000) / 10 : 0;
+const hourLabel = h => `${String(h).padStart(2, "0")}:00-${String((h + 1) % 24).padStart(2, "0")}:00`;
+const dayLabel = k => new Date(k + "T12:00:00").toLocaleDateString("en-GB", { weekday: "short", day: "numeric", month: "short" });
+function changeCell(cur, prev, kind){
+  if (prev == null) return { html: "", csv: "" };
+  if (!prev) return { html: cur ? `<span class="rp-chg">new</span>` : "", csv: "" };
+  const d = (cur - prev) / Math.abs(prev) * 100, r = Math.round(d * 10) / 10;
+  const good = kind === "bad" ? d < 0 : d > 0;
+  return { html: `<span class="rp-chg ${r === 0 ? "" : good ? "up" : "down"}">${r > 0 ? "▲" : r < 0 ? "▼" : "="} ${Math.abs(r)}%</span>`, csv: (r > 0 ? "+" : "") + r + "%" };
+}
+const money = p => ({ html: fmt(p), csv: (p / 100).toFixed(2) });
+const share = (p, total) => ({ html: `<span class="rp-share"><span style="width:${Math.max(0, Math.min(100, pctOf(p, total)))}%"></span></span>${pctOf(p, total)}%`, csv: pctOf(p, total) + "%" });
+const num = n => ({ html: Number(n).toLocaleString("en-GB"), csv: String(n) });
+
+function kpiSections(f, p){
+  const rows = [
+    ["Net takings", money(f.net), p && changeCell(f.net, p.net), "Paid, less refunds. Tips not included."],
+    ["Orders", num(f.counted), p && changeCell(f.counted, p.counted), "A split bill counts once."],
+    ["Average order", money(f.avg), p && changeCell(f.avg, p.avg), "Net takings ÷ orders."],
+    ["Items sold", num(f.items), p && changeCell(f.items, p.items), ""],
+    ["Items per order", num(Math.round(f.perOrder * 10) / 10), p && changeCell(f.perOrder, p.perOrder), ""],
+    ["Sales at menu prices", money(f.menu), p && changeCell(f.menu, p.menu), "Before deals and discounts."],
+    ["Taken off by deals", money(f.dealSaved), p && changeCell(f.dealSaved, p.dealSaved, "bad"), `${pctOf(f.dealSaved, f.menu)}% of menu-price sales.`],
+    ["Discounts given", money(f.discounts), p && changeCell(f.discounts, p.discounts, "bad"), `${pctOf(f.discounts, f.menu)}% of menu-price sales.`],
+    ["Refunds", money(f.refunded), p && changeCell(f.refunded, p.refunded, "bad"), `${f.refunds.length} refund${f.refunds.length === 1 ? "" : "s"}, ${pctOf(f.refunded, f.paid)}% of takings.`],
+    ["Tips", money(f.tipsTotal), p && changeCell(f.tipsTotal, p.tipsTotal), ""],
+    ["Paid by card", share(f.card - f.refundCard, f.net), null, money(f.card - f.refundCard).html + " after refunds"],
+    ["Paid in cash", share(f.cash - f.refundCash, f.net), null, money(f.cash - f.refundCash).html + " after refunds"],
+    ["Busiest hour", { html: f.bestHour ? hourLabel(f.bestHour[0]) : "-", csv: f.bestHour ? hourLabel(f.bestHour[0]) : "" }, null, f.bestHour ? fmt(f.bestHour[1]) : ""],
+    ["Best night", { html: f.bestDay ? dayLabel(f.bestDay[0]) : "-", csv: f.bestDay ? dayLabel(f.bestDay[0]) : "" }, null, f.bestDay ? fmt(f.bestDay[1]) : ""],
+    ["Best seller", { html: esc(([...f.products.values()].sort((a, b) => b.qty - a.qty)[0] || {}).name || "-"), csv: ([...f.products.values()].sort((a, b) => b.qty - a.qty)[0] || {}).name || "" }, null, ""],
+    ["Top category", { html: esc(([...f.categories.values()].sort((a, b) => b.menu - a.menu)[0] || {}).name || "-"), csv: ([...f.categories.values()].sort((a, b) => b.menu - a.menu)[0] || {}).name || "" }, null, ""],
+    ["Orders not finished", num(f.abandoned.length), p && changeCell(f.abandoned.length, p.abandoned.length, "bad"), f.abandoned.length ? `Worth ${fmt(f.abandonedValue)} at menu price.` : ""]
+  ].map(r => [r[0], r[1], r[2] || { html: "", csv: "" }, { html: r[3], csv: String(r[3]).replace(/<[^>]+>/g, "") }]);
+  return [{ title: "Key numbers", header: ["Measure", "This period", p ? "Change" : "", "Notes"], rows, kpi: true }];
+}
+function breakdownSections(f){
+  const s = [];
+  s.push({ title: "Where the money went", header: ["", "Amount"], rows: [
+    ["Sales at menu prices", money(f.menu)], ["Taken off by deals", money(-f.dealSaved)], ["Discounts given", money(-f.discounts)],
+    ["Paid by customers", money(f.paid)], ["Refunds", money(-f.refunded)], ["Net takings", money(f.net)], ["Tips (on top)", money(f.tipsTotal)]] });
+  s.push({ title: "Payments", header: ["Method", "Sales", "Refunds", "Net", "Share"], rows: [
+    ["Card", money(f.card), money(f.refundCard), money(f.card - f.refundCard), share(f.card - f.refundCard, f.net)],
+    ["Cash", money(f.cash), money(f.refundCash), money(f.cash - f.refundCash), share(f.cash - f.refundCash, f.net)]] });
+  const cats = [...f.categories.values()].sort((a, b) => b.menu - a.menu);
+  s.push({ title: "Categories", header: ["Category", "Items", "Sales at menu price", "Share"], rows: cats.map(c => [esc(c.name), num(c.qty), money(c.menu), share(c.menu, f.menu)]) });
+  const prods = [...f.products.values()].sort((a, b) => b.menu - a.menu);
+  s.push({ title: "Products", header: ["Product", "Category", "Sold", "Sales at menu price", "Share", "Refunded"], rows: prods.map(p => [esc(p.name), esc(p.category), num(p.qty), money(p.menu), share(p.menu, f.menu), p.refundQty ? num(p.refundQty) : num(0)]) });
+  const hours = [...f.byHour.keys()].sort((a, b) => ((a - f.cut + 24) % 24) - ((b - f.cut + 24) % 24));
+  const maxH = Math.max(1, ...f.byHour.values());
+  s.push({ title: "By hour", header: ["Hour", "Orders", "Net takings", ""], rows: hours.map(h => { const v = f.byHour.get(h) || 0;
+    return [hourLabel(h), num(f.ordersByHour.get(h) || 0), money(v), { html: `<span class="rp-share wide"><span style="width:${Math.max(0, Math.round(v / maxH * 100))}%"></span></span>`, csv: "" }]; }) });
+  if (f.byDay.size > 1) s.push({ title: "By day", header: ["Day", "Net takings", "Share"], rows: [...f.byDay.entries()].sort().map(([k, v]) => [dayLabel(k), money(v), share(v, f.net)]) });
+  s.push(...staffSections(f).map(x => ({ ...x, title: "By person" })));
+  const venues = new Map(); f.sales.forEach(x => venues.set(x.venueId, (venues.get(x.venueId) || 0) + (x.total || 0))); f.refunds.forEach(r => venues.set(r.venueId, (venues.get(r.venueId) || 0) - (r.pence || 0)));
+  if (venues.size > 1) s.push({ title: "By venue", header: ["Venue", "Net takings", "Share"], rows: [...venues.entries()].sort((a, b) => b[1] - a[1]).map(([id, v]) => [esc(venueName(id)), money(v), share(v, f.net)]) });
+  const disc = new Map(); f.sales.filter(x => x.discountAmount).forEach(x => { const k = x.discountLabel || "Discount"; const d = disc.get(k) || { n: 0, p: 0 }; d.n++; d.p += x.discountAmount; disc.set(k, d); });
+  s.push({ title: "Discounts", header: ["Discount", "Times used", "Amount"], rows: [...disc.entries()].sort((a, b) => b[1].p - a[1].p).map(([k, d]) => [esc(k), num(d.n), money(d.p)]) });
+  const deals = new Map(); f.sales.forEach(x => (Array.isArray(x.deals) ? x.deals : []).forEach(d => { const e = deals.get(d.name) || { n: 0, p: 0 }; e.n++; e.p += d.saved || 0; deals.set(d.name, e); }));
+  if (!deals.size && f.dealSaved) deals.set("Deals (older sales don't say which)", { n: f.sales.filter(x => x.listTotal != null && x.listTotal > (x.base || 0)).length, p: f.dealSaved });
+  s.push({ title: "Deals", header: ["Deal", "Orders", "Taken off"], rows: [...deals.entries()].sort((a, b) => b[1].p - a[1].p).map(([k, d]) => [esc(k), num(d.n), money(d.p)]) });
+  s.push({ title: "Refunds", header: ["When", "Item", "Qty", "Method", "Amount"], rows: f.refunds.slice().sort((a, b) => a.ts - b.ts).map(r => [fmtDayTime(r.ts), esc(r.itemName || ""), num(r.qty || 0), r.method === "cash" ? "Cash" : "Card", money(r.pence || 0)]) });
+  return s;
+}
+function staffSections(f){
+  const rows = new Map();
+  const row = (id, name) => { const k = id || name || "__none"; if (!rows.has(k)) rows.set(k, { name: name || (users.find(u => u.id === id) || {}).name || "Not recorded", orders: 0, sales: 0, items: 0, disc: 0, discN: 0, refunds: 0, tips: 0 }); return rows.get(k); };
+  f.sales.forEach(x => { const r = row(x.byId, x.by); r.sales += x.total || 0; if ((!x.splitPart || x.splitPart === 1) && f.orders.includes(x)) r.orders++; r.items += (x.items || []).filter(i => !isTipLine(i.name)).reduce((n, i) => n + i.qty, 0); if (x.discountAmount) { r.disc += x.discountAmount; r.discN++; } });
+  f.refunds.forEach(x => { row(x.byId, x.by).refunds += x.pence || 0; });
+  f.tips.forEach(g => { row(g.byId, g.by).tips += g.amount || 0; });
+  const list = [...rows.values()].sort((a, b) => b.sales - a.sales);
+  return [{ title: "Staff", header: ["Person", "Orders", "Takings", "Average order", "Items", "Discounts given", "Refunds", "Tips"], rows: list.map(r => [esc(r.name), num(r.orders), money(r.sales), money(r.orders ? Math.round(r.sales / r.orders) : 0), num(r.items), { html: r.discN ? `${fmt(r.disc)} <span class="rp-muted">(${r.discN})</span>` : fmt(0), csv: (r.disc / 100).toFixed(2) }, money(r.refunds), money(r.tips)]) }];
+}
+async function productSections(f, ids){
+  const prods = [...f.products.values()].sort((a, b) => b.qty - a.qty);
+  const s = [{ title: "Every product sold", header: ["#", "Product", "Category", "Sold", "Sales at menu price", "Average price", "Share", "Refunded"],
+    rows: prods.map((p, i) => [num(i + 1), esc(p.name), esc(p.category), num(p.qty), money(p.menu), money(p.qty ? Math.round(p.menu / p.qty) : 0), share(p.menu, f.menu), num(p.refundQty || 0)]) }];
+  // On the menu but not sold at all in this period.
+  let menuItems = [];
+  try { const { data } = await supabaseClient.from("catalogue_items").select("data,venue_id").in("venue_id", ids); menuItems = data || []; } catch (e) {}
+  const soldBase = new Set(prods.map(p => baseProductName(p.name)).concat(prods.map(p => p.name)));
+  const unsold = [...new Set(menuItems.map(r => r.data.name))].filter(n => !soldBase.has(n)).sort();
+  s.push({ title: `Not sold at all (${unsold.length})`, header: ["Product"], rows: unsold.map(n => [esc(n)]) });
+  return s;
+}
+function busySections(f){
+  const days = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"], grid = new Map(), nights = new Map();
+  const add = (ts, p) => { const d = new Date(ts - f.cut * 3600e3), wd = (d.getDay() + 6) % 7, h = new Date(ts).getHours(), k = wd + "|" + h; grid.set(k, (grid.get(k) || 0) + p); };
+  f.sales.forEach(x => add(x.ts, x.total || 0)); f.refunds.forEach(r => add(r.ts, -(r.pence || 0)));
+  f.byDay.forEach((v, k) => { const wd = (new Date(k + "T12:00:00").getDay() + 6) % 7; nights.set(wd, (nights.get(wd) || 0) + 1); });
+  const hours = [...new Set([...grid.keys()].map(k => Number(k.split("|")[1])))].sort((a, b) => ((a - f.cut + 24) % 24) - ((b - f.cut + 24) % 24));
+  const max = Math.max(1, ...grid.values());
+  const cell = v => ({ html: v ? `<span class="rp-heat" style="--a:${Math.max(0.08, v / max).toFixed(2)}">${poundsShort(v)}</span>` : `<span class="rp-muted">-</span>`, csv: v ? (v / 100).toFixed(2) : "0" });
+  const s = [{ title: "Takings by day and hour (totals for the period)", header: ["Hour"].concat(days), rows: hours.map(h => [hourLabel(h)].concat(days.map((_, wd) => cell(grid.get(wd + "|" + h) || 0)))), wide: true }];
+  s.push({ title: "Average night by day of the week", header: ["Day", "Nights traded", "Average takings"], rows: days.map((d, wd) => { const tot = hours.reduce((n, h) => n + (grid.get(wd + "|" + h) || 0), 0), n = nights.get(wd) || 0; return [d, num(n), money(n ? Math.round(tot / n) : 0)]; }) });
+  return s;
+}
+function reportTableHTML(sec){
+  if (!sec.rows.length) return `<section class="rp-sec"><h3>${esc(sec.title)}</h3><p class="rp-muted">Nothing in this period.</p></section>`;
+  const cell = c => c && typeof c === "object" ? c.html : esc(String(c));
+  return `<section class="rp-sec${sec.kpi ? " rp-kpi" : ""}"><h3>${esc(sec.title)}</h3><div class="table-scroll"><table class="data-table rp-table${sec.wide ? " rp-wide" : ""}"><thead><tr>${sec.header.map(h => `<th scope="col">${esc(h)}</th>`).join("")}</tr></thead><tbody>${sec.rows.map(r => `<tr>${r.map((c, i) => i === 0 ? `<th scope="row">${cell(c)}</th>` : `<td>${cell(c)}</td>`).join("")}</tr>`).join("")}</tbody></table></div></section>`;
+}
+async function runReport(){
+  const out = document.getElementById("reportOut"), msg = document.getElementById("reportMsg");
+  const period = reportPeriod();
+  if (period.error) { msg.textContent = period.error; return; }
+  msg.textContent = "";
+  const venueId = document.getElementById("reportVenue").value, ids = venueId ? [venueId] : myVenues.map(v => v.id);
+  if (!ids.length) { msg.textContent = "You don't have any venues."; return; }
+  const compare = document.getElementById("reportCompare").checked && reportType === "kpi";
+  out.innerHTML = `<div class="card"><div class="empty">Working it out…</div></div>`;
+  const load = (a, b) => Promise.all(["sales", "refunds", "gratuities", "abandoned"].map(t => fetchReportRows(t, a, b, ids)));
+  const [cur, prev, cat] = await Promise.all([load(period.startMs, period.endMs), compare ? load(period.prev.startMs, period.prev.endMs) : null, reportCatalogue(ids)]);
+  const f = reportFigures(...cur, period.cut, cat); f.cut = period.cut;
+  const p = prev ? reportFigures(...prev, period.cut, cat) : null;
+  const where = venueId ? venueName(venueId) : myVenues.length > 1 ? "All my venues" : (myVenues[0] || {}).name || "";
+  let sections;
+  if (reportType === "kpi") sections = kpiSections(f, p);
+  else if (reportType === "breakdown") sections = breakdownSections(f);
+  else if (reportType === "products") sections = await productSections(f, ids);
+  else if (reportType === "staff") sections = staffSections(f);
+  else sections = busySections(f);
+  const t = REPORT_TYPES[reportType];
+  const periodText = `${period.label}${period.cut ? " (trading days, 6am to 6am)" : ""}`;
+  lastReport = { title: `${t.name}: ${where}`, period: periodText, file: `${t.name.toLowerCase().replace(/[^a-z0-9]+/g, "-")}_${new Date(period.startMs).toISOString().slice(0, 10)}`, sections };
+  const head = `<div class="rp-head"><div><h2>${esc(t.name)}</h2><p>${esc(where)} · ${esc(periodText)}${compare ? ` · compared with ${esc(period.prev.label)}` : ""}</p></div><p class="rp-muted">Made ${fmtDayTime(Date.now())} by ${esc(currentUser ? currentUser.name : "")}</p></div>`;
+  const tiles = reportType === "kpi" || reportType === "breakdown" ? `<div class="kpi-row rp-tiles">${[["Net takings", fmt(f.net)], ["Orders", f.counted.toLocaleString("en-GB")], ["Average order", fmt(f.avg)], ["Tips", fmt(f.tipsTotal)]].map(([l, v]) => `<div class="kpi-tile"><div class="label">${l}</div><div class="kpi-value tabular">${v}</div></div>`).join("")}</div>` : "";
+  out.innerHTML = `<div class="report-doc">${head}${f.sales.length ? tiles + sections.map(reportTableHTML).join("") : `<div class="card"><div class="empty">No sales in this period.</div></div>`}</div>`;
+  document.getElementById("reportActions").hidden = !f.sales.length;
+  logActivity("Made a report", `${t.name}, ${where}, ${periodText}`, venueId || null);
+}
 
 /* ---------- live refresh ---------- */
 function dashShowsNow(){ const { endMs } = rangeToMs(currentRange); return endMs >= Date.now() - 60000; }

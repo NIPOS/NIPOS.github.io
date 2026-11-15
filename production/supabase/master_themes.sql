@@ -72,7 +72,9 @@ declare r text;
 begin
   r := public.nipos_check_system_password(p_password);
   if r <> 'ok' then return r; end if;
-  if p_theme not in ('classic', 'neon-nights', 'classic-pub', 'modern-loft', 'electric-night', 'lounge-sunset', 'coastal-breeze') then
+  if p_theme not in ('classic', 'neon-nights', 'classic-pub', 'modern-loft', 'electric-night', 'lounge-sunset', 'coastal-breeze',
+                     'speakeasy', 'copper-oak', 'gin-garden', 'midnight-velvet', 'tiki-bar', 'craft-brewery', 'rose-terrace',
+                     'arcade', 'nordic-frost', 'sunlight') then
     return 'bad_theme';
   end if;
   insert into public.system_theme (id, theme, ts, set_by)
