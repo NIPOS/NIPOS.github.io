@@ -378,7 +378,7 @@ table.data-table tr:last-child td{border-bottom:0;}
   .kpi-row{grid-template-columns:1fr 1fr;}
 }
 </style>
-<link rel="stylesheet" href="nipos.css?v=20261115b">
+<link rel="stylesheet" href="nipos.css?v=20261115c">
 </head>
 <body>
 <div class="login-gate" id="loginGate">
@@ -962,8 +962,8 @@ table.data-table tr:last-child td{border-bottom:0;}
 </div>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.js"></script>
-<script src="db.js?v=20261115b"></script>
-<script src="nipos-app.js?v=20261115b"></script>
+<script src="db.js?v=20261115c"></script>
+<script src="nipos-app.js?v=20261115c"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.5.1/chart.umd.min.js"></script>
 <script>
 initTheme();
@@ -4248,10 +4248,11 @@ function renderKitchens(){
   const editable = k => all || ((k.venueIds || []).length > 0 && (k.venueIds || []).every(id => mineIds.has(id))) || !(k.venueIds || []).length;
   const pickVenues = all ? venues : myVenues;
   wrap.innerHTML = kitchens.filter(k => all || (k.venueIds || []).some(id => mineIds.has(id)) || !(k.venueIds || []).length).map(k => !editable(k)
-    ? `<div class="card" style="margin-bottom:12px;max-width:640px;"><strong>${esc(k.name)}</strong><p class="note">Cooks for ${esc(kitchenVenueNames(k.venueIds || []))}. It also cooks for a venue you don't work at, so only a Global Admin can change it.</p></div>`
+    ? `<div class="card" style="margin-bottom:12px;max-width:640px;"><strong>${esc(k.name)}</strong>${k.active === false ? ` <span class="note" style="margin:0;">(closed)</span>` : ""}<p class="note">Cooks for ${esc(kitchenVenueNames(k.venueIds || []))}. It also cooks for a venue you don't work at, so only a Global Admin can change it.</p></div>`
     : `<div class="card kitchen-card" data-kitchen="${esc(k.id)}" style="margin-bottom:12px;max-width:640px;">
       <label class="field" for="kn-${esc(k.id)}">Name</label>
       <input type="text" id="kn-${esc(k.id)}" data-k-name value="${esc(k.name)}" maxlength="60" autocomplete="off">
+      <label class="row" style="border:0;padding:10px 0 0;"><span class="info"><span class="name" style="display:block;">Kitchen open</span><span class="sub" style="display:block;">Off hides this kitchen from the NIPOS start screen and the kitchen screen's list.</span></span><span class="switch"><input type="checkbox" data-k-active ${k.active !== false ? "checked" : ""} aria-label="${esc(k.name)} open"><span class="slider"></span></span></label>
       <fieldset class="kitchen-venues"><legend class="field">Cooks for</legend>
         ${pickVenues.map(v => `<label class="check"><input type="checkbox" data-k-venue="${esc(v.id)}" ${(k.venueIds || []).includes(v.id) ? "checked" : ""}><span class="venue-swatch" style="display:inline-block;vertical-align:-3px;margin-right:6px;background:${VENUE_ACCENTS[venueAccentKey(v)].color}"></span>${esc(v.name)}${taken(v.id) > 1 && (k.venueIds || []).includes(v.id) ? ` <span class="note" style="margin:0;">(also another kitchen)</span>` : ""}</label>`).join("")}
       </fieldset>
@@ -4271,11 +4272,12 @@ async function saveKitchen(k, card){
   const name = card.querySelector("[data-k-name]").value.trim() || "Kitchen";
   const venueIds = [...card.querySelectorAll("[data-k-venue]:checked")].map(i => i.dataset.kVenue);
   if (!canManageAllVenues() && !venueIds.length) { msg.textContent = "Tick at least one of your venues."; return; }
-  const data = { name, venueIds };
+  const active = card.querySelector("[data-k-active]").checked;
+  const data = { name, venueIds, active };
   const { error } = await supabaseClient.from("kitchens").upsert({ id: k.id, ts: k.ts || Date.now(), data });
   if (error) { msg.textContent = "Couldn't save: " + error.message; return; }
   const was = kitchens.find(x => x.id === k.id) || {};
-  const changes = [was.name !== name ? `name ${was.name || "(new)"} → ${name}` : "", JSON.stringify(was.venueIds || []) !== JSON.stringify(venueIds) ? `cooks for ${kitchenVenueNames(was.venueIds || [])} → ${kitchenVenueNames(venueIds)}` : ""].filter(Boolean).join("; ");
+  const changes = [was.name !== name ? `name ${was.name || "(new)"} → ${name}` : "", JSON.stringify(was.venueIds || []) !== JSON.stringify(venueIds) ? `cooks for ${kitchenVenueNames(was.venueIds || [])} → ${kitchenVenueNames(venueIds)}` : "", (was.active !== false) !== active ? (active ? "opened" : "closed") : ""].filter(Boolean).join("; ");
   logActivity("Kitchen saved", `${name}: ${changes || "nothing changed"}`, null);
   Object.assign(was, data);
   msg.textContent = `${name} saved.`;

@@ -159,7 +159,7 @@ h1{font-family:'Plus Jakarta Sans',system-ui,sans-serif;font-size:19px;margin:0;
 .switch input:checked + .slider{background:var(--danger);border-color:var(--danger);}
 .switch input:checked + .slider::before{transform:translateX(18px);background:#fff;opacity:1;}
 </style>
-<link rel="stylesheet" href="nipos.css?v=20261115b">
+<link rel="stylesheet" href="nipos.css?v=20261115c">
 </head>
 <body>
 <div class="login-gate" id="loginGate">
@@ -290,8 +290,8 @@ h1{font-family:'Plus Jakarta Sans',system-ui,sans-serif;font-size:19px;margin:0;
 </div>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.js"></script>
-<script src="db.js?v=20261115b"></script>
-<script src="nipos-app.js?v=20261115b"></script>
+<script src="db.js?v=20261115c"></script>
+<script src="nipos-app.js?v=20261115c"></script>
 <script>
 initTheme();
 hydrateIcons();
@@ -410,7 +410,8 @@ async function resolveKitchen(){
   if (!featureOn("kitchenScreen")) return;
   let rows = [];
   try { const { data, error } = await supabaseClient.from("kitchens").select("id,data").order("ts"); if (!error) rows = data || []; } catch (e) {}
-  myKitchens = rows.map(r => ({ name: "Kitchen", venueIds: [], ...r.data, id: r.id })).filter(k => kitchenVenues(k).length);
+  // A closed kitchen (Backend > Kitchens > Kitchen open) isn't offered; nor is one whose venues are all closed.
+  myKitchens = rows.map(r => ({ name: "Kitchen", venueIds: [], ...r.data, id: r.id })).filter(k => k.active !== false && kitchenVenues(k).length);
   if (!myKitchens.length) return;
   let saved = null; try { saved = localStorage.getItem(LS_KITCHEN); } catch (e) {}
   activeKitchen = myKitchens.find(k => k.id === saved) || (myKitchens.length === 1 ? myKitchens[0] : null);

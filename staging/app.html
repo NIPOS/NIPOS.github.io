@@ -78,7 +78,7 @@ input{width:100%;font:inherit;font-size:20px;letter-spacing:.2em;padding:12px 14
 .foot{margin-top:24px;text-align:center;font-size:14px;}
 .foot a{color:var(--text-muted);}
 </style>
-<link rel="stylesheet" href="nipos.css?v=20261115b">
+<link rel="stylesheet" href="nipos.css?v=20261115c">
 </head>
 <body>
 <div class="wrap">
@@ -103,28 +103,42 @@ input{width:100%;font:inherit;font-size:20px;letter-spacing:.2em;padding:12px 14
   <p class="foot"><a href="install.html">How to put NIPOS on your Home Screen</a></p>
 </div>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.js"></script>
-<script src="db.js?v=20261115b"></script>
-<script src="nipos-app.js?v=20261115b"></script>
+<script src="db.js?v=20261115c"></script>
+<script src="nipos-app.js?v=20261115c"></script>
 <script>
 // The NIPOS start screen: sign in once, then open whichever parts of NIPOS this person's permissions
 // allow. Each part uses the same sign-in, so it opens already signed in.
 initTheme();
 const TILL_PERMS = ["placeOrders", "productsOnStop", "xzRead", "endOfDay", "viewOpenOrders", "processRefunds"];
-function appsFor(u){
-  const p = (u && u.perms) || {}, out = [];
+// ctx: { venues: this person's open venues, kitchenOpen: an open kitchen cooks for one of them }.
+// A closed venue (Backend > Venues > Venue Open) or a closed kitchen doesn't count, so with nothing
+// open the Till, Orders and Kitchen don't show.
+function appsFor(u, ctx){
+  const p = (u && u.perms) || {}, out = [], open = !ctx || ctx.venues.length > 0;
   if (u.system) return [{ href: "backend.html", name: "Backend", about: "Takings, menus, deals, staff and settings", icon: "settings" }];
-  if (p.globalAdmin || TILL_PERMS.some(k => p[k])) out.push({ href: "index.html", name: "Till", about: p.placeOrders || p.globalAdmin ? "Take orders and payments" : "Stops, reports and open orders", icon: "note" });
-  if (p.globalAdmin || p.orderScreen) out.push({ href: "orders.html", name: "Orders", about: "The order screen: new, in progress and ready", icon: "bell" });
-  if ((p.globalAdmin || p.orderScreen) && featureOn("kitchenScreen")) out.push({ href: "kitchen.html", name: "Kitchen", about: "Food orders for the kitchen", icon: "clock" });
+  if (open && (p.globalAdmin || TILL_PERMS.some(k => p[k]))) out.push({ href: "index.html", name: "Till", about: p.placeOrders || p.globalAdmin ? "Take orders and payments" : "Stops, reports and open orders", icon: "note" });
+  if (open && (p.globalAdmin || p.orderScreen)) out.push({ href: "orders.html", name: "Orders", about: "The order screen: new, in progress and ready", icon: "bell" });
+  if (open && (p.globalAdmin || p.orderScreen) && featureOn("kitchenScreen") && (!ctx || ctx.kitchenOpen)) out.push({ href: "kitchen.html", name: "Kitchen", about: "Food orders for the kitchen", icon: "clock" });
   if (p.globalAdmin || p.backendAccess) out.push({ href: "backend.html", name: "Backend", about: "Takings, menus, deals, staff and settings", icon: "settings" });
   return out;
 }
 function show(view){ ["signInView", "appsView", "loadingView"].forEach(id => { document.getElementById(id).hidden = id !== view; }); }
-function renderApps(u){
+async function appContext(u){
+  if (u.system) return { venues: [], kitchenOpen: false };
+  const venues = await fetchMyVenues(u), ids = new Set(venues.map(v => v.id));
+  let kitchens = [];
+  try { const { data } = await supabaseClient.from("kitchens").select("data"); kitchens = (data || []).map(r => r.data || {}); } catch (e) {}
+  // With no kitchens set up, the kitchen screen cooks for whichever open venue it signs in to.
+  const kitchenOpen = kitchens.length ? kitchens.some(k => k.active !== false && (k.venueIds || []).some(id => ids.has(id))) : venues.length > 0;
+  return { venues, kitchenOpen };
+}
+async function renderApps(u){
   document.getElementById("whoName").textContent = u.name || "";
-  const apps = appsFor(u), wrap = document.getElementById("tiles");
-  wrap.innerHTML = apps.map(a => `<a class="tile" href="${a.href}"><span class="ti">${icon(a.icon)}</span><span><div class="tn">${esc(a.name)}</div><div class="td">${esc(a.about)}</div></span><span class="go">${icon("chevron")}</span></a>`).join("")
-    || `<div class="empty">Your account doesn't have access to any part of NIPOS yet. Ask a manager to set your permissions in Backend › Users.</div>`;
+  const ctx = await appContext(u), apps = appsFor(u, ctx), wrap = document.getElementById("tiles");
+  const note = !u.system && !ctx.venues.length && apps.length ? `<div class="empty">None of your venues are open right now, so the Till and order screens are hidden.</div>` : "";
+  wrap.innerHTML = note + apps.map(a => `<a class="tile" href="${a.href}"><span class="ti">${icon(a.icon)}</span><span><div class="tn">${esc(a.name)}</div><div class="td">${esc(a.about)}</div></span><span class="go">${icon("chevron")}</span></a>`).join("")
+    || (u.system || ctx.venues.length ? `<div class="empty">Your account doesn't have access to any part of NIPOS yet. Ask a manager to set your permissions in Backend › Users.</div>`
+      : `<div class="empty">None of your venues are open right now. Ask a manager if that's not right.</div>`);
   show("appsView");
 }
 async function start(){
