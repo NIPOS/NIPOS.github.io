@@ -30,6 +30,12 @@
 <link rel="icon" type="image/png" sizes="32x32" href="favicon-32x32.png">
 <link rel="icon" type="image/png" sizes="16x16" href="favicon-16x16.png">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
+<!-- Added to the Home Screen from here, Backend installs as the NIPOS app (its start screen). -->
+<link rel="manifest" href="manifest-app.json">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="NIPOS">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@500;600;700;800&family=Atkinson+Hyperlegible+Next:wght@400;500;600;700;800&display=swap">
 <style>
 :root{
@@ -372,7 +378,7 @@ table.data-table tr:last-child td{border-bottom:0;}
   .kpi-row{grid-template-columns:1fr 1fr;}
 }
 </style>
-<link rel="stylesheet" href="nipos.css?v=20261025c">
+<link rel="stylesheet" href="nipos.css?v=20261115a">
 </head>
 <body>
 <div class="login-gate" id="loginGate">
@@ -437,6 +443,7 @@ table.data-table tr:last-child td{border-bottom:0;}
         <span class="account-name">Theme</span>
         <button class="icon-btn" id="themeToggleBtn" type="button" aria-label="Switch to light theme"></button>
       </div>
+      <a class="btn btn-ghost btn-block" href="app.html" data-app-home hidden style="text-decoration:none;margin-bottom:8px;">All apps</a>
       <button class="btn btn-ghost btn-block" id="accountSignOutBtn">Sign out</button>
     </div>
   </aside>
@@ -954,7 +961,8 @@ table.data-table tr:last-child td{border-bottom:0;}
 </div>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.js"></script>
-<script src="db.js?v=20261025c"></script>
+<script src="db.js?v=20261115a"></script>
+<script src="nipos-app.js?v=20261115a"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.5.1/chart.umd.min.js"></script>
 <script>
 initTheme();
@@ -2223,7 +2231,7 @@ function renderActivityFilters(k){
   const people = users.slice().sort((a, b) => a.name.localeCompare(b.name)).map(u => ({ value: u.id, label: u.name }));
   const venueList = (venues.length ? venues : myVenues).map(v => ({ value: v.id, label: v.name })).concat([{ value: "__backend", label: "NIPOS Backend" }]);
   wrap.innerHTML = actGroupHTML(k, "type", "What", ACTIVITY_TYPES.map(t => ({ value: t.key, label: t.name, hint: t.hint })))
-    + actGroupHTML(k, "screen", "Where it was done", [{ value: "Till", label: "Till" }, { value: "Order screen", label: "Order screen" }, { value: "Backend", label: "Backend" }])
+    + actGroupHTML(k, "screen", "Where it was done", [{ value: "Till", label: "Till" }, { value: "Order screen", label: "Order screen" }, { value: "Backend", label: "Backend" }, { value: "Start screen", label: "NIPOS start screen" }])
     + actGroupHTML(k, "venue", "Venue", venueList)
     + actGroupHTML(k, "person", "Who", people);
   wrap.querySelectorAll("[data-act-check]").forEach(c => { const b = before[c.dataset.actCheck]; if (b && c.value in b) c.checked = b[c.value]; c.addEventListener("change", () => { actFilterSummary(k); showActivity(k); }); });
