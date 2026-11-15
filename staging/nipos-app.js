@@ -1,5 +1,5 @@
 // NIPOS as a Home Screen app (iPhone and iPad: Safari, Share, Add to Home Screen).
-//  - Opened from the Home Screen: shows each page's "All apps" button, back to the NIPOS start screen.
+//  - Shows each page's "All apps" button, back to the NIPOS start screen.
 //  - Opened in Safari on an iPhone or iPad: a small banner offering the install steps, which can be
 //    closed (it stays away for two weeks on that device).
 (function () {
@@ -8,7 +8,8 @@
   var KEY = "nipos.installPromptClosedAt", AWAY = 14 * 864e5;
   function ready(fn) { if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", fn); else fn(); }
   ready(function () {
-    if (standalone) { document.querySelectorAll("[data-app-home]").forEach(function (el) { el.hidden = false; }); return; }
+    document.querySelectorAll("[data-app-home]").forEach(function (el) { el.hidden = false; });
+    if (standalone) return;
     if (!ios || /install\.html$/.test(location.pathname)) return;
     var closedAt = 0;
     try { closedAt = Number(localStorage.getItem(KEY)) || 0; } catch (e) {}

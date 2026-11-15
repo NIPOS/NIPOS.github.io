@@ -159,7 +159,7 @@ h1{font-family:'Plus Jakarta Sans',system-ui,sans-serif;font-size:19px;margin:0;
 .switch input:checked + .slider{background:var(--danger);border-color:var(--danger);}
 .switch input:checked + .slider::before{transform:translateX(18px);background:#fff;opacity:1;}
 </style>
-<link rel="stylesheet" href="nipos.css?v=20261115a">
+<link rel="stylesheet" href="nipos.css?v=20261115b">
 </head>
 <body>
 <div class="login-gate" id="loginGate">
@@ -168,6 +168,7 @@ h1{font-family:'Plus Jakarta Sans',system-ui,sans-serif;font-size:19px;margin:0;
     <p id="loginMessage">Enter your PIN for Order Screen access.</p>
     <input type="password" inputmode="numeric" id="loginPinInput" placeholder="PIN" autocomplete="off">
     <button class="btn btn-accent" id="loginSubmitBtn">Sign in</button>
+    <a class="start-link" href="app.html">Open the NIPOS start screen</a>
   </div>
 </div>
 <div class="login-gate" id="venuePickerScreen" hidden>
@@ -289,8 +290,8 @@ h1{font-family:'Plus Jakarta Sans',system-ui,sans-serif;font-size:19px;margin:0;
 </div>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.js"></script>
-<script src="db.js?v=20261115a"></script>
-<script src="nipos-app.js?v=20261115a"></script>
+<script src="db.js?v=20261115b"></script>
+<script src="nipos-app.js?v=20261115b"></script>
 <script>
 initTheme();
 hydrateIcons();
