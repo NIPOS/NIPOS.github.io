@@ -146,6 +146,10 @@ input[type="text"],input[type="password"],input[type="number"],select{width:100%
   body{background:#fff !important;color:#000 !important;}
   .rp-sec,.kpi-tile{background:#fff !important;color:#000 !important;}
 }
+.pay-colour-rows{display:grid;gap:10px;}
+.pay-colour-row{display:flex;align-items:center;gap:12px;min-height:44px;}
+.pay-colour-row input[type="color"]{width:52px;height:44px;padding:0;border:1px solid var(--border);border-radius:8px;background:none;cursor:pointer;}
+.pay-colour-row .tag{min-width:64px;justify-content:center;font-size:14px;padding:5px 12px;}
 .nav-group{margin:0 0 10px;}
 .nav-group:not(:has(.nav-item:not([hidden]))){display:none;}
 .nav-group-title{font-size:11.5px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;color:var(--text-muted);padding:6px 12px 4px;}
@@ -361,6 +365,7 @@ input[type="text"],input[type="password"],input[type="number"],select{width:100%
 .split-bar{display:flex;height:12px;border-radius:6px;overflow:hidden;border:1px solid var(--border);}
 .split-bar .cash{background:var(--text);}
 .split-bar .card{background:var(--text-muted);opacity:.45;}
+.split-bar .bacs{background:var(--pay-tab,#F07A2A);}
 table.data-table{width:100%;border-collapse:collapse;font-size:13.5px;}
 table.data-table th{text-align:left;color:var(--text-muted);font-weight:600;font-size:11.5px;text-transform:uppercase;letter-spacing:.03em;padding:8px 10px;border-bottom:1px solid var(--border);}
 table.data-table td{padding:9px 10px;border-bottom:1px solid var(--border);}
@@ -429,7 +434,7 @@ table.data-table tr:last-child td{border-bottom:0;}
   .kpi-row{grid-template-columns:1fr 1fr;}
 }
 </style>
-<link rel="stylesheet" href="nipos.css?v=20261115d">
+<link rel="stylesheet" href="nipos.css?v=20261202a">
 </head>
 <body>
 <div class="login-gate" id="loginGate">
@@ -879,6 +884,13 @@ table.data-table tr:last-child td{border-bottom:0;}
         <div class="feature-actions"><button type="button" class="btn btn-solid" id="siteNameSave">Save name</button></div>
         <p class="note" id="siteNameMsg" role="status"></p>
       </div>
+      <h2 class="layout-title">Payment badges</h2>
+      <p class="note">The badge on every order on the order screen (and the till's Open Orders) that says how it's being paid. The text on each badge turns black or white by itself so it always reads.</p>
+      <div class="card" id="payColourCard" style="max-width:560px;">
+        <div class="pay-colour-rows" id="payColourRows"></div>
+        <div class="feature-actions"><button type="button" class="btn btn-solid" id="payColourSave">Save colours</button><button type="button" class="btn btn-ghost" id="payColourReset">Back to the standard colours</button></div>
+        <p class="note" id="payColourMsg" role="status"></p>
+      </div>
       <h2 class="layout-title">Master theme</h2>
       <p class="note">Changes the colours on every till, order screen and Backend. Devices that are open switch within a minute. Each device's own switch still flips between the theme's normal colours and its dark mode. Green (ready), red (problem or refund) and yellow (in progress) keep their meaning in every theme.</p>
       <p class="note" id="themeMsg" role="status"></p>
@@ -1049,8 +1061,8 @@ table.data-table tr:last-child td{border-bottom:0;}
 </div>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.js"></script>
-<script src="db.js?v=20261115d"></script>
-<script src="nipos-app.js?v=20261115d"></script>
+<script src="db.js?v=20261202a"></script>
+<script src="nipos-app.js?v=20261202a"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.5.1/chart.umd.min.js"></script>
 <script>
 initTheme();
@@ -1241,7 +1253,7 @@ function applyLoginState(){
   }
   setSignedInUser(currentUser);
   maintenanceLockScreen(maintenanceLocksOut(currentUser), signOutBackend);
-  if (currentUser && currentUser.system) { renderThemes(); renderLayouts(); renderWipeVenues(); renderFeaturesIfIdle(); if (document.activeElement !== document.getElementById("siteNameInput")) document.getElementById("siteNameInput").value = siteName(); }
+  if (currentUser && currentUser.system) { renderThemes(); renderLayouts(); renderPayColours(); renderWipeVenues(); renderFeaturesIfIdle(); if (document.activeElement !== document.getElementById("siteNameInput")) document.getElementById("siteNameInput").value = siteName(); }
   renderNotifyNav();
   if (currentUser && !idleStarted) { idleStarted = true; startIdleWatch(() => currentUser, () => signOutBackend()); startDeviceReports(() => ({ venue: "NIPOS Backend" })); }
   if (currentUser && !currentUser.system) setTimeout(() => runRemoteCommands(currentVenueId), 0);
@@ -1624,6 +1636,25 @@ function refreshCornerIdentity(){
   } else renderSidebarAccount();
 }
 
+// Payment badges (Cash / Card / Tab) on order cards: one colour each, for every venue and theme.
+function renderPayColours(colours){
+  const c = colours || payColours(), about = { cash: "Paid in cash", card: "Paid by card", tab: "On a tab, paid at the end" };
+  document.getElementById("payColourRows").innerHTML = Object.keys(PAY_COLOUR_DEFAULTS).map(k => `<label class="pay-colour-row">
+      <input type="color" data-pay-colour="${k}" value="${c[k]}" aria-label="${PAY_LABELS[k]} badge colour">
+      <span class="tag pay-tag" data-pay-preview="${k}" style="background:${c[k]};color:${inkFor(c[k])}">${PAY_LABELS[k]}</span>
+      <span class="note" style="margin:0;">${about[k]}</span></label>`).join("");
+}
+document.getElementById("payColourRows").addEventListener("input", e => {
+  const k = e.target.dataset.payColour; if (!k) return;
+  const b = document.querySelector(`[data-pay-preview="${k}"]`); b.style.background = e.target.value; b.style.color = inkFor(e.target.value);
+  document.getElementById("payColourMsg").textContent = "Not saved yet.";
+});
+document.getElementById("payColourReset").addEventListener("click", () => { renderPayColours({ ...PAY_COLOUR_DEFAULTS }); document.getElementById("payColourMsg").textContent = "Not saved yet."; });
+document.getElementById("payColourSave").addEventListener("click", async () => {
+  const value = { enabled: true };
+  document.querySelectorAll("[data-pay-colour]").forEach(i => { value[i.dataset.payColour] = i.value; });
+  if (await saveFeature("paymentColours", value, "Payment badge colours saved.")) { applyPayColours(); document.getElementById("payColourMsg").textContent = "Saved. Order screens change within a minute."; }
+});
 document.getElementById("siteNameSave").addEventListener("click", async () => {
   const name = document.getElementById("siteNameInput").value.trim() || "Cleethorpes Pearl";
   if (await saveFeature("siteName", { enabled: true, name }, `The name for all venues is now ${name}.`)) { refreshCornerIdentity(); document.getElementById("siteNameMsg").textContent = `Saved: ${name}.`; }
@@ -2252,12 +2283,12 @@ async function runExport(){
   if (document.getElementById("exSales").checked) {
     const sales = await fetchSalesInRange(start, end, ids);
     downloadCsv(`sales_${tag}.csv`, ["Date", "Time", "Venue", "Table", "Items", "Paid by", "Subtotal £", "Discount", "Discount £", "Total £", "Cash given £", "Change £", "Happy Hour"],
-      sales.map(s => [d(s.ts), t(s.ts), venueName(s.venueId), s.table || "", (s.items || []).map(i => `${i.qty}x ${i.name}${i.refunded ? " (refunded)" : ""}`).join("; "), s.method === "cash" ? "Cash" : "Card", money(s.base), s.discountLabel || "", money(s.discountAmount), money(s.total), s.cashGiven != null ? money(s.cashGiven) : "", s.change != null ? money(s.change) : "", s.happyHour ? "Yes" : ""]));
+      sales.map(s => [d(s.ts), t(s.ts), venueName(s.venueId), s.table || "", (s.items || []).map(i => `${i.qty}x ${i.name}${i.refunded ? " (refunded)" : ""}`).join("; "), payMethodName(s.method), money(s.base), s.discountLabel || "", money(s.discountAmount), money(s.total), s.cashGiven != null ? money(s.cashGiven) : "", s.change != null ? money(s.change) : "", s.happyHour ? "Yes" : ""]));
     made++;
   }
   if (document.getElementById("exRefunds").checked) {
     const refunds = await fetchRefundsInRange(start, end, ids);
-    downloadCsv(`refunds_${tag}.csv`, ["Date", "Time", "Venue", "Item", "Qty", "Refunded £", "Paid by"], refunds.map(r => [d(r.ts), t(r.ts), venueName(r.venueId), r.itemName, r.qty, money(r.pence), r.method === "cash" ? "Cash" : "Card"]));
+    downloadCsv(`refunds_${tag}.csv`, ["Date", "Time", "Venue", "Item", "Qty", "Refunded £", "Paid by"], refunds.map(r => [d(r.ts), t(r.ts), venueName(r.venueId), r.itemName, r.qty, money(r.pence), payMethodName(r.method)]));
     made++;
   }
   if (document.getElementById("exTips").checked) {
@@ -2981,6 +3012,7 @@ const FIND_INDEX = [
   ["Features", "master settings features switches", "themes", { tab: "ms-features" }],
   ["Themes", "theme colours look dark mode master theme", "themes", { tab: "ms-looks", target: "#themeGrid" }],
   ["Till layout", "layout till screen tiles dock", "themes", { tab: "ms-looks", target: "#layoutGrid" }],
+  ["Payment badge colours", "cash card tab badge colour order screen", "themes", { tab: "ms-looks", target: "#payColourCard" }],
   ["Reset for service", "wipe clear reset sales test night", "themes", { tab: "ms-wipe" }],
   ["Test data", "maintenance test data clear", "testdata"]
 ].map(([label, words, page, opt]) => ({ label, words, page, ...(opt || {}) }));
@@ -3301,12 +3333,13 @@ function renderCharts(){
   }
 
   // Cash and card: two real figures and their share - no chart needed for two numbers.
-  const s2 = d.summary, all = s2.cashTotal + s2.cardTotal;
+  const s2 = d.summary, all = s2.cashTotal + s2.cardTotal + (s2.bacsTotal || 0);
   const pct = v => all > 0 ? Math.round(v / all * 100) + "%" : "–";
   document.getElementById("splitFigures").innerHTML = `
     <div class="split-row"><span class="k">Card</span><span><span class="v">${fmt(s2.cardTotal)}</span><span class="pct">${pct(s2.cardTotal)}</span></span></div>
     <div class="split-row"><span class="k">Cash</span><span><span class="v">${fmt(s2.cashTotal)}</span><span class="pct">${pct(s2.cashTotal)}</span></span></div>
-    ${all > 0 ? `<div class="split-bar" aria-hidden="true"><div class="cash" style="width:${s2.cashTotal / all * 100}%"></div><div class="card" style="flex:1"></div></div>` : ""}
+    ${s2.bacsTotal ? `<div class="split-row"><span class="k">BACS (tabs)</span><span><span class="v">${fmt(s2.bacsTotal)}</span><span class="pct">${pct(s2.bacsTotal)}</span></span></div>` : ""}
+    ${all > 0 ? `<div class="split-bar" aria-hidden="true"><div class="cash" style="width:${s2.cashTotal / all * 100}%"></div><div class="card" style="width:${s2.cardTotal / all * 100}%"></div>${s2.bacsTotal ? `<div class="bacs" style="flex:1"></div>` : ""}</div>` : ""}
     ${s2.refundTotal ? `<div class="oc-muted">${fmt(s2.refundTotal)} refunded in this period</div>` : ""}`;
 }
 
@@ -4637,7 +4670,7 @@ async function renderZReads(){
     const row = document.createElement("div");
     row.className = "list-row";
     row.innerHTML = `
-      <div class="info"><div class="name">${title}</div><div class="sub">${s.txCount || 0} sales · Cash ${fmt(s.cashTotal||0)} · Card ${fmt(s.cardTotal||0)} · Takings ${fmt(s.grandTotal||0)}</div></div>
+      <div class="info"><div class="name">${title}</div><div class="sub">${s.txCount || 0} sales · Cash ${fmt(s.cashTotal||0)} · Card ${fmt(s.cardTotal||0)}${s.bacsTotal ? ` · BACS ${fmt(s.bacsTotal)}` : ""} · Takings ${fmt(s.grandTotal||0)}</div></div>
       <div class="actions"><button type="button" class="btn btn-ghost btn-sm">View full report</button></div>`;
     row.querySelector("button").addEventListener("click", () => {
       openReportTab(title, new Date(z.closed_at).toLocaleString(), zReportRows(s), z.transactions || []);
@@ -5046,15 +5079,16 @@ function reportFigures(sales, refunds, tips, abandoned, cut, cat){
   const byDay = by(sales, s => tradingDay(s.ts, cut), s => s.total || 0); refunds.forEach(r => { const k = tradingDay(r.ts, cut); byDay.set(k, (byDay.get(k) || 0) - (r.pence || 0)); });
   const ordersByHour = by(orders.filter(s => !s.splitPart || s.splitPart === 1), s => hourOf(s.ts), () => 1);
   const cash = sales.filter(s => (s.method || "card") === "cash").reduce((n, s) => n + (s.total || 0), 0);
-  const card = paid - cash;
+  const bacs = sales.filter(s => s.method === "bacs").reduce((n, s) => n + (s.total || 0), 0), card = paid - cash - bacs;
   const refundCash = refunds.filter(r => (r.method || "card") === "cash").reduce((n, r) => n + (r.pence || 0), 0);
+  const refundBacs = refunds.filter(r => r.method === "bacs").reduce((n, r) => n + (r.pence || 0), 0);
   const products = new Map();
   lines.forEach(l => { const k = l.name; const p = products.get(k) || { name: k, category: l.category, qty: 0, menu: 0 }; p.qty += l.qty; p.menu += l.pence * l.qty; products.set(k, p); });
   refunds.forEach(r => { const p = products.get(r.itemName); if (p) { p.refundQty = (p.refundQty || 0) + (r.qty || 0); p.refunded = (p.refunded || 0) + (r.pence || 0); } });
   const categories = new Map();
   lines.forEach(l => { const c = categories.get(l.category) || { name: l.category, qty: 0, menu: 0 }; c.qty += l.qty; c.menu += l.pence * l.qty; categories.set(l.category, c); });
   const best = [...byHour.entries()].sort((a, b) => b[1] - a[1])[0], bestDay = [...byDay.entries()].sort((a, b) => b[1] - a[1])[0];
-  return { sales, refunds, tips, abandoned, orders, lines, paid, refunded, net, menu, discounts, dealSaved, counted, items, tipsTotal, cash, card, refundCash, refundCard: refunded - refundCash,
+  return { sales, refunds, tips, abandoned, orders, lines, paid, refunded, net, menu, discounts, dealSaved, counted, items, tipsTotal, cash, card, bacs, refundCash, refundBacs, refundCard: refunded - refundCash - refundBacs,
     avg: counted ? Math.round(net / counted) : 0, perOrder: counted ? items / counted : 0, byHour, byDay, ordersByHour, products, categories, bestHour: best, bestDay,
     abandonedValue: abandoned.reduce((n, a) => n + (a.total || 0), 0) };
 }
@@ -5086,6 +5120,7 @@ function kpiSections(f, p){
     ["Tips", money(f.tipsTotal), p && changeCell(f.tipsTotal, p.tipsTotal), ""],
     ["Paid by card", share(f.card - f.refundCard, f.net), null, money(f.card - f.refundCard).html + " after refunds"],
     ["Paid in cash", share(f.cash - f.refundCash, f.net), null, money(f.cash - f.refundCash).html + " after refunds"],
+    ...(f.bacs || f.refundBacs ? [["Paid by BACS (tabs)", share(f.bacs - f.refundBacs, f.net), null, money(f.bacs - f.refundBacs).html + " after refunds"]] : []),
     ["Busiest hour", { html: f.bestHour ? hourLabel(f.bestHour[0]) : "-", csv: f.bestHour ? hourLabel(f.bestHour[0]) : "" }, null, f.bestHour ? fmt(f.bestHour[1]) : ""],
     ["Best night", { html: f.bestDay ? dayLabel(f.bestDay[0]) : "-", csv: f.bestDay ? dayLabel(f.bestDay[0]) : "" }, null, f.bestDay ? fmt(f.bestDay[1]) : ""],
     ["Best seller", { html: esc(([...f.products.values()].sort((a, b) => b.qty - a.qty)[0] || {}).name || "-"), csv: ([...f.products.values()].sort((a, b) => b.qty - a.qty)[0] || {}).name || "" }, null, ""],
@@ -5101,7 +5136,8 @@ function breakdownSections(f){
     ["Paid by customers", money(f.paid)], ["Refunds", money(-f.refunded)], ["Net takings", money(f.net)], ["Tips (on top)", money(f.tipsTotal)]] });
   s.push({ title: "Payments", header: ["Method", "Sales", "Refunds", "Net", "Share"], rows: [
     ["Card", money(f.card), money(f.refundCard), money(f.card - f.refundCard), share(f.card - f.refundCard, f.net)],
-    ["Cash", money(f.cash), money(f.refundCash), money(f.cash - f.refundCash), share(f.cash - f.refundCash, f.net)]] });
+    ["Cash", money(f.cash), money(f.refundCash), money(f.cash - f.refundCash), share(f.cash - f.refundCash, f.net)],
+    ...(f.bacs || f.refundBacs ? [["BACS (tabs)", money(f.bacs), money(f.refundBacs), money(f.bacs - f.refundBacs), share(f.bacs - f.refundBacs, f.net)]] : [])] });
   const cats = [...f.categories.values()].sort((a, b) => b.menu - a.menu);
   s.push({ title: "Categories", header: ["Category", "Items", "Sales at menu price", "Share"], rows: cats.map(c => [esc(c.name), num(c.qty), money(c.menu), share(c.menu, f.menu)]) });
   const prods = [...f.products.values()].sort((a, b) => b.menu - a.menu);
@@ -5119,7 +5155,7 @@ function breakdownSections(f){
   const deals = new Map(); f.sales.forEach(x => (Array.isArray(x.deals) ? x.deals : []).forEach(d => { const e = deals.get(d.name) || { n: 0, p: 0 }; e.n++; e.p += d.saved || 0; deals.set(d.name, e); }));
   if (!deals.size && f.dealSaved) deals.set("Deals (older sales don't say which)", { n: f.sales.filter(x => x.listTotal != null && x.listTotal > (x.base || 0)).length, p: f.dealSaved });
   s.push({ title: "Deals", header: ["Deal", "Orders", "Taken off"], rows: [...deals.entries()].sort((a, b) => b[1].p - a[1].p).map(([k, d]) => [esc(k), num(d.n), money(d.p)]) });
-  s.push({ title: "Refunds", header: ["When", "Item", "Qty", "Method", "Amount"], rows: f.refunds.slice().sort((a, b) => a.ts - b.ts).map(r => [fmtDayTime(r.ts), esc(r.itemName || ""), num(r.qty || 0), r.method === "cash" ? "Cash" : "Card", money(r.pence || 0)]) });
+  s.push({ title: "Refunds", header: ["When", "Item", "Qty", "Method", "Amount"], rows: f.refunds.slice().sort((a, b) => a.ts - b.ts).map(r => [fmtDayTime(r.ts), esc(r.itemName || ""), num(r.qty || 0), payMethodName(r.method), money(r.pence || 0)]) });
   return s;
 }
 function staffSections(f){

@@ -156,6 +156,9 @@ main{padding:6px 14px 16px;max-width:640px;margin:0 auto;}
 .charge-offs .co-line.off{color:var(--success);font-weight:700;}
 
 .cash-helper{padding:10px 4px 0;}
+.bacs-helper{padding:10px 4px 0;display:grid;gap:6px;}
+.bacs-helper .clabel{font-size:12px;color:var(--text-muted);font-weight:600;text-transform:uppercase;letter-spacing:.03em;text-align:center;}
+.bacs-helper input{width:100%;padding:12px 14px;border-radius:10px;border:1px solid var(--border);background:var(--surface-2);color:var(--text);font-size:17px;text-align:center;font-weight:700;}
 .quickcash{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:14px;}
 .quickcash .nearest-row{grid-column:1 / -1;display:flex;justify-content:center;}
 .cashchip{padding:13px 16px;border-radius:10px;border:1px solid var(--border);background:var(--surface-2);color:var(--text);font-weight:700;font-size:15px;cursor:pointer;width:100%;}
@@ -180,7 +183,7 @@ main{padding:6px 14px 16px;max-width:640px;margin:0 auto;}
 .hist-item .hdetail{padding:0 14px 12px;border-top:1px solid var(--border);}
 .hist-item .hdetail .row{display:flex;justify-content:space-between;font-size:13px;padding:6px 0;color:var(--text-muted);}
 .hist-item.void{opacity:.7;}
-.hist-summary{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;background:var(--surface-2);border:1px solid var(--border);border-radius:12px;padding:12px 8px;margin-bottom:14px;}
+.hist-summary{display:grid;grid-template-columns:repeat(auto-fit,minmax(70px,1fr));gap:6px;background:var(--surface-2);border:1px solid var(--border);border-radius:12px;padding:12px 8px;margin-bottom:14px;}
 .hist-summary .stat{display:flex;flex-direction:column;gap:2px;text-align:center;}
 .hist-summary .label{font-size:10px;color:var(--text-muted);font-weight:700;text-transform:uppercase;letter-spacing:.02em;}
 .hist-summary .amount{font-size:15.5px;font-weight:800;font-family:'Manrope',sans-serif;color:var(--text);}
@@ -194,7 +197,7 @@ main{padding:6px 14px 16px;max-width:640px;margin:0 auto;}
 .zcard .zgrid .label{display:block;font-size:9.5px;color:var(--text-muted);font-weight:700;text-transform:uppercase;}
 .zcard .zgrid .amount{display:block;font-size:14px;font-weight:800;font-family:'Manrope',sans-serif;}
 .pill{display:inline-block;font-size:10.5px;font-weight:700;text-transform:uppercase;letter-spacing:.03em;padding:2px 7px;border-radius:999px;}
-.pill-cash,.pill-card{background:var(--surface-2);color:var(--text);border:1px solid var(--border);}
+.pill-cash,.pill-card,.pill-bacs{background:var(--surface-2);color:var(--text);border:1px solid var(--border);}
 .pill-abandoned{background:var(--surface-2);color:var(--text-muted);border:1px solid var(--border);}
 .pill-refund{background:rgba(255,122,104,.16);color:var(--danger);}
 
@@ -348,8 +351,8 @@ main{padding:6px 14px 16px;max-width:640px;margin:0 auto;}
   .print-sheet.show .report-range,.print-sheet.show .section-title{color:#333;}
 }
 </style>
-<link rel="stylesheet" href="nipos.css?v=20261115d">
-<link rel="stylesheet" href="layouts.css?v=20261115d">
+<link rel="stylesheet" href="nipos.css?v=20261202a">
+<link rel="stylesheet" href="layouts.css?v=20261202a">
 </head>
 <body>
 
@@ -432,6 +435,7 @@ main{padding:6px 14px 16px;max-width:640px;margin:0 auto;}
       <button class="btn btn-solid" id="goCash" style="flex:0 0 34%;">Cash</button>
       <button class="btn btn-accent btn-block" id="goCard">Card</button>
     </div>
+    <button class="btn btn-solid btn-block" id="goBacs" type="button" hidden style="margin-top:8px;">Bank transfer (BACS)</button>
     <div class="pay-extras" id="payExtras" hidden>
       <button class="btn btn-ghost" id="splitBtn" type="button" hidden>Split the bill</button>
       <button class="btn btn-ghost" id="tabBtn" type="button" hidden>Put on a tab</button>
@@ -461,6 +465,10 @@ main{padding:6px 14px 16px;max-width:640px;margin:0 auto;}
         <span class="label">Change due</span>
         <span class="amt tabular" id="changeDue">£0.00</span>
       </div>
+    </div>
+    <div class="bacs-helper" id="bacsHelper" hidden>
+      <label class="clabel" for="bacsRef">Name or reference on the transfer (optional)</label>
+      <input type="text" id="bacsRef" autocomplete="off" maxlength="60" placeholder="e.g. SMITH BIRTHDAY">
     </div>
     <button class="btn btn-ghost btn-block gratuity-row" id="gratuityBtn">Log a tip</button>
   </div>
@@ -653,6 +661,7 @@ main{padding:6px 14px 16px;max-width:640px;margin:0 auto;}
     <div class="hist-summary">
       <div class="stat"><span class="label">Cash</span><span class="amount tabular" id="histCashTotal">£0.00</span></div>
       <div class="stat"><span class="label">Card</span><span class="amount tabular" id="histCardTotal">£0.00</span></div>
+      <div class="stat" id="histBacsStat" hidden><span class="label">BACS</span><span class="amount tabular" id="histBacsTotal">£0.00</span></div>
       <div class="stat"><span class="label">Tips</span><span class="amount tabular" id="histTipsTotal">£0.00</span></div>
       <div class="stat total"><span class="label">Total</span><span class="amount tabular" id="histGrandTotal">£0.00</span></div>
     </div>
@@ -787,8 +796,8 @@ main{padding:6px 14px 16px;max-width:640px;margin:0 auto;}
 </div>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.js"></script>
-<script src="db.js?v=20261115d"></script>
-<script src="nipos-app.js?v=20261115d"></script>
+<script src="db.js?v=20261202a"></script>
+<script src="nipos-app.js?v=20261202a"></script>
 <script>
 initTheme();
 hydrateIcons();
@@ -2356,7 +2365,7 @@ function renderCartSheet(){
   const cardBtn = document.getElementById("goCard"), cashBtn = document.getElementById("goCash");
   cardBtn.textContent = hasItems ? `Card ${fmt(payTotal)}` : "Card";
   cashBtn.textContent = "Cash";
-  cardBtn.disabled = cashBtn.disabled = !hasItems;
+  cardBtn.disabled = cashBtn.disabled = document.getElementById("goBacs").disabled = !hasItems;
   const dealsOn = activeDeals();
   document.getElementById("hhStatus").hidden = !dealsOn.length;
   if (dealsOn.length) {
@@ -2471,8 +2480,14 @@ function openCharge(method){
   const hint = document.getElementById("chargeHint");
   const confirmBtn = document.getElementById("chargeConfirm");
   const cashHelper = document.getElementById("cashHelper");
-  document.getElementById("chargeTitle").textContent = (method === "cash" ? "Cash" : "Card") + (currentTable ? ` · Table ${currentTable}` : "");
-  if (method === "cash") {
+  document.getElementById("chargeTitle").textContent = (method === "bacs" ? "Bank transfer (BACS)" : method === "cash" ? "Cash" : "Card") + (payingTab ? ` · ${payingTab.name}'s tab` : currentTable ? ` · Table ${currentTable}` : "");
+  document.getElementById("bacsHelper").hidden = method !== "bacs";
+  if (method === "bacs") {
+    hint.innerHTML = "Give the customer the venue's bank details.<br>Log the sale once they've made the transfer.";
+    confirmBtn.textContent = `Transfer made, log ${fmt(total)} sale`;
+    cashHelper.hidden = true;
+    document.getElementById("bacsRef").value = payingTab ? payingTab.name : "";
+  } else if (method === "cash") {
     hint.textContent = "Work out change below, then log the sale.";
     confirmBtn.textContent = `Cash taken, log ${fmt(total)} sale`;
     cashHelper.hidden = false;
@@ -2540,6 +2555,7 @@ async function startCharge(method){
 }
 document.getElementById("goCash").addEventListener("click", () => startCharge("cash"));
 document.getElementById("goCard").addEventListener("click", () => startCharge("card"));
+document.getElementById("goBacs").addEventListener("click", () => { if (payingTab) startCharge("bacs"); });
 document.getElementById("chargeBack").addEventListener("click", () => { closeSheet("chargeSheet"); openSheet("cartSheet"); });
 document.getElementById("chargeCancel").addEventListener("click", () => { closeSheet("chargeSheet"); openSheet("cartSheet"); });
 
@@ -2601,7 +2617,7 @@ document.getElementById("chargeConfirm").addEventListener("click", async () => {
     const ok = await askConfirm({ title:"Amount given is short", message:`Given ${fmt(cashGivenPence)}, total is ${fmt(total)}. Log the sale anyway?`, confirmLabel:"Log anyway", danger:true });
     if (!ok) return;
   }
-  completeSale([{ method: pendingMethod, pence: total, cashGiven: pendingMethod === "cash" ? cashGivenPence : null }]);
+  completeSale([{ method: pendingMethod, pence: total, cashGiven: pendingMethod === "cash" ? cashGivenPence : null, bacsRef: pendingMethod === "bacs" ? document.getElementById("bacsRef").value.trim() || null : null }]);
   closeSheet("chargeSheet");
 });
 
@@ -2617,6 +2633,7 @@ function completeSale(payments){
   const sales = payments.map((p, i) => {
     const sale = { id: "s" + (now + i) + Math.random().toString(36).slice(2, 6), ts: now + i, items: i === 0 ? items : [], base: group ? share(base, p, i) : base, discountAmount: group ? share(discountAmount, p, i) : discountAmount, discountLabel, happyHour: isHappyHourNow(), listTotal: i === 0 ? listPence : null, deals: i === 0 ? deals : [], method: p.method, total: p.pence, table: currentTable.trim() || null, notes: currentNotes.trim() || null };
     if (p.method === "cash" && p.cashGiven != null) { sale.cashGiven = p.cashGiven; sale.change = Math.max(0, p.cashGiven - p.pence); }
+    if (p.method === "bacs" && p.bacsRef) sale.bacsRef = p.bacsRef;
     if (group) { sale.splitGroup = group; sale.splitPart = i + 1; sale.splitOf = payments.length; }
     if (tab) sale.tabId = tab.id;
     if (currentUser) { sale.byId = currentUser.id; sale.by = currentUser.name; } // takings per person
@@ -2769,6 +2786,8 @@ function renderPayingTab(){
   const x = document.getElementById("payExtras");
   document.getElementById("splitBtn").hidden = !featureOn("splitBill");
   document.getElementById("tabBtn").hidden = !featureOn("tabs") || !!payingTab;
+  // Bank transfer (BACS) is only for settling a tab at the end of the night.
+  document.getElementById("goBacs").hidden = !payingTab;
   x.hidden = document.getElementById("splitBtn").hidden && document.getElementById("tabBtn").hidden;
 }
 
@@ -2789,7 +2808,7 @@ async function renderReceipts(){
   list.innerHTML = `<div class="empty-state">Loading…</div>`;
   const sales = (await fetchSalesInRange(start, end, [currentVenueId])) || [];
   const shown = sales.filter(sale => !q || String(sale.table || "").toLowerCase() === q.replace(/^table\s*/, "") || fmt(sale.total).includes(q) || (sale.items || []).some(i => i.name.toLowerCase().includes(q))).sort((a, b) => b.ts - a.ts);
-  list.innerHTML = shown.length ? shown.map(sale => `<button type="button" class="receipt-row" data-receipt="${sale.ts}"><span><strong>${formatTime(sale.ts)}${sale.table ? " · Table " + esc(sale.table) : ""}</strong><span class="sub">${itemCount(sale)} item${itemCount(sale) === 1 ? "" : "s"} · ${sale.method === "cash" ? "Cash" : "Card"}${sale.splitOf ? ` · part ${sale.splitPart} of ${sale.splitOf}` : ""}</span></span><span class="tabular">${fmt(sale.total)}</span></button>`).join("") : `<div class="empty-state">No sales${q ? " match that" : " that day"}.</div>`;
+  list.innerHTML = shown.length ? shown.map(sale => `<button type="button" class="receipt-row" data-receipt="${sale.ts}"><span><strong>${formatTime(sale.ts)}${sale.table ? " · Table " + esc(sale.table) : ""}</strong><span class="sub">${itemCount(sale)} item${itemCount(sale) === 1 ? "" : "s"} · ${payMethodName(sale.method)}${sale.splitOf ? ` · part ${sale.splitPart} of ${sale.splitOf}` : ""}</span></span><span class="tabular">${fmt(sale.total)}</span></button>`).join("") : `<div class="empty-state">No sales${q ? " match that" : " that day"}.</div>`;
   list.querySelectorAll("[data-receipt]").forEach(b => b.addEventListener("click", () => showReceipt(shown.find(x => String(x.ts) === b.dataset.receipt))));
 }
 function receiptHTML(sale){
@@ -2800,7 +2819,8 @@ function receiptHTML(sale){
     ${(sale.items || []).map(i => `<div class="r-line"><span>${i.qty} × ${esc(i.name)}</span><span>${fmt(i.pence * i.qty)}</span></div>`).join("")}
     ${moneyOffLinesHTML(sale.listTotal != null ? sale.listTotal : sale.base, sale.deals, sale.discountLabel, sale.discountAmount, "r-line")}
     <div class="r-line r-total"><span>Total${sale.splitOf ? ` (part ${sale.splitPart} of ${sale.splitOf})` : ""}</span><span>${fmt(sale.total)}</span></div>
-    <div class="r-line"><span>Paid by ${sale.method === "cash" ? "cash" : "card"}</span><span></span></div>
+    <div class="r-line"><span>Paid by ${sale.method === "bacs" ? "bank transfer (BACS)" : sale.method === "cash" ? "cash" : "card"}</span><span></span></div>
+    ${sale.method === "bacs" && sale.bacsRef ? `<div class="r-line"><span>Transfer reference</span><span>${esc(sale.bacsRef)}</span></div>` : ""}
     ${sale.method === "cash" && sale.cashGiven != null ? `<div class="r-line"><span>Cash given</span><span>${fmt(sale.cashGiven)}</span></div><div class="r-line"><span>Change</span><span>${fmt(sale.change || 0)}</span></div>` : ""}
     ${h.footer ? `<div class="r-foot">${esc(h.footer)}</div>` : ""}
   </div>`;
@@ -3098,7 +3118,7 @@ async function logOrderToDiscord(sale){
     fields: [
       { name: "Placed by", value: currentUser ? currentUser.name : "Unknown", inline: true },
       { name: "Time", value: fmtTime(sale.ts), inline: true },
-      { name: "Paid by", value: sale.method === "cash" ? "Cash" : "Card", inline: true },
+      { name: "Paid by", value: payMethodName(sale.method), inline: true },
       { name: "Drinks", value: drinks },
       { name: "Order Notes", value: sale.notes || "-" },
       { name: "Total", value: fmt(sale.total), inline: true },
@@ -3603,7 +3623,7 @@ function renderHistory(){
   const canRefund = !!(currentUser && currentUser.perms.processRefunds);
   list.innerHTML = "";
   empty.style.display = (history.length || refunds.length) ? "none" : "";
-  let grand = 0, cashTotal = 0, cardTotal = 0;
+  let grand = 0, cashTotal = 0, cardTotal = 0, bacsTotal = 0;
   const entries = history.map(sale => ({ ts: sale.ts, sale }))
     .concat(refunds.map(r => ({ ts: r.ts, refund: r })))
     .sort((a, b) => b.ts - a.ts);
@@ -3612,7 +3632,7 @@ function renderHistory(){
       const r = entry.refund;
       const refundMethod = r.method || "card";
       grand -= r.pence;
-      if (refundMethod === "cash") cashTotal -= r.pence; else cardTotal -= r.pence;
+      if (refundMethod === "cash") cashTotal -= r.pence; else if (refundMethod === "bacs") bacsTotal -= r.pence; else cardTotal -= r.pence;
       const card = document.createElement("div");
       card.className = "hist-item";
       card.innerHTML = `
@@ -3629,7 +3649,7 @@ function renderHistory(){
     const sale = entry.sale;
     const method = sale.method || "card";
     grand += sale.total;
-    if (method === "cash") cashTotal += sale.total; else cardTotal += sale.total;
+    if (method === "cash") cashTotal += sale.total; else if (method === "bacs") bacsTotal += sale.total; else cardTotal += sale.total;
     const details = document.createElement("details");
     details.className = "hist-item";
     details.dataset.ts = sale.ts;
@@ -3637,7 +3657,7 @@ function renderHistory(){
       <summary>
         <div>
           <div class="htime">${formatTime(sale.ts)}${sale.table ? " · Table " + sale.table : ""}</div>
-          <div class="hcount">${itemCount(sale)} item${itemCount(sale)===1?"":"s"} <span class="pill pill-${method}">${method === "cash" ? "Cash" : "Card"}</span>${sale.splitOf ? ` <span class="pill">Split ${sale.splitPart}/${sale.splitOf}</span>` : ""}</div>
+          <div class="hcount">${itemCount(sale)} item${itemCount(sale)===1?"":"s"} <span class="pill pill-${method}">${payMethodName(method)}</span>${sale.bacsRef ? ` <span class="pill">Ref ${esc(sale.bacsRef)}</span>` : ""}${sale.splitOf ? ` <span class="pill">Split ${sale.splitPart}/${sale.splitOf}</span>` : ""}</div>
         </div>
         <div class="htotal tabular">${fmt(sale.total)}</div>
       </summary>
@@ -3657,6 +3677,8 @@ function renderHistory(){
   document.getElementById("histGrandTotal").textContent = fmt(grand);
   document.getElementById("histCashTotal").textContent = fmt(cashTotal);
   document.getElementById("histCardTotal").textContent = fmt(cardTotal);
+  document.getElementById("histBacsTotal").textContent = fmt(bacsTotal);
+  document.getElementById("histBacsStat").hidden = !bacsTotal;
   document.getElementById("histTipsTotal").textContent = fmt(gratuities.reduce((s,g) => s + g.amount, 0));
 
   const aList = document.getElementById("abandonedList");
@@ -3730,7 +3752,7 @@ function salesLinesFor(txns, abandonedTxns, grats, label){
       const items = sale.items.map(i => `${i.qty}x ${i.name}`).join(", ");
       const base = sale.base != null ? sale.base : sale.total;
       const discountTxt = sale.discountAmount ? `${sale.discountLabel} -${(sale.discountAmount/100).toFixed(2)}` : "";
-      const method = sale.method === "cash" ? "Cash" : "Card";
+      const method = payMethodName(sale.method);
       lines.push(`${fmtDateTime(sale.ts)}\t${sale.table || ""}\t${items}\t${(base/100).toFixed(2)}\t${discountTxt}\t${method}\t${(sale.total/100).toFixed(2)}\t${sale.notes || ""}`);
     });
     const grand = txns.reduce((s,sale) => s + sale.total, 0);

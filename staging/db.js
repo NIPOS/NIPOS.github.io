@@ -1139,7 +1139,7 @@ function showOrderReady(n, sound) {
 }
 
 // Device health (feature "deviceHealth"): every page reports in once a minute.
-const NIPOS_VERSION = "20261115d";
+const NIPOS_VERSION = "20261202a";
 function deviceId() {
   let id = null; try { id = localStorage.getItem("nipos.deviceId"); } catch (e) {}
   if (!id) { id = "dev" + Date.now().toString(36) + Math.random().toString(36).slice(2, 8); try { localStorage.setItem("nipos.deviceId", id); } catch (e) {} }
@@ -1642,17 +1642,19 @@ const REPORT_SECTION = "\u00a7";
 function zReportRows(s){
   const m = p => "£" + ((p || 0) / 100).toFixed(2);
   // Z reads saved before the split was kept only have the after-refund figures.
-  const split = s.cashSales != null;
+  const split = s.cashSales != null, bacs = !!(s.bacsSales || s.refundBacs);
   return [
     ...(split ? [["Cash sales", m(s.cashSales)], ["Card sales", m(s.cardSales)]] : [["Cash", m(s.cashTotal)], ["Card", m(s.cardTotal)]]),
+    ...(bacs ? [["BACS (bank transfer) sales", m(s.bacsSales)]] : []),
     ["Takings (after refunds)", m(s.grandTotal)],
     ["Tips", m(s.gratuityTotal)], ["Discounts given", m(s.discountTotal)],
-    ["Refunds given", m(s.refundTotal) + (split ? ` (cash ${m(s.refundCash)}, card ${m(s.refundCard)})` : "")],
+    ["Refunds given", m(s.refundTotal) + (split ? ` (cash ${m(s.refundCash)}, card ${m(s.refundCard)}${bacs ? `, BACS ${m(s.refundBacs)}` : ""})` : "")],
     ["Abandoned (not counted)", m(s.abandonedTotal)], ["Transactions", String(s.txCount)],
     [REPORT_SECTION, "Media in drawer"],
     ["Cash in drawer" + (split ? " (cash sales − cash refunds)" : ""), m(s.cashTotal)],
     ["Card machine total" + (split ? " (card sales − card refunds)" : ""), m(s.cardTotal)],
-    ["Total takings (drawer + card machine)", m(s.cashTotal + s.cardTotal)]
+    ...(bacs ? [["BACS to the bank (BACS sales − BACS refunds)", m(s.bacsTotal)]] : []),
+    [bacs ? "Total takings (drawer + card machine + BACS)" : "Total takings (drawer + card machine)", m(s.cashTotal + s.cardTotal + (s.bacsTotal || 0))]
   ];
 }
 
@@ -1722,6 +1724,7 @@ async function performZRead(venue, closedByName) {
         { name: "Venue", value: venue.name, inline: true },
         { name: "Cash", value: "£" + (fullSummary.cashTotal / 100).toFixed(2), inline: true },
         { name: "Card", value: "£" + (fullSummary.cardTotal / 100).toFixed(2), inline: true },
+        ...(fullSummary.bacsTotal ? [{ name: "BACS", value: "£" + (fullSummary.bacsTotal / 100).toFixed(2), inline: true }] : []),
         { name: "Takings", value: "£" + (fullSummary.grandTotal / 100).toFixed(2), inline: true },
         { name: "Refunds", value: "£" + (fullSummary.refundTotal / 100).toFixed(2), inline: true },
         { name: "Transactions", value: String(fullSummary.txCount), inline: true },
@@ -1739,12 +1742,15 @@ function computeSalesSummary(sales, refunds) {
   const refundCard = refunds.filter(r => (r.method || "card") === "card").reduce((s, r) => s + r.pence, 0);
   const cashSales = sales.filter(s => (s.method || "card") === "cash").reduce((s, x) => s + x.total, 0);
   const cardSales = sales.filter(s => (s.method || "card") === "card").reduce((s, x) => s + x.total, 0);
+  // BACS (bank transfer) is only offered when paying a tab; it's money in the bank, not the drawer or card machine.
+  const bacsSales = sales.filter(s => s.method === "bacs").reduce((s, x) => s + x.total, 0);
+  const refundBacs = refunds.filter(r => r.method === "bacs").reduce((s, r) => s + r.pence, 0);
   // cashTotal / cardTotal stay net of refunds: what should be in the drawer and on the card machine.
-  const cashTotal = cashSales - refundCash, cardTotal = cardSales - refundCard;
-  const grandTotal = cashTotal + cardTotal;
+  const cashTotal = cashSales - refundCash, cardTotal = cardSales - refundCard, bacsTotal = bacsSales - refundBacs;
+  const grandTotal = cashTotal + cardTotal + bacsTotal;
   const discountTotal = sales.reduce((s, x) => s + (x.discountAmount || 0), 0);
   const txCount = sales.length;
-  return { cashTotal, cardTotal, cashSales, cardSales, refundCash, refundCard, grandTotal, discountTotal, refundTotal: refundCash + refundCard, txCount, avgOrderPence: txCount ? Math.round(grandTotal / txCount) : 0 };
+  return { cashTotal, cardTotal, cashSales, cardSales, refundCash, refundCard, bacsTotal, bacsSales, refundBacs, grandTotal, discountTotal, refundTotal: refundCash + refundCard + refundBacs, txCount, avgOrderPence: txCount ? Math.round(grandTotal / txCount) : 0 };
 }
 
 function computeBestSellers(sales, limit, refunds) {
@@ -1983,6 +1989,28 @@ async function claimRefund(o, byName, byId) {
 // venueName / venueColor (a kitchen cooking for several venues),
 // tillView (the till's Open Orders: no Accept or Ready, only Delivered once it's ready),
 // alreadyRefunded / onCloseRefunded (the flagged item was refunded already) }
+// How an order is being paid, as a coloured badge: Cash, Card or Tab (still to pay, on a tab). The
+// colours are set in Master settings › Themes and layouts › Payment badges; the text on each is
+// black or white, whichever reads better on that colour.
+const PAY_COLOUR_DEFAULTS = { cash: "#2E9E5B", card: "#3D8BFD", tab: "#F07A2A" };
+const PAY_LABELS = { cash: "Cash", card: "Card", tab: "Tab" };
+function payColours() {
+  const set = (typeof systemSettings !== "undefined" && systemSettings && systemSettings.paymentColours) || {};
+  const out = {};
+  Object.keys(PAY_COLOUR_DEFAULTS).forEach(k => { out[k] = /^#[0-9a-f]{6}$/i.test(set[k] || "") ? set[k] : PAY_COLOUR_DEFAULTS[k]; });
+  return out;
+}
+function applyPayColours() {
+  const root = document.documentElement.style;
+  Object.entries(payColours()).forEach(([k, hex]) => { root.setProperty("--pay-" + k, hex); root.setProperty("--pay-" + k + "-ink", inkFor(hex)); });
+}
+try { applyPayColours(); document.addEventListener("nipos:settingschange", applyPayColours); } catch (e) {}
+// How a sale was paid, in words: Cash, Card or BACS (bank transfer, only when paying a tab).
+function payMethodName(m) { return m === "cash" ? "Cash" : m === "bacs" ? "BACS" : m === "tab" ? "Tab" : "Card"; }
+function payBadgeHTML(method) {
+  const k = method === "cash" ? "cash" : method === "tab" || method === "bacs" ? "tab" : "card";
+  return `<span class="tag pay-tag pay-${k}">${PAY_LABELS[k]}</span>`;
+}
 function buildOrderCard(o, opts) {
   const subItem = o.items.find(i => i.substituted);
   const state = orderStage(o), refund = state === "refund" || state === "refunding";
@@ -2011,7 +2039,7 @@ function buildOrderCard(o, opts) {
       : `<div class="oc-problem">${icon("alert")}<span>${what}${o.flagIntent === "substitute" && o.flagSubstitute ? ` Offer ${esc(o.flagSubstitute)} instead, free.` : ""}</span></div>`;
   card.innerHTML = `
     <div class="oc-top">${opts.isNext ? `<span class="state-badge next">Next</span>` : ""}${badge}${orderIsLate(o) ? `<span class="state-badge late">${icon("clock")}Late</span>` : ""}<span class="oc-time">${fmtTime(o.ts)} · ${minutesAgo(o.ts)}</span></div>
-    <div class="oc-head"><h3 class="oc-table">${esc(orderLabel(o))}</h3>${opts.venueName ? `<span class="tag oc-venue"><span class="venue-swatch" style="background:${opts.venueColor || "currentColor"}"></span>${esc(opts.venueName)}</span>` : ""}<span class="tag">${o.method === "cash" ? "Cash" : "Card"}</span></div>
+    <div class="oc-head"><h3 class="oc-table">${esc(orderLabel(o))}</h3>${opts.venueName ? `<span class="tag oc-venue"><span class="venue-swatch" style="background:${opts.venueColor || "currentColor"}"></span>${esc(opts.venueName)}</span>` : ""}${payBadgeHTML(o.method)}</div>
     <div class="oc-items">${items}</div>
     ${o.notes ? `<div class="note-box">${icon("note")}<span>${esc(o.notes)}</span></div>` : ""}
     ${flagText}
@@ -2087,16 +2115,18 @@ function openRefundScreen(opts) {
     document.body.appendChild(el);
   }
   const { order, sale, item, pence } = opts;
-  const amount = poundsText(pence), cash = (sale.method || "card") === "cash";
+  const amount = poundsText(pence), cash = (sale.method || "card") === "cash", bacs = sale.method === "bacs";
   el.querySelector("#rfTitle").textContent = `Refund · ${orderLabel(order)}`;
   el.querySelector("#rfAmount").textContent = amount;
-  el.querySelector("#rfLines").innerHTML = `<div>${item.qty} × ${esc(item.name)}</div><div class="oc-muted">${esc(order.flagReason || "")}${order.flagReason ? " · " : ""}paid by ${cash ? "cash" : "card"}${pence < item.pence * item.qty ? ` · discount on the order taken off (full price ${poundsText(item.pence * item.qty)})` : ""}</div>`;
-  el.querySelector("#rfHowto").innerHTML = cash
+  el.querySelector("#rfLines").innerHTML = `<div>${item.qty} × ${esc(item.name)}</div><div class="oc-muted">${esc(order.flagReason || "")}${order.flagReason ? " · " : ""}paid by ${cash ? "cash" : bacs ? "bank transfer" : "card"}${pence < item.pence * item.qty ? ` · discount on the order taken off (full price ${poundsText(item.pence * item.qty)})` : ""}</div>`;
+  el.querySelector("#rfHowto").innerHTML = bacs
+    ? `This was paid by bank transfer (BACS). Send the customer <strong>${amount}</strong> back by bank transfer, then log the refund.`
+    : cash
     ? `Give the customer <strong>${amount}</strong> back in cash from the till, then log the refund.`
     : `On the card machine choose <strong>Refund</strong>, key in <strong>${amount}</strong> and have the customer tap the same card. Once it's approved, log the refund.`;
   const err = el.querySelector("#rfError"); err.hidden = true;
   const confirm = el.querySelector("#rfConfirm");
-  confirm.textContent = cash ? `Cash given back, log ${amount} refund` : `Refund approved, log ${amount} refund`;
+  confirm.textContent = bacs ? `Transfer sent, log ${amount} refund` : cash ? `Cash given back, log ${amount} refund` : `Refund approved, log ${amount} refund`;
   confirm.disabled = false;
   el.hidden = false;
   el.querySelector("#rfCancel").focus();
