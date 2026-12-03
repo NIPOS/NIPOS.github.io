@@ -329,9 +329,9 @@ main{padding:6px 14px 16px;max-width:640px;margin:0 auto;}
   .print-sheet.show .report-range,.print-sheet.show .section-title{color:#333;}
 }
 </style>
-<link rel="stylesheet" href="nipos.css?v=20261203m">
-<link rel="stylesheet" href="layouts.css?v=20261203m">
-<link rel="stylesheet" href="modern.css?v=20261203m">
+<link rel="stylesheet" href="nipos.css?v=20261203n">
+<link rel="stylesheet" href="layouts.css?v=20261203n">
+<link rel="stylesheet" href="modern.css?v=20261203n">
 </head>
 <body>
 
@@ -777,8 +777,8 @@ main{padding:6px 14px 16px;max-width:640px;margin:0 auto;}
 </div>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.js"></script>
-<script src="db.js?v=20261203m"></script>
-<script src="nipos-app.js?v=20261203m"></script>
+<script src="db.js?v=20261203n"></script>
+<script src="nipos-app.js?v=20261203n"></script>
 <script>
 initTheme();
 hydrateIcons();
@@ -3257,7 +3257,7 @@ function applyLoginState(){
   document.getElementById("openOrdersRow").hidden = !currentUser.perms.viewOpenOrders;
   document.getElementById("xReadRow").hidden = true; // X and Z Reads: Backend › Cash Office only
   document.getElementById("adminEndOfShiftRow").hidden = !currentUser.perms.endOfDay;
-  document.getElementById("histClear").hidden = !currentUser.perms.clearHistory;
+  document.getElementById("histClear").hidden = !currentUser.system; // $YSTEM only: deleting sales
 }
 function renderVenuePicker(){
   if (!venueCreationOrder) { loadVenueCreationOrder().then(renderVenuePicker); }
@@ -3837,6 +3837,7 @@ document.getElementById("histCopy").addEventListener("click", copyCurrentShift);
 document.getElementById("reportCopyBtn").addEventListener("click", copyCurrentShift);
 
 document.getElementById("histClear").addEventListener("click", async () => {
+  if (!currentUser || !currentUser.system) return; // $YSTEM only (the database refuses anyone else too)
   if (!history.length) return;
   // Only ever clears the current, still-open shift - sales are never auto-deleted any more (Z Read
   // just advances shiftStart), so a wider "delete everything" here would erase all-time history.
