@@ -26,7 +26,14 @@ const PERM_LABELS = {
   viewActivityLogs: "View Activity Logs",
   approveRequests: "Manager approval",
   runnerScreen: "Runner screen",
-  changeTabLimits: "Change tab limits"
+  changeTabLimits: "Change tab limits",
+  // Backend permissions that aren't a page of their own (shown in the Backend section of the staff editor).
+  productConfig: "Product Configuration",
+  stocktaker: "Stocktaker",
+  systemConfig: "System Configuration",
+  trainingMode: "Access Training Mode",
+  editKitchenScreen: "Edit kitchen screen",
+  editMaintenance: "Edit Maintenance Mode"
 };
 
 let supabaseClient = null;
@@ -1170,7 +1177,7 @@ const NIPOS_VERSION = "20261203h";
 // middle, a launch the first), and its build.
 const NIPOS_RELEASE = "0.48.6";
 // The build: when it was last updated, YYYYMMDD_HHMM (UK time). Set with every update.
-const NIPOS_BUILD = "20261203_2055";
+const NIPOS_BUILD = "20261203_2122";
 function niposBuild() { return NIPOS_BUILD; }
 function niposVersionText() { return `NIPOS - v${NIPOS_RELEASE} build ${niposBuild()}`; }
 function renderBuildLines() { document.querySelectorAll("[data-nipos-build]").forEach(el => { el.textContent = niposVersionText(); }); }

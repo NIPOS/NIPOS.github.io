@@ -694,7 +694,7 @@ table.data-table tr:last-child td{border-bottom:0;}
   .kpi-row{grid-template-columns:1fr 1fr;}
 }
 </style>
-<link rel="stylesheet" href="nipos.css?v=20261203j">
+<link rel="stylesheet" href="nipos.css?v=20261203k">
 </head>
 <body>
 <div class="login-gate" id="loginGate">
@@ -1456,8 +1456,8 @@ table.data-table tr:last-child td{border-bottom:0;}
 </div>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.js"></script>
-<script src="db.js?v=20261203j"></script>
-<script src="nipos-app.js?v=20261203j"></script>
+<script src="db.js?v=20261203k"></script>
+<script src="nipos-app.js?v=20261203k"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.5.1/chart.umd.min.js"></script>
 <script>
 initTheme();
@@ -5215,51 +5215,55 @@ document.addEventListener("keydown", e => {
 const PERM_KEYS_ORDERED = Object.keys(PERM_LABELS).filter(k => k !== "globalAdmin" && k !== "active");
 // Backend pages anyone who edits staff can switch off for a person ("pg_<menu entry>"). Not set means
 // they see it as before, so nobody loses a page when this arrived.
-const PAGE_PERMS = [["dashboard", "Sales Dashboard"], ["realtime", "Real-time Sales"], ["reports", "Reports"], ["zreads", "X and Z Reads"], ["products", "Products and stops"],
-  ["discounts", "Deals and offers"], ["users", "Staff"], ["hours", "Hours"], ["venues", "Configure Venues"], ["kitchens", "Kitchens"], ["settings", "Sign-out and sounds"],
-  ["notifications", "Messages and pausing"], ["activity", "Activity log"], ["tabs", "Tab Management"]];
+const PAGE_PERMS = [["dashboard", "Sales Dashboard"], ["realtime", "Real-time Sales"], ["reports", "Reports"], ["zreads", "Access Cash Office"], ["products", "Manage Stock"],
+  ["discounts", "Deals and Offers Configuration"], ["users", "Manage Staff"], ["hours", "Hours"], ["venues", "Configure Venues"], ["kitchens", "Kitchens"], ["settings", "Sign-out and sounds"],
+  ["notifications", "Manage Service"], ["activity", "Activity log"], ["tabs", "Tab Management"]];
+// Backend permissions that aren't a page: off until someone ticks them (a Global Admin has them all).
+const BACKEND_PERMS = ["productConfig", "stocktaker", "systemConfig", "trainingMode", "editKitchenScreen", "editMaintenance"];
 // Master settings $YSTEM can give one at a time: every feature (not Backup), and the look settings.
 const MASTER_EXTRAS = [["masterTheme", "Master theme"], ["tillLayout", "Till layout"], ["paymentColours", "Payment badge colours"], ["siteName", "Name for all venues"]];
-// Switching a feature on or off is always $YSTEM's. What $YSTEM gives out is "Edit <setting>": its
-// options, without the switch. Settings that are only a switch (or $YSTEM's alone) aren't given out.
+// Switching a feature on or off is always $YSTEM's. Settings that are only a switch (or $YSTEM's alone)
+// aren't given to anyone else.
 const MASTER_ONLY = ["backup", "staffTakings", "reportHeader", "scheduledPrices", "favourites", "tabs", "clockInOut", "resendOrder", "splitBill", "customerDisplay", "receipts",
   "venueColours", "layoutGroups", "loginBranding", "tabTitles", "formats", "masterTheme", "tillLayout", "paymentColours", "privateMessages", "pushChoice"];
-// Permissions $YSTEM gives that aren't a setting's options: things done elsewhere (e.g. in the product
-// editor), by section. And settings whose permission is an action rather than "Edit …".
-const MASTER_ACTIONS = {
-  stock: [["setStockLeft", "Set stock left on products"], ["schedulePrices", "Schedule price changes"]],
-  customers: [["closeTabs", "Close a tab from the Backend"]],
-  webhooks: [["testWebhooks", "Test webhooks"]]
+// Everything else in Master settings, and the actions inside Backend pages, come with a staff permission
+// (Backend > Staff > Edit > Permissions), which anyone with Manage Staff can give. Which one each needs
+// (any of the listed permissions will do). Keep in step with nipos_has_master_grant in master_grants.sql.
+const GRANT_PERMS = {
+  stopItems: ["productsOnStop"],
+  editProducts: ["productConfig"], deleteProducts: ["productConfig"], manageCategories: ["productConfig"], dietTags: ["productConfig"], drinkOptions: ["productConfig"],
+  editDeals: ["pg_discounts"], dealsNow: ["pg_discounts"], customOffers: ["pg_discounts"], dealOverlap: ["pg_discounts"], discounts: ["pg_discounts"],
+  addStaff: ["pg_users"], editStaff: ["pg_users"], deleteStaff: ["pg_users"], staffSignoutGroups: ["pg_users"],
+  zreadBackend: ["pg_zreads"], zReminder: ["pg_zreads"], dailySummary: ["pg_zreads"],
+  pauseOrders: ["pg_notifications"], staffSounds: ["pg_notifications"], quickNotes: ["pg_notifications"], lateOrders: ["pg_notifications"], tableRules: ["pg_notifications"],
+  managerApproval: ["pg_notifications"], reasons: ["pg_notifications"], remote: ["pg_notifications"],
+  addDeleteVenues: ["pg_venues"], copyVenue: ["pg_venues"], discordSettings: ["pg_venues"], openingHours: ["pg_venues"], siteName: ["pg_venues"],
+  scheduledStops: ["pg_products"], schedulePrices: ["pg_products"], setStockLeft: ["pg_products", "stocktaker"], stockCounts: ["stocktaker"],
+  closeTabs: ["pg_tabs"],
+  testWebhooks: ["systemConfig"], sessionTimeouts: ["systemConfig"], cashButtons: ["systemConfig"], bigText: ["systemConfig"], deviceHealth: ["systemConfig"],
+  personal: ["systemConfig"], alertSettings: ["systemConfig"], serviceWording: ["systemConfig"],
+  training: ["trainingMode"], roleTemplates: ["globalAdmin"], kitchenScreen: ["editKitchenScreen"], maintenance: ["editMaintenance"], announcements: ["sendAnnouncements"],
+  takingsTarget: ["pg_dashboard"], exportData: ["pg_reports"], activityLog: ["pg_activity"]
 };
-const MASTER_LABELS = { copyVenue: "Copy a venue's setup", remote: "Refresh or sign out tills", deviceHealth: "View device health", announcements: "Use the Notify everyone card",
-  training: "Edit training mode", sessionTimeouts: "Edit session timeouts", roleTemplates: "Edit role templates", reasons: "Edit reasons", maintenance: "Edit Maintenance Mode",
-  discordSettings: "Edit webhook settings", dailySummary: "Edit daily summary" };
-// Actions inside Backend pages, each given by $YSTEM (nobody has them until then; $YSTEM always does).
-const PAGE_ACTION_GRANTS = [
-  { cat: "Products and stops", keys: [["stopItems", "Put items on stop and back on sale"], ["editProducts", "Add and edit products"], ["deleteProducts", "Delete products"], ["manageCategories", "Manage categories"]] },
-  { cat: "Deals and offers", keys: [["editDeals", "Add and edit deals"], ["dealsNow", "Deals right now (force on or off)"], ["customOffers", "Add and remove custom offers"], ["dealOverlap", "Choose when deals overlap"]] },
-  { cat: "Staff", keys: [["addStaff", "Add staff"], ["editStaff", "Edit staff"], ["deleteStaff", "Delete staff"], ["staffSignoutGroups", "Sign staff out and manage groups"]] },
-  { cat: "Other pages", keys: [["zreadBackend", "Z Read from the Backend"], ["pauseOrders", "Pause orders (Suspend Orders, Service Break)"], ["staffSounds", "Lock staff notification sounds"], ["addDeleteVenues", "Add and delete venues (Global Admins only)"]] }
-];
-const PAGE_ACTION_KEYS = PAGE_ACTION_GRANTS.flatMap(g => g.keys.map(k => k[0]));
+// Actions inside Backend pages that buttons are hidden for (html.no-<key>) when they don't have them.
+const PAGE_ACTION_KEYS = ["stopItems", "editProducts", "deleteProducts", "manageCategories", "editDeals", "dealsNow", "customOffers", "dealOverlap",
+  "addStaff", "editStaff", "deleteStaff", "staffSignoutGroups", "zreadBackend", "pauseOrders", "staffSounds", "addDeleteVenues"];
 function applyActionGrants(){
   const html = document.documentElement;
   PAGE_ACTION_KEYS.forEach(k => html.classList.toggle("no-" + k, !hasGrant(k)));
   const hh = document.getElementById("hhMode"); if (hh) hh.disabled = !hasGrant("dealsNow");
 }
-function grantableMaster(){
-  return PAGE_ACTION_GRANTS.concat(grantableSettings());
-}
-function grantableSettings(){
-  return FEATURE_CATS.map(c => ({ cat: c.name, keys: c.keys.filter(k => !MASTER_ONLY.includes(k)).map(k => [k, MASTER_LABELS[k] || "Edit " + lowerFirst((FEATURES.find(f => f.key === k) || {}).name || k)])
-    .concat(c.id === "looks" ? MASTER_EXTRAS.filter(([k]) => !MASTER_ONLY.includes(k)).map(([k, n]) => [k, "Edit " + lowerFirst(n)]) : []).concat(MASTER_ACTIONS[c.id] || []) })).filter(g => g.keys.length);
-}
 function lowerFirst(t){ return /^[A-Z][a-z]/.test(t) ? t[0].toLowerCase() + t.slice(1) : t; }
-function masterSettingName(k){ const all = grantableMaster().flatMap(g => g.keys); const hit = all.find(x => x[0] === k); return hit ? hit[1] : k; }
-function masterGrantsOf(uid){ const g = (systemSettings.masterGrants || {})[uid]; return Array.isArray(g) ? g : []; }
 function isMaster(){ return !!(currentUser && currentUser.system && systemPassword); }
-function hasGrant(key){ return isMaster() || (!MASTER_ONLY.includes(key) && !!currentUser && !currentUser.system && !!currentUser.perms.backendAccess && masterGrantsOf(currentUserId).includes(key)); }
-function anyGrant(){ return isMaster() || (!!currentUser && !currentUser.system && masterGrantsOf(currentUserId).length > 0); }
+// One staff permission: a page permission (pg_…) is on unless it was set to No; the rest are off until
+// ticked, and a Global Admin has them all.
+function permOn(perms, k){ const p = perms || {}; return k.startsWith("pg_") ? p[k] !== false : (!!p.globalAdmin || !!p[k]); }
+function hasGrant(key){
+  if (isMaster()) return true;
+  if (MASTER_ONLY.includes(key) || !currentUser || currentUser.system || !currentUser.perms.backendAccess || currentUser.perms.active === false) return false;
+  return (GRANT_PERMS[key] || []).some(k => permOn(currentUser.perms, k));
+}
+function anyGrant(){ return isMaster() || (!!currentUser && !currentUser.system && Object.keys(GRANT_PERMS).some(hasGrant)); }
 // A settings entry in the menu shows if they hold any setting on it.
 function navMsAllowed(el){
   if (isMaster()) return true;
@@ -5271,9 +5275,9 @@ function applyPagePerms(){
   document.querySelectorAll(".nav-ms").forEach(el => { el.hidden = !navMsAllowed(el); });
   if (currentUser && !currentUser.system) {
     const p = currentUser.perms || {};
-    PAGE_PERMS.forEach(([nav]) => { const el = navEntry(nav); if (el && p["pg_" + nav] === false) el.hidden = true; });
+    PAGE_PERMS.forEach(([nav]) => { const el = navEntry(nav); if (el && p["pg_" + nav] === false && !(nav === "products" && (permOn(p, "productConfig") || permOn(p, "stocktaker")))) el.hidden = true; });
     const catTab = document.querySelector('#page-products .tab-btn[data-tab="categories"]'); if (catTab) catTab.hidden = p.pg_categories === false;
-    const prodTab = document.querySelector('#page-products .tab-btn[data-tab="catalogue"]'); if (prodTab) prodTab.hidden = p.pg_products === false;
+    const prodTab = document.querySelector('#page-products .tab-btn[data-tab="catalogue"]'); if (prodTab) prodTab.hidden = p.pg_products === false && !permOn(p, "productConfig") && !permOn(p, "stocktaker");
   }
   // On a page they can't open any more: back to Home.
   if (currentPage !== "home" && !document.querySelector(`.sidebar .nav-item[data-page="${currentPage}"]:not([hidden])`)) openNav(navEntry("home"));
@@ -5394,10 +5398,9 @@ function updateDropdownSummary(listId, summaryId, checkboxSelector, noun){
   refresh();
 }
 /* ---------- The staff editor: General, Permissions, Notes ----------
-   Permissions has three parts: what they can do on the tills and screens, which Backend pages they can
-   open (both given by anyone who can edit staff), and Master settings, which only $YSTEM sees and
-   gives, one setting at a time. Master settings given here are kept in Master settings themselves
-   (masterGrants), where only $YSTEM can change them, not on the person's own record. */
+   Permissions has two parts: what they can do on the tills and screens, and what they can do in the
+   Backend (pages and the permissions that go with them). Anyone with Manage Staff gives them; only a
+   Global Admin (or $YSTEM) can make someone a Global Admin. */
 function smTab(name){
   document.querySelectorAll("#userModal .sm-tab").forEach(t => t.setAttribute("aria-selected", String(t.dataset.smtab === name)));
   document.querySelectorAll("#userModal .sm-panel").forEach(p => { p.hidden = p.dataset.smpanel !== name; });
@@ -5406,13 +5409,9 @@ document.querySelectorAll("#userModal .sm-tab").forEach(t => t.addEventListener(
 function ynItem(key, label, on){ return `<div class="perm-item">${esc(label)}<label class="yn"><input type="checkbox" data-perm="${esc(key)}" ${on ? "checked" : ""} aria-label="${esc(label)}"><span class="yn-y">Yes</span><span class="yn-n">No</span></label></div>`; }
 function renderPermTab(user){
   const p = user ? user.perms : { placeOrders: true };
-  const till = PERM_KEYS_ORDERED.filter(permVisible).filter(k => k !== "backendAccess");
+  const till = PERM_KEYS_ORDERED.filter(permVisible).filter(k => k !== "backendAccess" && !BACKEND_PERMS.includes(k));
   let html = `<section class="perm-sec"><h4>Tills and screens</h4><div class="perm-grid">${till.map(k => ynItem(k, PERM_LABELS[k], !!p[k])).join("")}</div></section>`;
-  html += `<section class="perm-sec"><h4>Backend <small>Each page only matters if they have Backend Access</small></h4><div class="perm-grid">${ynItem("backendAccess", PERM_LABELS.backendAccess, !!p.backendAccess)}${PAGE_PERMS.map(([nav, label]) => ynItem("pg_" + nav, label, p["pg_" + nav] !== false)).join("")}</div></section>`;
-  if (isMaster()) {
-    const mine = user ? masterGrantsOf(user.id) : [];
-    html += grantableMaster().map(g => `<section class="perm-sec master"><h4>${esc(g.cat)} <small>Given by $YSTEM · only $YSTEM sees these</small></h4><div class="perm-grid">${g.keys.map(([k, label]) => ynItem("ms:" + k, label, mine.includes(k))).join("")}</div></section>`).join("");
-  }
+  html += `<section class="perm-sec"><h4>Backend <small>Each page only matters if they have Backend Access</small></h4><div class="perm-grid">${ynItem("backendAccess", PERM_LABELS.backendAccess, !!p.backendAccess)}${PAGE_PERMS.map(([nav, label]) => ynItem("pg_" + nav, label, p["pg_" + nav] !== false)).join("")}${BACKEND_PERMS.map(k => ynItem(k, PERM_LABELS[k], !!p[k])).join("")}</div></section>`;
   document.getElementById("umPerms").innerHTML = html;
 }
 document.getElementById("umSelAll").addEventListener("click", () => document.querySelectorAll("#umPerms [data-perm]").forEach(i => { i.checked = true; }));
@@ -5491,18 +5490,6 @@ document.getElementById("userModalSave").addEventListener("click", async () => {
     if (error) { alert(error.message); return; }
     logActivity("Changed a staff member", `${u.name}: ${staffChanges(u, { name, pinChanged: !!pin, perms, venueIds, groupIds, ...extra })}`, null);
     if (u.perms.active !== false && perms.active === false) sendDeviceCommand("user", u.id, "signout");
-  }
-  // $YSTEM only: the Master settings this person may change.
-  if (isMaster() && uid) {
-    const want = [...document.querySelectorAll('#umPerms [data-perm^="ms:"]:checked')].map(i => i.dataset.perm.slice(3)).sort();
-    const have = masterGrantsOf(uid).slice().sort();
-    if (JSON.stringify(want) !== JSON.stringify(have)) {
-      const all = { ...((systemSettings.masterGrants) || {}) };
-      if (want.length) all[uid] = want; else delete all[uid];
-      const ok = await saveFeature("masterGrants", all, "Master settings given.");
-      if (!ok) { alert("The staff member is saved, but their Master settings couldn't be. Try again."); }
-      else logActivity("Master settings given", `${name}: ${want.length ? want.map(masterSettingName).join(", ") : "none"}`, null);
-    }
   }
   users = await fetchAllVisibleStaff();
   renderUserList();
