@@ -277,3 +277,12 @@ button,.btn,.tag,.state-badge,.stepper,.nav-item,.drawer-list button,.product .n
 .tag.pay-cash{background:var(--pay-cash,#2E9E5B);color:var(--pay-cash-ink,#141414);}
 .tag.pay-card{background:var(--pay-card,#3D8BFD);color:var(--pay-card-ink,#141414);}
 .tag.pay-tab{background:var(--pay-tab,#F07A2A);color:var(--pay-tab-ink,#141414);}
+
+/* ••• next to Cash: a small menu of the extra ways to pay (Put on a tab, Split the bill). */
+.pay-row{position:relative;}
+.pay-more{flex:0 0 56px;padding:0;font-size:18px;letter-spacing:1px;}
+.pay-more[hidden]{display:none;}
+.pay-menu{position:absolute;left:0;bottom:calc(100% + 8px);z-index:30;min-width:220px;background:var(--surface);border:1px solid var(--border);border-radius:12px;box-shadow:0 12px 32px -10px rgba(0,0,0,.45);padding:6px;display:grid;gap:4px;}
+.pay-menu[hidden]{display:none;}
+.pay-menu button{min-height:48px;text-align:left;padding:0 14px;border:0;border-radius:8px;background:transparent;color:var(--text);font:inherit;font-weight:700;font-size:15px;cursor:pointer;}
+.pay-menu button:hover,.pay-menu button:focus-visible{background:var(--surface-2);}

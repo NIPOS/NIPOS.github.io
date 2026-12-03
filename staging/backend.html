@@ -167,6 +167,9 @@ input[type="text"],input[type="password"],input[type="number"],select{width:100%
 .nav-item.active::before{content:"";width:4px;align-self:stretch;border-radius:2px;background:currentColor;margin:-4px 2px -4px -4px;}
 .sidebar .venue-band{border-radius:0;}
 .sidebar .venue-band .grow{flex-direction:column;align-items:flex-start;gap:0;}
+/* Long venue names (e.g. "Beachcomber Entertainment Centre") wrap inside the side menu instead of running out of it. */
+.sidebar .venue-band .grow{min-width:0;max-width:100%;}
+.sidebar .venue-band .venue-name,.sidebar .venue-band .staff-name,header.mobile-band .venue-name{white-space:normal;overflow-wrap:anywhere;text-overflow:clip;overflow:visible;max-width:100%;}
 .venue-band.mobile-band{display:none;}
 .sidebar-footer{border-top:1px solid var(--border);padding:12px;display:flex;flex-direction:column;gap:8px;}
 .page-venue{display:inline-flex;align-items:center;gap:8px;font-size:13.5px;font-weight:700;color:var(--text-muted);}
@@ -365,7 +368,6 @@ input[type="text"],input[type="password"],input[type="number"],select{width:100%
 .split-bar{display:flex;height:12px;border-radius:6px;overflow:hidden;border:1px solid var(--border);}
 .split-bar .cash{background:var(--text);}
 .split-bar .card{background:var(--text-muted);opacity:.45;}
-.split-bar .bacs{background:var(--pay-tab,#F07A2A);}
 table.data-table{width:100%;border-collapse:collapse;font-size:13.5px;}
 table.data-table th{text-align:left;color:var(--text-muted);font-weight:600;font-size:11.5px;text-transform:uppercase;letter-spacing:.03em;padding:8px 10px;border-bottom:1px solid var(--border);}
 table.data-table td{padding:9px 10px;border-bottom:1px solid var(--border);}
@@ -434,7 +436,7 @@ table.data-table tr:last-child td{border-bottom:0;}
   .kpi-row{grid-template-columns:1fr 1fr;}
 }
 </style>
-<link rel="stylesheet" href="nipos.css?v=20261202a">
+<link rel="stylesheet" href="nipos.css?v=20261203a">
 </head>
 <body>
 <div class="login-gate" id="loginGate">
@@ -1050,6 +1052,8 @@ table.data-table tr:last-child td{border-bottom:0;}
         <input type="text" id="vmWebhookZread" placeholder="https://discord.com/api/webhooks/...">
         <label class="field">Stop list</label>
         <input type="text" id="vmWebhookStop" placeholder="https://discord.com/api/webhooks/...">
+        <label class="field">Tabs transferred to WRS</label>
+        <input type="text" id="vmWebhookWrs" placeholder="Empty: posts to the new orders channel">
       </div>
     </details>
     <div class="modal-actions">
@@ -1061,8 +1065,8 @@ table.data-table tr:last-child td{border-bottom:0;}
 </div>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.js"></script>
-<script src="db.js?v=20261202a"></script>
-<script src="nipos-app.js?v=20261202a"></script>
+<script src="db.js?v=20261203a"></script>
+<script src="nipos-app.js?v=20261203a"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.5.1/chart.umd.min.js"></script>
 <script>
 initTheme();
@@ -2087,8 +2091,8 @@ const FEATURE_EDITORS = {
   discordSettings: {
     render(cfg){
       const ev = cfg.events || {};
-      const kinds = [["orders", "New orders"], ["refunds", "Refunds"], ["stops", "Stops"], ["zreads", "Z Reads"]];
-      const hooks = [["order", "Orders and refunds"], ["zread", "Z Reads"], ["stop", "Stops"]];
+      const kinds = [["orders", "New orders"], ["refunds", "Refunds"], ["stops", "Stops"], ["zreads", "Z Reads"], ["wrs", "Tabs transferred to WRS"]];
+      const hooks = [["order", "Orders and refunds"], ["zread", "Z Reads"], ["stop", "Stops"], ["wrs", "Tabs to WRS"]];
       return `<span class="field">Send these to Discord</span><div class="feature-people">${kinds.map(([k, l]) => `<label><input type="checkbox" data-dc-ev="${k}" ${ev[k] !== false ? "checked" : ""}>${l}</label>`).join("")}</div>
         <span class="field">Test each venue's webhooks</span>
         <table class="feature-table"><tbody>${(venues.length ? venues : myVenues).map(v => `<tr><th scope="row">${esc(v.name)}</th><td>${hooks.map(([h, l]) => v.discordWebhooks && v.discordWebhooks[h] ? `<button type="button" class="btn btn-ghost btn-sm" data-act="dc-test" data-venue="${esc(v.id)}" data-hook="${h}">Test ${esc(l)}</button>` : `<span class="note">${esc(l)}: not set</span>`).join(" ")}</td></tr>`).join("")}</tbody></table>
@@ -3214,15 +3218,17 @@ async function loadDashboardNow(quiet){
 
   document.getElementById("venueBreakdownWrap").hidden = !allVenues;
   if (allVenues) {
-    const rows = computeVenueBreakdown(sales, myVenues);
+    const rows = computeVenueBreakdown(sales.filter(x => x.method !== "wrs"), myVenues);
     document.querySelector("#venueBreakdownTable tbody").innerHTML = rows.map(r => `<tr><td>${esc(r.name)}</td><td>${fmt(r.total)}</td><td>${r.txCount}</td></tr>`).join("") || `<tr><td colspan="3" style="color:var(--text-muted);">No sales in this range.</td></tr>`;
   }
 
   renderTarget(summary.grandTotal, startMs, endMs, venueIds);
-  renderStaffBreakdown(sales, refunds, startMs, endMs, venueIds);
-  const cur = bucketTotals(sales, refunds, bucket, 0);
-  const before = bucketTotals(prevSales, prevRefunds, bucket, startMs - cmp.startMs);
-  lastDash = { bucket, axis: bucketAxis(startMs, endMs, bucket, cur, before), cur, before, cmp, best: computeBestSellers(sales, 8, refunds), summary };
+  // Tabs transferred to WRS are counted on the WRS tills, so the charts and people leave them out too.
+  const noWrs = list => list.filter(x => x.method !== "wrs");
+  renderStaffBreakdown(noWrs(sales), noWrs(refunds), startMs, endMs, venueIds);
+  const cur = bucketTotals(noWrs(sales), noWrs(refunds), bucket, 0);
+  const before = bucketTotals(noWrs(prevSales), noWrs(prevRefunds), bucket, startMs - cmp.startMs);
+  lastDash = { bucket, axis: bucketAxis(startMs, endMs, bucket, cur, before), cur, before, cmp, best: computeBestSellers(noWrs(sales), 8, noWrs(refunds)), summary };
   renderCharts();
 }
 
@@ -3333,13 +3339,14 @@ function renderCharts(){
   }
 
   // Cash and card: two real figures and their share - no chart needed for two numbers.
-  const s2 = d.summary, all = s2.cashTotal + s2.cardTotal + (s2.bacsTotal || 0);
+  const s2 = d.summary, all = s2.cashTotal + s2.cardTotal;
   const pct = v => all > 0 ? Math.round(v / all * 100) + "%" : "–";
   document.getElementById("splitFigures").innerHTML = `
     <div class="split-row"><span class="k">Card</span><span><span class="v">${fmt(s2.cardTotal)}</span><span class="pct">${pct(s2.cardTotal)}</span></span></div>
     <div class="split-row"><span class="k">Cash</span><span><span class="v">${fmt(s2.cashTotal)}</span><span class="pct">${pct(s2.cashTotal)}</span></span></div>
-    ${s2.bacsTotal ? `<div class="split-row"><span class="k">BACS (tabs)</span><span><span class="v">${fmt(s2.bacsTotal)}</span><span class="pct">${pct(s2.bacsTotal)}</span></span></div>` : ""}
-    ${all > 0 ? `<div class="split-bar" aria-hidden="true"><div class="cash" style="width:${s2.cashTotal / all * 100}%"></div><div class="card" style="width:${s2.cardTotal / all * 100}%"></div>${s2.bacsTotal ? `<div class="bacs" style="flex:1"></div>` : ""}</div>` : ""}
+
+    ${all > 0 ? `<div class="split-bar" aria-hidden="true"><div class="cash" style="width:${s2.cashTotal / all * 100}%"></div><div class="card" style="flex:1"></div></div>` : ""}
+    ${s2.wrsTotal ? `<div class="oc-muted">${fmt(s2.wrsTotal)} in tabs transferred to WRS (not in these takings)</div>` : ""}
     ${s2.refundTotal ? `<div class="oc-muted">${fmt(s2.refundTotal)} refunded in this period</div>` : ""}`;
 }
 
@@ -4541,20 +4548,23 @@ function renderVenues(){
     row.innerHTML = `
       <div class="info"><div class="name"><span class="venue-swatch" style="display:inline-block;vertical-align:-4px;margin-right:8px;background:${VENUE_ACCENTS[venueAccentKey(v)].color}"></span>${esc(v.name)}${closed ? ` <span class="pill" style="color:var(--danger);border-color:var(--danger);">Closed</span>` : ""}</div><div class="sub">${staffCount} staff assigned · ${VENUE_ACCENTS[venueAccentKey(v)].label} · ${v.foodEnabled !== false ? "Food on" : "Drinks only"}</div></div>
       <div class="actions">
-        <label class="food-toggle"><span>Selling food</span><span class="switch"><input type="checkbox" data-act="food" aria-label="${esc(v.name)} selling food" ${v.foodEnabled !== false ? "checked" : ""}><span class="slider"></span></span></label>
+        <label class="food-toggle"><span>Venue open</span><span class="switch"><input type="checkbox" data-act="open" aria-label="${esc(v.name)} open" ${!closed ? "checked" : ""}><span class="slider"></span></span></label>
         <button type="button" class="btn btn-ghost btn-sm" data-act="edit">Edit</button>
       </div>`;
     row.querySelector('[data-act="edit"]').addEventListener("click", () => openVenueModal("edit", v));
-    row.querySelector('[data-act="food"]').addEventListener("change", async e => {
+    // Venue open on each row (Selling food is in Edit). Closed: staff can't sign in to it, and it
+    // drops off the NIPOS start screen.
+    row.querySelector('[data-act="open"]').addEventListener("change", async e => {
       const on = e.target.checked;
       e.target.disabled = true;
       // Re-read first so this never overwrites another field someone just changed.
       const { data: fresh } = await supabaseClient.from("venues").select("data").eq("id", v.id).maybeSingle();
-      const { error } = await supabaseClient.from("venues").update({ data: { ...(fresh ? fresh.data : v), foodEnabled: on } }).eq("id", v.id);
+      const { error } = await supabaseClient.from("venues").update({ data: { ...(fresh ? fresh.data : v), active: on } }).eq("id", v.id);
       e.target.disabled = false;
       if (error) { e.target.checked = !on; alert("Couldn't save: " + error.message); return; }
-      v.foodEnabled = on;
-      const mine = myVenues.find(x => x.id === v.id); if (mine) mine.foodEnabled = on;
+      v.active = on;
+      const mine = myVenues.find(x => x.id === v.id); if (mine) mine.active = on;
+      logActivity(on ? "Opened a venue" : "Closed a venue", v.name, null);
       renderVenues();
     });
     wrap.appendChild(row);
@@ -4573,6 +4583,7 @@ function openVenueModal(mode, venue){
   document.getElementById("vmWebhookOrder").value = venue && venue.discordWebhooks ? (venue.discordWebhooks.order || "") : "";
   document.getElementById("vmWebhookZread").value = venue && venue.discordWebhooks ? (venue.discordWebhooks.zread || "") : "";
   document.getElementById("vmWebhookStop").value = venue && venue.discordWebhooks ? (venue.discordWebhooks.stop || "") : "";
+  document.getElementById("vmWebhookWrs").value = venue && venue.discordWebhooks ? (venue.discordWebhooks.wrs || "") : "";
   document.getElementById("vmStaff").innerHTML = users.map(u => `
     <label class="row" style="border:0;padding:8px 0;"><span class="info"><span class="name">${u.name}</span></span><span class="switch"><input type="checkbox" data-staff="${u.id}" ${venue && (u.venueIds||[]).includes(venue.id) ? "checked" : ""}><span class="slider"></span></span></label>`).join("") || `<div class="empty">No staff yet, add some from Users first.</div>`;
   document.getElementById("venueModalDelete").hidden = mode !== "edit" || !canManageAllVenues();
@@ -4594,7 +4605,8 @@ document.getElementById("venueModalSave").addEventListener("click", async () => 
   const discordWebhooks = {
     order: document.getElementById("vmWebhookOrder").value.trim() || null,
     zread: document.getElementById("vmWebhookZread").value.trim() || null,
-    stop: document.getElementById("vmWebhookStop").value.trim() || null
+    stop: document.getElementById("vmWebhookStop").value.trim() || null,
+    wrs: document.getElementById("vmWebhookWrs").value.trim() || null
   };
   let venueId = editingVenue ? editingVenue.id : ("venue_" + Date.now());
   venueCreationOrder = null; // a new venue changes the automatic colours
@@ -4670,7 +4682,7 @@ async function renderZReads(){
     const row = document.createElement("div");
     row.className = "list-row";
     row.innerHTML = `
-      <div class="info"><div class="name">${title}</div><div class="sub">${s.txCount || 0} sales · Cash ${fmt(s.cashTotal||0)} · Card ${fmt(s.cardTotal||0)}${s.bacsTotal ? ` · BACS ${fmt(s.bacsTotal)}` : ""} · Takings ${fmt(s.grandTotal||0)}</div></div>
+      <div class="info"><div class="name">${title}</div><div class="sub">${s.txCount || 0} sales · Cash ${fmt(s.cashTotal||0)} · Card ${fmt(s.cardTotal||0)}${s.wrsTotal ? ` · To WRS ${fmt(s.wrsTotal)} (not in takings)` : ""} · Takings ${fmt(s.grandTotal||0)}</div></div>
       <div class="actions"><button type="button" class="btn btn-ghost btn-sm">View full report</button></div>`;
     row.querySelector("button").addEventListener("click", () => {
       openReportTab(title, new Date(z.closed_at).toLocaleString(), zReportRows(s), z.transactions || []);
@@ -5063,6 +5075,10 @@ function categoryOf(cat, venueId, name){
 }
 // Everything a report needs, worked out once from the raw rows.
 function reportFigures(sales, refunds, tips, abandoned, cut, cat){
+  // Tabs transferred to WRS are taken (and counted) on the WRS tills, so they're left out of every
+  // figure here and listed on their own.
+  const wrs = sales.filter(x => x.method === "wrs");
+  sales = sales.filter(x => x.method !== "wrs"); refunds = refunds.filter(r => r.method !== "wrs");
   const orders = sales.filter(s => !(s.items || []).length || !(s.items || []).every(i => isTipLine(i.name)));
   const lines = [];
   sales.forEach(s => (s.items || []).forEach(i => { if (!isTipLine(i.name)) lines.push({ ...i, venueId: s.venueId, sale: s, category: categoryOf(cat, s.venueId, i.name) }); }));
@@ -5079,16 +5095,15 @@ function reportFigures(sales, refunds, tips, abandoned, cut, cat){
   const byDay = by(sales, s => tradingDay(s.ts, cut), s => s.total || 0); refunds.forEach(r => { const k = tradingDay(r.ts, cut); byDay.set(k, (byDay.get(k) || 0) - (r.pence || 0)); });
   const ordersByHour = by(orders.filter(s => !s.splitPart || s.splitPart === 1), s => hourOf(s.ts), () => 1);
   const cash = sales.filter(s => (s.method || "card") === "cash").reduce((n, s) => n + (s.total || 0), 0);
-  const bacs = sales.filter(s => s.method === "bacs").reduce((n, s) => n + (s.total || 0), 0), card = paid - cash - bacs;
+  const card = paid - cash;
   const refundCash = refunds.filter(r => (r.method || "card") === "cash").reduce((n, r) => n + (r.pence || 0), 0);
-  const refundBacs = refunds.filter(r => r.method === "bacs").reduce((n, r) => n + (r.pence || 0), 0);
   const products = new Map();
   lines.forEach(l => { const k = l.name; const p = products.get(k) || { name: k, category: l.category, qty: 0, menu: 0 }; p.qty += l.qty; p.menu += l.pence * l.qty; products.set(k, p); });
   refunds.forEach(r => { const p = products.get(r.itemName); if (p) { p.refundQty = (p.refundQty || 0) + (r.qty || 0); p.refunded = (p.refunded || 0) + (r.pence || 0); } });
   const categories = new Map();
   lines.forEach(l => { const c = categories.get(l.category) || { name: l.category, qty: 0, menu: 0 }; c.qty += l.qty; c.menu += l.pence * l.qty; categories.set(l.category, c); });
   const best = [...byHour.entries()].sort((a, b) => b[1] - a[1])[0], bestDay = [...byDay.entries()].sort((a, b) => b[1] - a[1])[0];
-  return { sales, refunds, tips, abandoned, orders, lines, paid, refunded, net, menu, discounts, dealSaved, counted, items, tipsTotal, cash, card, bacs, refundCash, refundBacs, refundCard: refunded - refundCash - refundBacs,
+  return { wrs, sales, refunds, tips, abandoned, orders, lines, paid, refunded, net, menu, discounts, dealSaved, counted, items, tipsTotal, cash, card, refundCash, refundCard: refunded - refundCash,
     avg: counted ? Math.round(net / counted) : 0, perOrder: counted ? items / counted : 0, byHour, byDay, ordersByHour, products, categories, bestHour: best, bestDay,
     abandonedValue: abandoned.reduce((n, a) => n + (a.total || 0), 0) };
 }
@@ -5120,11 +5135,11 @@ function kpiSections(f, p){
     ["Tips", money(f.tipsTotal), p && changeCell(f.tipsTotal, p.tipsTotal), ""],
     ["Paid by card", share(f.card - f.refundCard, f.net), null, money(f.card - f.refundCard).html + " after refunds"],
     ["Paid in cash", share(f.cash - f.refundCash, f.net), null, money(f.cash - f.refundCash).html + " after refunds"],
-    ...(f.bacs || f.refundBacs ? [["Paid by BACS (tabs)", share(f.bacs - f.refundBacs, f.net), null, money(f.bacs - f.refundBacs).html + " after refunds"]] : []),
     ["Busiest hour", { html: f.bestHour ? hourLabel(f.bestHour[0]) : "-", csv: f.bestHour ? hourLabel(f.bestHour[0]) : "" }, null, f.bestHour ? fmt(f.bestHour[1]) : ""],
     ["Best night", { html: f.bestDay ? dayLabel(f.bestDay[0]) : "-", csv: f.bestDay ? dayLabel(f.bestDay[0]) : "" }, null, f.bestDay ? fmt(f.bestDay[1]) : ""],
     ["Best seller", { html: esc(([...f.products.values()].sort((a, b) => b.qty - a.qty)[0] || {}).name || "-"), csv: ([...f.products.values()].sort((a, b) => b.qty - a.qty)[0] || {}).name || "" }, null, ""],
     ["Top category", { html: esc(([...f.categories.values()].sort((a, b) => b.menu - a.menu)[0] || {}).name || "-"), csv: ([...f.categories.values()].sort((a, b) => b.menu - a.menu)[0] || {}).name || "" }, null, ""],
+    ...(f.wrs.length ? [["Tabs transferred to WRS", money(f.wrs.reduce((n, x) => n + (x.total || 0), 0)), null, `${f.wrs.length} tab${f.wrs.length === 1 ? "" : "s"}, not in these takings (counted on the WRS tills).`]] : []),
     ["Orders not finished", num(f.abandoned.length), p && changeCell(f.abandoned.length, p.abandoned.length, "bad"), f.abandoned.length ? `Worth ${fmt(f.abandonedValue)} at menu price.` : ""]
   ].map(r => [r[0], r[1], r[2] || { html: "", csv: "" }, { html: r[3], csv: String(r[3]).replace(/<[^>]+>/g, "") }]);
   return [{ title: "Key numbers", header: ["Measure", "This period", p ? "Change" : "", "Notes"], rows, kpi: true }];
@@ -5137,7 +5152,8 @@ function breakdownSections(f){
   s.push({ title: "Payments", header: ["Method", "Sales", "Refunds", "Net", "Share"], rows: [
     ["Card", money(f.card), money(f.refundCard), money(f.card - f.refundCard), share(f.card - f.refundCard, f.net)],
     ["Cash", money(f.cash), money(f.refundCash), money(f.cash - f.refundCash), share(f.cash - f.refundCash, f.net)],
-    ...(f.bacs || f.refundBacs ? [["BACS (tabs)", money(f.bacs), money(f.refundBacs), money(f.bacs - f.refundBacs), share(f.bacs - f.refundBacs, f.net)]] : [])] });
+  ] });
+  if (f.wrs.length) s.push({ title: "Tabs transferred to WRS (not in the takings above)", header: ["When", "Tab", "WRS tab", "Items", "Amount"], rows: f.wrs.slice().sort((a, b) => a.ts - b.ts).map(x => [fmtDayTime(x.ts), esc((x.notes || "").replace(/^Tab: /, "") || x.table || "-"), esc(x.wrsRef || "-"), num((x.items || []).reduce((n, i) => n + i.qty, 0)), money(x.total || 0)]) });
   const cats = [...f.categories.values()].sort((a, b) => b.menu - a.menu);
   s.push({ title: "Categories", header: ["Category", "Items", "Sales at menu price", "Share"], rows: cats.map(c => [esc(c.name), num(c.qty), money(c.menu), share(c.menu, f.menu)]) });
   const prods = [...f.products.values()].sort((a, b) => b.menu - a.menu);

@@ -156,9 +156,9 @@ main{padding:6px 14px 16px;max-width:640px;margin:0 auto;}
 .charge-offs .co-line.off{color:var(--success);font-weight:700;}
 
 .cash-helper{padding:10px 4px 0;}
-.bacs-helper{padding:10px 4px 0;display:grid;gap:6px;}
-.bacs-helper .clabel{font-size:12px;color:var(--text-muted);font-weight:600;text-transform:uppercase;letter-spacing:.03em;text-align:center;}
-.bacs-helper input{width:100%;padding:12px 14px;border-radius:10px;border:1px solid var(--border);background:var(--surface-2);color:var(--text);font-size:17px;text-align:center;font-weight:700;}
+.wrs-helper{padding:10px 4px 0;display:grid;gap:6px;}
+.wrs-helper .clabel{font-size:12px;color:var(--text-muted);font-weight:600;text-transform:uppercase;letter-spacing:.03em;text-align:center;}
+.wrs-helper input{width:100%;padding:12px 14px;border-radius:10px;border:1px solid var(--border);background:var(--surface-2);color:var(--text);font-size:17px;text-align:center;font-weight:700;}
 .quickcash{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:14px;}
 .quickcash .nearest-row{grid-column:1 / -1;display:flex;justify-content:center;}
 .cashchip{padding:13px 16px;border-radius:10px;border:1px solid var(--border);background:var(--surface-2);color:var(--text);font-weight:700;font-size:15px;cursor:pointer;width:100%;}
@@ -197,7 +197,7 @@ main{padding:6px 14px 16px;max-width:640px;margin:0 auto;}
 .zcard .zgrid .label{display:block;font-size:9.5px;color:var(--text-muted);font-weight:700;text-transform:uppercase;}
 .zcard .zgrid .amount{display:block;font-size:14px;font-weight:800;font-family:'Manrope',sans-serif;}
 .pill{display:inline-block;font-size:10.5px;font-weight:700;text-transform:uppercase;letter-spacing:.03em;padding:2px 7px;border-radius:999px;}
-.pill-cash,.pill-card,.pill-bacs{background:var(--surface-2);color:var(--text);border:1px solid var(--border);}
+.pill-cash,.pill-card,.pill-wrs{background:var(--surface-2);color:var(--text);border:1px solid var(--border);}
 .pill-abandoned{background:var(--surface-2);color:var(--text-muted);border:1px solid var(--border);}
 .pill-refund{background:rgba(255,122,104,.16);color:var(--danger);}
 
@@ -351,8 +351,8 @@ main{padding:6px 14px 16px;max-width:640px;margin:0 auto;}
   .print-sheet.show .report-range,.print-sheet.show .section-title{color:#333;}
 }
 </style>
-<link rel="stylesheet" href="nipos.css?v=20261202a">
-<link rel="stylesheet" href="layouts.css?v=20261202a">
+<link rel="stylesheet" href="nipos.css?v=20261203a">
+<link rel="stylesheet" href="layouts.css?v=20261203a">
 </head>
 <body>
 
@@ -431,11 +431,13 @@ main{padding:6px 14px 16px;max-width:640px;margin:0 auto;}
     <div class="chips" id="discountChips"></div>
     <div class="totalsbreak" id="totalsBreak"></div>
     <div class="paying-tab" id="payingTabNote" role="status" hidden></div>
-    <div style="display:flex;gap:8px;margin-top:12px;">
+    <div class="pay-row" style="display:flex;gap:8px;margin-top:12px;">
+      <div class="pay-menu" id="payMenu" role="menu" aria-label="More ways to pay" hidden></div>
+      <button class="btn btn-solid pay-more" id="payMore" type="button" aria-label="More ways to pay" aria-haspopup="menu" aria-expanded="false" aria-controls="payMenu" hidden><span aria-hidden="true">•••</span></button>
       <button class="btn btn-solid" id="goCash" style="flex:0 0 34%;">Cash</button>
       <button class="btn btn-accent btn-block" id="goCard">Card</button>
     </div>
-    <button class="btn btn-solid btn-block" id="goBacs" type="button" hidden style="margin-top:8px;">Bank transfer (BACS)</button>
+    <button class="btn btn-solid btn-block" id="goWrs" type="button" hidden style="margin-top:8px;">Transfer to WRS</button>
     <div class="pay-extras" id="payExtras" hidden>
       <button class="btn btn-ghost" id="splitBtn" type="button" hidden>Split the bill</button>
       <button class="btn btn-ghost" id="tabBtn" type="button" hidden>Put on a tab</button>
@@ -466,9 +468,9 @@ main{padding:6px 14px 16px;max-width:640px;margin:0 auto;}
         <span class="amt tabular" id="changeDue">£0.00</span>
       </div>
     </div>
-    <div class="bacs-helper" id="bacsHelper" hidden>
-      <label class="clabel" for="bacsRef">Name or reference on the transfer (optional)</label>
-      <input type="text" id="bacsRef" autocomplete="off" maxlength="60" placeholder="e.g. SMITH BIRTHDAY">
+    <div class="wrs-helper" id="wrsHelper" hidden>
+      <label class="clabel" for="wrsRef">WRS tab name or number (optional)</label>
+      <input type="text" id="wrsRef" autocomplete="off" maxlength="60" placeholder="e.g. Smith 14">
     </div>
     <button class="btn btn-ghost btn-block gratuity-row" id="gratuityBtn">Log a tip</button>
   </div>
@@ -661,7 +663,7 @@ main{padding:6px 14px 16px;max-width:640px;margin:0 auto;}
     <div class="hist-summary">
       <div class="stat"><span class="label">Cash</span><span class="amount tabular" id="histCashTotal">£0.00</span></div>
       <div class="stat"><span class="label">Card</span><span class="amount tabular" id="histCardTotal">£0.00</span></div>
-      <div class="stat" id="histBacsStat" hidden><span class="label">BACS</span><span class="amount tabular" id="histBacsTotal">£0.00</span></div>
+      <div class="stat" id="histWrsStat" hidden><span class="label">To WRS</span><span class="amount tabular" id="histWrsTotal">£0.00</span></div>
       <div class="stat"><span class="label">Tips</span><span class="amount tabular" id="histTipsTotal">£0.00</span></div>
       <div class="stat total"><span class="label">Total</span><span class="amount tabular" id="histGrandTotal">£0.00</span></div>
     </div>
@@ -796,8 +798,8 @@ main{padding:6px 14px 16px;max-width:640px;margin:0 auto;}
 </div>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.js"></script>
-<script src="db.js?v=20261202a"></script>
-<script src="nipos-app.js?v=20261202a"></script>
+<script src="db.js?v=20261203a"></script>
+<script src="nipos-app.js?v=20261203a"></script>
 <script>
 initTheme();
 hydrateIcons();
@@ -2365,7 +2367,7 @@ function renderCartSheet(){
   const cardBtn = document.getElementById("goCard"), cashBtn = document.getElementById("goCash");
   cardBtn.textContent = hasItems ? `Card ${fmt(payTotal)}` : "Card";
   cashBtn.textContent = "Cash";
-  cardBtn.disabled = cashBtn.disabled = document.getElementById("goBacs").disabled = !hasItems;
+  cardBtn.disabled = cashBtn.disabled = document.getElementById("goWrs").disabled = document.getElementById("payMore").disabled = !hasItems;
   const dealsOn = activeDeals();
   document.getElementById("hhStatus").hidden = !dealsOn.length;
   if (dealsOn.length) {
@@ -2480,13 +2482,13 @@ function openCharge(method){
   const hint = document.getElementById("chargeHint");
   const confirmBtn = document.getElementById("chargeConfirm");
   const cashHelper = document.getElementById("cashHelper");
-  document.getElementById("chargeTitle").textContent = (method === "bacs" ? "Bank transfer (BACS)" : method === "cash" ? "Cash" : "Card") + (payingTab ? ` · ${payingTab.name}'s tab` : currentTable ? ` · Table ${currentTable}` : "");
-  document.getElementById("bacsHelper").hidden = method !== "bacs";
-  if (method === "bacs") {
-    hint.innerHTML = "Give the customer the venue's bank details.<br>Log the sale once they've made the transfer.";
-    confirmBtn.textContent = `Transfer made, log ${fmt(total)} sale`;
+  document.getElementById("chargeTitle").textContent = (method === "wrs" ? "Transfer to WRS" : method === "cash" ? "Cash" : "Card") + (payingTab ? ` · ${payingTab.name}'s tab` : currentTable ? ` · Table ${currentTable}` : "");
+  document.getElementById("wrsHelper").hidden = method !== "wrs";
+  if (method === "wrs") {
+    hint.innerHTML = "Put this amount on the customer's tab on the WRS till,<br>then log it here. It isn't counted in NIPOS takings.";
+    confirmBtn.textContent = `Transferred to WRS, log ${fmt(total)}`;
     cashHelper.hidden = true;
-    document.getElementById("bacsRef").value = payingTab ? payingTab.name : "";
+    document.getElementById("wrsRef").value = payingTab ? payingTab.name : "";
   } else if (method === "cash") {
     hint.textContent = "Work out change below, then log the sale.";
     confirmBtn.textContent = `Cash taken, log ${fmt(total)} sale`;
@@ -2553,9 +2555,32 @@ async function startCharge(method){
   if (!(await checkOpeningHours())) return;
   openCharge(method);
 }
+// The ••• menu: the extra ways to pay that are switched on (Put on a tab, Split the bill).
+function closePayMenu(){
+  const menu = document.getElementById("payMenu");
+  if (menu.hidden) return;
+  menu.hidden = true; document.getElementById("payMore").setAttribute("aria-expanded", "false");
+}
+document.getElementById("payMore").addEventListener("click", e => {
+  e.stopPropagation();
+  const menu = document.getElementById("payMenu");
+  if (!menu.hidden) { closePayMenu(); return; }
+  const extras = ["tabBtn", "splitBtn"].map(id => document.getElementById(id)).filter(b => !b.hidden);
+  menu.innerHTML = extras.map(b => `<button type="button" role="menuitem" data-pay-extra="${b.id}">${esc(b.textContent)}</button>`).join("");
+  menu.hidden = false;
+  document.getElementById("payMore").setAttribute("aria-expanded", "true");
+  const first = menu.querySelector("button"); if (first) first.focus();
+});
+document.getElementById("payMenu").addEventListener("click", e => {
+  const b = e.target.closest("[data-pay-extra]"); if (!b) return;
+  closePayMenu();
+  document.getElementById(b.dataset.payExtra).click();
+});
+document.addEventListener("click", e => { if (!e.target.closest("#payMenu")) closePayMenu(); });
+document.addEventListener("keydown", e => { if (e.key === "Escape" && !document.getElementById("payMenu").hidden) { closePayMenu(); document.getElementById("payMore").focus(); } });
 document.getElementById("goCash").addEventListener("click", () => startCharge("cash"));
 document.getElementById("goCard").addEventListener("click", () => startCharge("card"));
-document.getElementById("goBacs").addEventListener("click", () => { if (payingTab) startCharge("bacs"); });
+document.getElementById("goWrs").addEventListener("click", () => { if (payingTab) startCharge("wrs"); });
 document.getElementById("chargeBack").addEventListener("click", () => { closeSheet("chargeSheet"); openSheet("cartSheet"); });
 document.getElementById("chargeCancel").addEventListener("click", () => { closeSheet("chargeSheet"); openSheet("cartSheet"); });
 
@@ -2617,7 +2642,7 @@ document.getElementById("chargeConfirm").addEventListener("click", async () => {
     const ok = await askConfirm({ title:"Amount given is short", message:`Given ${fmt(cashGivenPence)}, total is ${fmt(total)}. Log the sale anyway?`, confirmLabel:"Log anyway", danger:true });
     if (!ok) return;
   }
-  completeSale([{ method: pendingMethod, pence: total, cashGiven: pendingMethod === "cash" ? cashGivenPence : null, bacsRef: pendingMethod === "bacs" ? document.getElementById("bacsRef").value.trim() || null : null }]);
+  completeSale([{ method: pendingMethod, pence: total, cashGiven: pendingMethod === "cash" ? cashGivenPence : null, wrsRef: pendingMethod === "wrs" ? document.getElementById("wrsRef").value.trim() || null : null }]);
   closeSheet("chargeSheet");
 });
 
@@ -2633,7 +2658,7 @@ function completeSale(payments){
   const sales = payments.map((p, i) => {
     const sale = { id: "s" + (now + i) + Math.random().toString(36).slice(2, 6), ts: now + i, items: i === 0 ? items : [], base: group ? share(base, p, i) : base, discountAmount: group ? share(discountAmount, p, i) : discountAmount, discountLabel, happyHour: isHappyHourNow(), listTotal: i === 0 ? listPence : null, deals: i === 0 ? deals : [], method: p.method, total: p.pence, table: currentTable.trim() || null, notes: currentNotes.trim() || null };
     if (p.method === "cash" && p.cashGiven != null) { sale.cashGiven = p.cashGiven; sale.change = Math.max(0, p.cashGiven - p.pence); }
-    if (p.method === "bacs" && p.bacsRef) sale.bacsRef = p.bacsRef;
+    if (p.method === "wrs" && p.wrsRef) sale.wrsRef = p.wrsRef;
     if (group) { sale.splitGroup = group; sale.splitPart = i + 1; sale.splitOf = payments.length; }
     if (tab) sale.tabId = tab.id;
     if (currentUser) { sale.byId = currentUser.id; sale.by = currentUser.name; } // takings per person
@@ -2653,7 +2678,8 @@ function completeSale(payments){
     tabsStore.remove(tab.id); openTabs = openTabs.filter(t => t.id !== tab.id); renderTabsBadge();
     logActivity("Tab paid", `${tab.name}: ${fmt(total)}`);
   }
-  logOrderToDiscord({ ...first, total, base, discountAmount, method: group ? payments.map(p => `${p.method} ${fmt(p.pence)}`).join(" + ") : first.method });
+  if (tab && first.method === "wrs") logWrsTransferToDiscord(tab, first, items, total);
+  else logOrderToDiscord({ ...first, total, base, discountAmount, method: group ? payments.map(p => `${p.method} ${fmt(p.pence)}`).join(" + ") : first.method });
   if (!isTest) takeStock(items);
   logActivity(isTest ? "Sale (test)" : "Sale", `${fmt(total)} by ${group ? "split bill (" + payments.map(p => `${p.method} ${fmt(p.pence)}`).join(", ") + ")" : first.method}, ${items.reduce((n, i) => n + i.qty, 0)} items${first.table ? ", table " + first.table : ""}${tab ? ", tab " + tab.name : ""}`);
   if (discountAmount > 0) logActivity("Discount given", `${discountLabel || "Discount"} −${fmt(discountAmount)} on ${fmt(base)}${first.table ? ", table " + first.table : ""}${discount && discount.approvedBy ? ", approved by " + discount.approvedBy : ""}`);
@@ -2786,9 +2812,12 @@ function renderPayingTab(){
   const x = document.getElementById("payExtras");
   document.getElementById("splitBtn").hidden = !featureOn("splitBill");
   document.getElementById("tabBtn").hidden = !featureOn("tabs") || !!payingTab;
-  // Bank transfer (BACS) is only for settling a tab at the end of the night.
-  document.getElementById("goBacs").hidden = !payingTab;
-  x.hidden = document.getElementById("splitBtn").hidden && document.getElementById("tabBtn").hidden;
+  // Transfer to WRS is only for settling a tab at the end of the night.
+  document.getElementById("goWrs").hidden = !payingTab;
+  // Split the bill and Put on a tab live in the ••• menu next to Cash, not as buttons of their own.
+  x.hidden = true;
+  document.getElementById("payMore").hidden = document.getElementById("splitBtn").hidden && document.getElementById("tabBtn").hidden;
+  if (document.getElementById("payMore").hidden) closePayMenu();
 }
 
 // Resend to the bar (feature "resendOrder"): send a past order to the order screen again.
@@ -2819,8 +2848,8 @@ function receiptHTML(sale){
     ${(sale.items || []).map(i => `<div class="r-line"><span>${i.qty} × ${esc(i.name)}</span><span>${fmt(i.pence * i.qty)}</span></div>`).join("")}
     ${moneyOffLinesHTML(sale.listTotal != null ? sale.listTotal : sale.base, sale.deals, sale.discountLabel, sale.discountAmount, "r-line")}
     <div class="r-line r-total"><span>Total${sale.splitOf ? ` (part ${sale.splitPart} of ${sale.splitOf})` : ""}</span><span>${fmt(sale.total)}</span></div>
-    <div class="r-line"><span>Paid by ${sale.method === "bacs" ? "bank transfer (BACS)" : sale.method === "cash" ? "cash" : "card"}</span><span></span></div>
-    ${sale.method === "bacs" && sale.bacsRef ? `<div class="r-line"><span>Transfer reference</span><span>${esc(sale.bacsRef)}</span></div>` : ""}
+    <div class="r-line"><span>Paid by ${sale.method === "wrs" ? "transfer to a WRS tab" : sale.method === "cash" ? "cash" : "card"}</span><span></span></div>
+    ${sale.method === "wrs" && sale.wrsRef ? `<div class="r-line"><span>WRS tab</span><span>${esc(sale.wrsRef)}</span></div>` : ""}
     ${sale.method === "cash" && sale.cashGiven != null ? `<div class="r-line"><span>Cash given</span><span>${fmt(sale.cashGiven)}</span></div><div class="r-line"><span>Change</span><span>${fmt(sale.change || 0)}</span></div>` : ""}
     ${h.footer ? `<div class="r-foot">${esc(h.footer)}</div>` : ""}
   </div>`;
@@ -3126,6 +3155,26 @@ async function logOrderToDiscord(sale){
     ],
     timestamp: new Date(sale.ts).toISOString()
   }, null, "orders");
+}
+// A tab transferred to WRS gets its own Discord post, to the venue's "Tabs transferred to WRS" webhook
+// (Backend > Venues), or to its new-orders webhook if that one isn't set.
+async function logWrsTransferToDiscord(tab, sale, items, total){
+  const hooks = (currentVenue && currentVenue.discordWebhooks) || {};
+  postDiscordEmbed(hooks.wrs || hooks.order, {
+    title: `🔁 TAB TRANSFERRED TO WRS - ${tab.name}`,
+    color: 0xf07a2a,
+    fields: [
+      { name: "Tab", value: tab.name, inline: true },
+      { name: "WRS tab", value: sale.wrsRef || "-", inline: true },
+      { name: "Table", value: tab.table || sale.table || "-", inline: true },
+      { name: "Amount", value: fmt(total), inline: true },
+      { name: "Transferred by", value: currentUser ? currentUser.name : "Unknown", inline: true },
+      { name: "Opened by", value: tab.openedBy || "-", inline: true },
+      { name: "Items", value: (items.map(i => `${i.qty}x ${i.name}`).join("\n") || "-").slice(0, 1000) },
+      { name: "Note", value: "Not counted in NIPOS takings: the money is taken on the WRS tills." }
+    ],
+    timestamp: new Date(sale.ts).toISOString()
+  }, null, "wrs");
 }
 async function logRefundToDiscord(refundRow, sale){
   logRefundToDiscordFor(currentVenue, currentUser ? currentUser.name : null, refundRow, sale);
@@ -3623,7 +3672,7 @@ function renderHistory(){
   const canRefund = !!(currentUser && currentUser.perms.processRefunds);
   list.innerHTML = "";
   empty.style.display = (history.length || refunds.length) ? "none" : "";
-  let grand = 0, cashTotal = 0, cardTotal = 0, bacsTotal = 0;
+  let grand = 0, cashTotal = 0, cardTotal = 0, wrsTotal = 0;
   const entries = history.map(sale => ({ ts: sale.ts, sale }))
     .concat(refunds.map(r => ({ ts: r.ts, refund: r })))
     .sort((a, b) => b.ts - a.ts);
@@ -3631,8 +3680,8 @@ function renderHistory(){
     if (entry.refund) {
       const r = entry.refund;
       const refundMethod = r.method || "card";
-      grand -= r.pence;
-      if (refundMethod === "cash") cashTotal -= r.pence; else if (refundMethod === "bacs") bacsTotal -= r.pence; else cardTotal -= r.pence;
+      if (refundMethod !== "wrs") grand -= r.pence;
+      if (refundMethod === "cash") cashTotal -= r.pence; else if (refundMethod === "wrs") wrsTotal -= r.pence; else cardTotal -= r.pence;
       const card = document.createElement("div");
       card.className = "hist-item";
       card.innerHTML = `
@@ -3649,7 +3698,8 @@ function renderHistory(){
     const sale = entry.sale;
     const method = sale.method || "card";
     grand += sale.total;
-    if (method === "cash") cashTotal += sale.total; else if (method === "bacs") bacsTotal += sale.total; else cardTotal += sale.total;
+    if (method === "wrs") grand -= sale.total; // transferred to WRS: not NIPOS takings
+    if (method === "cash") cashTotal += sale.total; else if (method === "wrs") wrsTotal += sale.total; else cardTotal += sale.total;
     const details = document.createElement("details");
     details.className = "hist-item";
     details.dataset.ts = sale.ts;
@@ -3657,7 +3707,7 @@ function renderHistory(){
       <summary>
         <div>
           <div class="htime">${formatTime(sale.ts)}${sale.table ? " · Table " + sale.table : ""}</div>
-          <div class="hcount">${itemCount(sale)} item${itemCount(sale)===1?"":"s"} <span class="pill pill-${method}">${payMethodName(method)}</span>${sale.bacsRef ? ` <span class="pill">Ref ${esc(sale.bacsRef)}</span>` : ""}${sale.splitOf ? ` <span class="pill">Split ${sale.splitPart}/${sale.splitOf}</span>` : ""}</div>
+          <div class="hcount">${itemCount(sale)} item${itemCount(sale)===1?"":"s"} <span class="pill pill-${method}">${payMethodName(method)}</span>${sale.wrsRef ? ` <span class="pill">WRS tab ${esc(sale.wrsRef)}</span>` : ""}${sale.splitOf ? ` <span class="pill">Split ${sale.splitPart}/${sale.splitOf}</span>` : ""}</div>
         </div>
         <div class="htotal tabular">${fmt(sale.total)}</div>
       </summary>
@@ -3677,8 +3727,8 @@ function renderHistory(){
   document.getElementById("histGrandTotal").textContent = fmt(grand);
   document.getElementById("histCashTotal").textContent = fmt(cashTotal);
   document.getElementById("histCardTotal").textContent = fmt(cardTotal);
-  document.getElementById("histBacsTotal").textContent = fmt(bacsTotal);
-  document.getElementById("histBacsStat").hidden = !bacsTotal;
+  document.getElementById("histWrsTotal").textContent = fmt(wrsTotal);
+  document.getElementById("histWrsStat").hidden = !wrsTotal;
   document.getElementById("histTipsTotal").textContent = fmt(gratuities.reduce((s,g) => s + g.amount, 0));
 
   const aList = document.getElementById("abandonedList");
