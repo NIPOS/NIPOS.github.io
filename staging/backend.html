@@ -295,6 +295,47 @@ input[type="text"],input[type="password"],input[type="number"],select{width:100%
 .layout-pick input{width:22px;height:22px;margin-top:2px;flex:0 0 auto;}
 .layout-pick b{display:block;font-size:15px;}
 .layout-pick span{font-size:13.5px;color:var(--text-muted);}
+
+/* ---------- Staff: a list like the office system's, and an editor in three tabs ---------- */
+.staff-filters{display:flex;gap:14px;flex-wrap:wrap;margin:0 0 12px;}
+.staff-filters label{display:flex;flex-direction:column;min-width:220px;}
+.staff-filters .field{margin-top:0;}
+.staff-card{padding:0;}
+.staff-table{width:100%;border-collapse:collapse;}
+.staff-table th{font-size:12.5px;text-transform:uppercase;letter-spacing:.03em;color:var(--text-muted);text-align:left;padding:10px 12px;border-bottom:1px solid var(--border);white-space:nowrap;}
+.staff-table td{padding:8px 12px;border-bottom:1px solid var(--border);font-size:14px;vertical-align:middle;}
+.staff-table tr:last-child td{border-bottom:0;}
+.staff-table tbody tr{cursor:pointer;}
+.staff-table tbody tr:hover{background:var(--surface-2);}
+.staff-table .st-name{font-weight:800;}
+.staff-table .st-sub{font-size:12.5px;color:var(--text-muted);}
+.staff-table .st-acts{white-space:nowrap;text-align:right;}
+.staff-table .st-acts .btn{min-height:38px;}
+.st-tick{font-weight:800;}
+.staff-modal{max-width:880px !important;width:100%;max-height:calc(100vh - 32px);overflow-y:auto;}
+.sm-tabs{display:flex;gap:2px;border-bottom:1px solid var(--border);margin:6px 0 16px;}
+.sm-tab{background:none;border:1px solid transparent;border-bottom:0;font:inherit;font-weight:700;font-size:14.5px;color:var(--accent-text, var(--text));padding:0 16px;min-height:44px;cursor:pointer;border-radius:var(--radius, 8px) var(--radius, 8px) 0 0;margin-bottom:-1px;}
+.sm-tab[aria-selected="true"]{background:var(--surface);border-color:var(--border);color:var(--text);}
+.sm-grid{display:grid;grid-template-columns:repeat(auto-fill, minmax(240px, 1fr));gap:4px 18px;}
+.sm-grid .sm-wide{grid-column:1 / -1;}
+.sm-grid .field{margin-top:10px;}
+.pin-row{display:flex;align-items:center;gap:10px;min-height:44px;}
+.pin-dots{font-size:18px;letter-spacing:.15em;color:var(--text-muted);}
+.yn{display:inline-flex;border:1px solid var(--border);border-radius:var(--radius, 8px);overflow:hidden;cursor:pointer;user-select:none;}
+.yn input{position:absolute;opacity:0;width:1px;height:1px;}
+.yn span{min-width:52px;min-height:38px;display:inline-flex;align-items:center;justify-content:center;font-weight:800;font-size:13.5px;padding:0 12px;background:var(--surface-2);color:var(--text-muted);}
+.yn input:checked ~ .yn-y{background:var(--sel-bg);color:var(--sel-ink);}
+.yn input:not(:checked) ~ .yn-n{background:var(--text-muted);color:var(--surface);}
+.yn:has(input:focus-visible){outline:3px solid var(--focus, var(--accent));outline-offset:2px;}
+.perm-sec{margin:0 0 18px;}
+.perm-sec h4{margin:0 0 8px;font-size:15px;display:flex;align-items:center;gap:10px;flex-wrap:wrap;}
+.perm-sec h4 small{font-weight:600;font-size:12.5px;color:var(--text-muted);}
+.perm-sec.master{border:2px dashed var(--border);border-radius:var(--radius, 10px);padding:12px 14px;}
+.perm-grid{display:grid;grid-template-columns:repeat(auto-fill, minmax(200px, 1fr));gap:10px 18px;}
+.perm-item{display:flex;flex-direction:column;align-items:flex-start;gap:4px;font-size:13.5px;font-weight:600;}
+.staff-filters input[type="search"]{width:100%;padding:10px 12px;border-radius:9px;border:1px solid var(--border);background:var(--surface-2);color:var(--text);font-size:14px;}
+.sm-select{display:flex;gap:8px;margin-top:6px;}
+.sm-actions{align-items:center;}
 .qa-edit{display:grid;gap:4px;max-height:60vh;overflow-y:auto;}
 .qa-edit label{display:flex;align-items:center;gap:10px;min-height:44px;font-size:14.5px;}
 .qa-edit label input{width:22px;height:22px;}
@@ -588,7 +629,7 @@ table.data-table tr:last-child td{border-bottom:0;}
   .kpi-row{grid-template-columns:1fr 1fr;}
 }
 </style>
-<link rel="stylesheet" href="nipos.css?v=20261203c">
+<link rel="stylesheet" href="nipos.css?v=20261203d">
 </head>
 <body>
 <div class="login-gate" id="loginGate">
@@ -925,9 +966,12 @@ table.data-table tr:last-child td{border-bottom:0;}
           <button class="btn btn-accent btn-sm" id="openAddUserBtn">+ Add staff member</button>
         </div>
       </div>
-      <p class="note">Each user signs in with their PIN. Permissions control what they can do.</p>
+      <div class="staff-filters">
+        <label><span class="field">Filter</span><input type="search" id="staffFilter" placeholder="Name" autocomplete="off"></label>
+        <label><span class="field">Venue</span><select id="staffVenueFilter"></select></label>
+      </div>
       <p class="note" id="userMsg" role="status"></p>
-      <div class="card" id="userList"><div class="empty">Loading…</div></div>
+      <div class="card staff-card"><div class="table-scroll" id="userList"><div class="empty">Loading…</div></div></div>
       <button type="button" class="show-hidden-link" id="showHiddenUsersBtn" hidden>Show hidden accounts</button>
     </section>
 
@@ -1085,30 +1129,30 @@ table.data-table tr:last-child td{border-bottom:0;}
       </div>
       </div>
       <div class="tab-panel" id="tab-ms-looks" role="tabpanel">
-      <h2 class="layout-title" style="margin-top:0;">Name for all venues</h2>
+      <div data-grant="siteName"><h2 class="layout-title" style="margin-top:0;">Name for all venues</h2>
       <p class="note">Shown in the corner instead of a venue's name whenever Takings, Products or Discounts is looking at All venues.</p>
       <div class="card" style="max-width:560px;">
         <label class="field" for="siteNameInput">Name</label>
         <input type="text" id="siteNameInput" maxlength="40">
         <div class="feature-actions"><button type="button" class="btn btn-solid" id="siteNameSave">Save name</button></div>
         <p class="note" id="siteNameMsg" role="status"></p>
-      </div>
-      <h2 class="layout-title">Payment badges</h2>
+      </div></div>
+      <div data-grant="paymentColours"><h2 class="layout-title">Payment badges</h2>
       <p class="note">The badge on every order on the order screen (and the till's Open Orders) that says how it's being paid. The text on each badge turns black or white by itself so it always reads.</p>
       <div class="card" id="payColourCard" style="max-width:560px;">
         <div class="pay-colour-rows" id="payColourRows"></div>
         <div class="feature-actions"><button type="button" class="btn btn-solid" id="payColourSave">Save colours</button><button type="button" class="btn btn-ghost" id="payColourReset">Back to the standard colours</button></div>
         <p class="note" id="payColourMsg" role="status"></p>
-      </div>
-      <h2 class="layout-title">Master theme</h2>
+      </div></div>
+      <div data-grant="masterTheme"><h2 class="layout-title">Master theme</h2>
       <p class="note">Changes the colours on every till, order screen and Backend. Devices that are open switch within a minute. Each device's own switch still flips between the theme's normal colours and its dark mode. Green (ready), red (problem or refund) and yellow (in progress) keep their meaning in every theme.</p>
       <p class="note" id="themeMsg" role="status"></p>
-      <div class="theme-grid" id="themeGrid"></div>
+      <div class="theme-grid" id="themeGrid"></div></div>
 
-      <h2 class="layout-title">Till layout</h2>
+      <div data-grant="tillLayout"><h2 class="layout-title">Till layout</h2>
       <p class="note">How the menu looks on every till. Each layout has a phone and a tablet version, and each device picks the right one by itself. Taking payment, the order panel and every option picker stay the same in all of them.</p>
       <p class="note" id="layoutMsg" role="status"></p>
-      <div class="theme-grid" id="layoutGrid"></div>
+      <div class="theme-grid" id="layoutGrid"></div></div>
       </div>
       <div class="tab-panel" id="tab-ms-activity" role="tabpanel">
       <h2 class="layout-title" style="margin-top:0;">Activity</h2>
@@ -1186,36 +1230,43 @@ table.data-table tr:last-child td{border-bottom:0;}
   </div>
 </div>
 <div class="modal-overlay" id="userModal" hidden>
-  <div class="modal-card">
-    <h3 id="userModalTitle">Add a user</h3>
-    <label class="field">Name</label>
-    <input type="text" id="umName" placeholder="e.g. Tom">
-    <label class="field">PIN (6+ digits)</label>
-    <input type="text" inputmode="numeric" id="umPin" placeholder="e.g. 710603">
-    <label class="field">Venues</label>
-    <details class="mini-menu dropdown-field">
-      <summary id="umVenuesSummary">None selected</summary>
-      <div class="mini-menu-body check-list" id="umVenues"></div>
-    </details>
-    <label class="field">Groups</label>
-    <details class="mini-menu dropdown-field">
-      <summary id="umGroupsSummary">None selected</summary>
-      <div class="mini-menu-body check-list" id="umGroups"></div>
-    </details>
-    <label class="row" style="border:0;padding:10px 0 0;"><span class="info"><span class="name">Account Active</span></span><span class="switch"><input type="checkbox" id="umActive" checked><span class="slider"></span></span></label>
-    <label class="row" id="umGlobalAdminRow" style="border:0;padding:8px 0 0;" hidden><span class="info"><span class="name">Global Admin (all venues)</span></span><span class="switch"><input type="checkbox" id="umGlobalAdmin"><span class="slider"></span></span></label>
-    <div id="umRoleWrap" hidden style="margin-top:10px;">
-      <label class="field" for="umRole">Start from a role</label>
-      <select id="umRole"></select>
-      <p class="note" id="umRoleNote" role="status"></p>
+  <div class="modal-card staff-modal" role="dialog" aria-modal="true" aria-labelledby="userModalTitle">
+    <h3 id="userModalTitle">Add a staff member</h3>
+    <div class="sm-tabs" role="tablist" aria-label="Staff member">
+      <button type="button" class="sm-tab" data-smtab="general" role="tab" aria-selected="true">General</button>
+      <button type="button" class="sm-tab" data-smtab="perms" role="tab" aria-selected="false">Permissions</button>
+      <button type="button" class="sm-tab" data-smtab="notes" role="tab" aria-selected="false">Notes</button>
     </div>
-    <details class="mini-menu">
-      <summary>Permissions</summary>
-      <div class="mini-menu-body" id="umPerms"></div>
-    </details>
-    <div class="modal-actions">
-      <button class="btn btn-ghost" id="userModalCancel">Cancel</button>
-      <button class="btn btn-accent" id="userModalSave">Save</button>
+    <div class="sm-panel" data-smpanel="general" role="tabpanel">
+      <div class="sm-grid">
+        <div><label class="field" for="umName">Name</label><input type="text" id="umName" placeholder="e.g. Thomas Faulkner" autocomplete="off"></div>
+        <div><label class="field" for="umDisplay">Display name</label><input type="text" id="umDisplay" placeholder="Shown on the tills, e.g. Thomas F" autocomplete="off"></div>
+        <div><label class="field" for="umPin">PIN</label>
+          <div class="pin-row" id="umPinSet"><span class="pin-dots" aria-label="PIN set">●●●●●●</span><button type="button" class="btn btn-ghost btn-sm" id="umPinChange">Change PIN</button></div>
+          <input type="password" inputmode="numeric" id="umPin" autocomplete="new-password" placeholder="6 or more numbers"></div>
+        <div><label class="field" for="umDefault">Default screen</label><select id="umDefault"></select></div>
+        <div><span class="field">Active</span><label class="yn"><input type="checkbox" id="umActive" checked aria-label="Active"><span class="yn-y">Yes</span><span class="yn-n">No</span></label></div>
+        <div id="umGlobalAdminRow" hidden><span class="field">Global Admin (every venue)</span><label class="yn"><input type="checkbox" id="umGlobalAdmin" aria-label="Global Admin"><span class="yn-y">Yes</span><span class="yn-n">No</span></label></div>
+        <div class="sm-wide"><label class="field">Venues</label>
+          <details class="mini-menu dropdown-field"><summary id="umVenuesSummary">None selected</summary><div class="mini-menu-body check-list" id="umVenues"></div></details></div>
+        <div class="sm-wide"><label class="field">Groups</label>
+          <details class="mini-menu dropdown-field"><summary id="umGroupsSummary">None selected</summary><div class="mini-menu-body check-list" id="umGroups"></div></details></div>
+        <div class="sm-wide" id="umRoleWrap" hidden><label class="field" for="umRole">Start from a role</label><select id="umRole"></select><p class="note" id="umRoleNote" role="status"></p></div>
+      </div>
+    </div>
+    <div class="sm-panel" data-smpanel="perms" role="tabpanel" hidden>
+      <div id="umPerms"></div>
+      <div class="sm-select"><button type="button" class="btn btn-solid btn-sm" id="umSelAll">Select All</button><button type="button" class="btn btn-ghost btn-sm" id="umSelNone">Select None</button></div>
+    </div>
+    <div class="sm-panel" data-smpanel="notes" role="tabpanel" hidden>
+      <label class="field" for="umNotes">Notes</label>
+      <textarea id="umNotes" rows="9" placeholder="Anything managers should know. Only Backend shows this."></textarea>
+    </div>
+    <div class="modal-actions sm-actions">
+      <button class="btn btn-danger" id="userModalDelete" type="button" hidden>Delete</button>
+      <span style="flex:1"></span>
+      <button class="btn btn-ghost" id="userModalCancel" type="button">Cancel</button>
+      <button class="btn btn-accent" id="userModalSave" type="button">Save</button>
     </div>
   </div>
 </div>
@@ -1272,8 +1323,8 @@ table.data-table tr:last-child td{border-bottom:0;}
 </div>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.js"></script>
-<script src="db.js?v=20261203c"></script>
-<script src="nipos-app.js?v=20261203c"></script>
+<script src="db.js?v=20261203d"></script>
+<script src="nipos-app.js?v=20261203d"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.5.1/chart.umd.min.js"></script>
 <script>
 initTheme();
@@ -1441,11 +1492,12 @@ async function loadVenueData(){
     venues = everyVenue.filter(v => myVenues.some(m => m.id === v.id)); // Venues page: their own
     renderVenues();
   }
-  if (currentUser && currentUser.system) fetchNotificationSounds(); // for Master settings' sound lists
+  if (anyGrant()) fetchNotificationSounds(); // for Master settings' sound lists
   await loadDashboard();
   refreshCornerIdentity(); // last, after everything that sets the venue identity
   loadHomeFigures();
-  if (currentUser && currentUser.system) renderFeaturesIfIdle(); // now the staff list is loaded
+  if (anyGrant()) renderFeaturesIfIdle(); // now the staff list is loaded
+  applyPagePerms();
 }
 
 function applyLoginState(){
@@ -1453,8 +1505,8 @@ function applyLoginState(){
   const hamburger = document.getElementById("hamburgerBtn");
   const needsPassword = systemSignInPending || !!(currentUser && currentUser.system && !systemPassword);
   document.getElementById("systemGate").hidden = !needsPassword;
-  // Settings pages (Master settings, split up by where each is used): $YSTEM, once unlocked.
-  document.querySelectorAll(".nav-ms").forEach(el => { el.hidden = !(currentUser && currentUser.system && systemPassword); });
+  // Settings pages (Master settings, split up by where each is used): $YSTEM, and anyone $YSTEM has given a setting on them.
+  document.querySelectorAll(".nav-ms").forEach(el => { el.hidden = !navMsAllowed(el); });
   document.getElementById("navActivity").hidden = !(canViewActivity(currentUser) && !(currentUser.system && !systemPassword));
   document.getElementById("navOpenOrders").hidden = !(currentUser && currentUser.system && systemPassword);
   document.getElementById("navKitchens").hidden = !(currentUser && featureOn("kitchenScreen") && !(currentUser.system && !systemPassword));
@@ -1466,9 +1518,9 @@ function applyLoginState(){
   }
   setSignedInUser(currentUser);
   maintenanceLockScreen(maintenanceLocksOut(currentUser), signOutBackend);
-  if (currentUser && currentUser.system) { renderThemes(); renderLayouts(); renderPayColours(); renderWipeVenues(); renderFeaturesIfIdle(); if (document.activeElement !== document.getElementById("siteNameInput")) document.getElementById("siteNameInput").value = siteName(); }
+  if (anyGrant()) { renderThemes(); renderLayouts(); renderPayColours(); if (isMaster()) renderWipeVenues(); renderFeaturesIfIdle(); if (document.activeElement !== document.getElementById("siteNameInput")) document.getElementById("siteNameInput").value = siteName(); }
   renderNotifyNav();
-  if (currentUser) { renderQuickAccess(); applyBackendLayout(); }
+  if (currentUser) { applyPagePerms(); applyBackendLayout(); }
   if (currentUser && !idleStarted) { idleStarted = true; startIdleWatch(() => currentUser, () => signOutBackend()); startDeviceReports(() => ({ venue: "NIPOS Backend" })); }
   if (currentUser && !currentUser.system) setTimeout(() => runRemoteCommands(currentVenueId), 0);
   if (currentUser && currentUser.perms.backendAccess) {
@@ -2720,7 +2772,13 @@ function venueOptions(withAll){ return (withAll ? `<option value="">Every venue<
 async function saveFeature(key, value, okText){
   const msg = document.getElementById("featureMsg");
   let result = "error";
-  try { const res = await supabaseClient.rpc("nipos_set_system_setting", { p_password: systemPassword, p_key: key, p_value: value }); if (!res.error) result = res.data; } catch (e) {}
+  try {
+    // $YSTEM with the password; anyone else only for a setting $YSTEM has given them.
+    const res = isMaster() ? await supabaseClient.rpc("nipos_set_system_setting", { p_password: systemPassword, p_key: key, p_value: value })
+      : await supabaseClient.rpc("nipos_staff_set_setting", { p_key: key, p_value: value });
+    if (!res.error) result = res.data;
+  } catch (e) {}
+  if (result === "no_permission") { msg.textContent = "You don't have that setting any more. Ask $YSTEM."; return false; }
   if (result === "wrong" || result === "locked" || result === "not_system") {
     systemPassword = null; document.getElementById("systemGateMsg").textContent = SYSTEM_PASSWORD_MESSAGES[result]; applyLoginState(); return false;
   }
@@ -2827,8 +2885,8 @@ function renderFeatures(){
   if (!wrap) return;
   const q = document.getElementById("featureSearch").value.trim().toLowerCase();
   const cat = FEATURE_CATS.find(c => c.id === featureCat);
-  const shown = q ? FEATURES.filter(f => (f.name + " " + f.about).toLowerCase().includes(q))
-    : cat ? cat.keys.map(k => FEATURES.find(f => f.key === k)).filter(Boolean) : [];
+  const shown = (q ? FEATURES.filter(f => (f.name + " " + f.about).toLowerCase().includes(q))
+    : cat ? cat.keys.map(k => FEATURES.find(f => f.key === k)).filter(Boolean) : []).filter(f => hasGrant(f.key));
   document.getElementById("featureBackBtn").hidden = !cat || settingsFromMenu;
   document.getElementById("featureTitle").textContent = cat ? cat.name : "Features";
   document.getElementById("featureTitle").hidden = settingsFromMenu;
@@ -3127,11 +3185,12 @@ function renderLayouts(){
 }
 async function choosePosLayout(key){
   const l = POS_LAYOUTS[key], msg = document.getElementById("layoutMsg");
-  if (!l || !systemPassword) return;
+  if (!l || !hasGrant("tillLayout")) return;
   if (!confirm(`Switch every till to ${l.name}?`)) return;
   let result = "error";
   try {
-    const { data, error } = await supabaseClient.rpc("nipos_set_pos_layout", { p_password: systemPassword, p_layout: key });
+    const { data, error } = isMaster() ? await supabaseClient.rpc("nipos_set_pos_layout", { p_password: systemPassword, p_layout: key })
+      : await supabaseClient.rpc("nipos_staff_set_pos_layout", { p_layout: key });
     if (!error) result = data;
   } catch (e) {}
   if (result === "wrong" || result === "locked" || result === "not_system") {
@@ -3148,11 +3207,12 @@ async function choosePosLayout(key){
 }
 async function chooseMasterTheme(key){
   const t = MASTER_THEMES[key], msg = document.getElementById("themeMsg");
-  if (!t || !systemPassword) return;
+  if (!t || !hasGrant("masterTheme")) return;
   if (!confirm(`Switch every device to ${t.name}?`)) return;
   let result = "error";
   try {
-    const { data, error } = await supabaseClient.rpc("nipos_set_master_theme", { p_password: systemPassword, p_theme: key });
+    const { data, error } = isMaster() ? await supabaseClient.rpc("nipos_set_master_theme", { p_password: systemPassword, p_theme: key })
+      : await supabaseClient.rpc("nipos_staff_set_master_theme", { p_theme: key });
     if (!error) result = data;
   } catch (e) {}
   if (result === "wrong" || result === "locked" || result === "not_system") {
@@ -3336,6 +3396,7 @@ function showSettingsView(el){
   document.getElementById("msTitle").textContent = el.textContent.trim();
   document.querySelectorAll("#page-themes .tab-panel").forEach(p => p.classList.toggle("active", p.id === "tab-" + tab || (fcat && p.id === "tab-ms-features")));
   settingsFromMenu = true;
+  document.querySelectorAll("#tab-ms-looks [data-grant]").forEach(b => { b.hidden = !hasGrant(b.dataset.grant); });
   featureCat = fcat; document.getElementById("featureSearch").value = "";
   document.getElementById("featureMsg").textContent = "";
   renderFeatures();
@@ -4688,6 +4749,40 @@ document.addEventListener("keydown", e => {
 
 /* ---------- Users ---------- */
 const PERM_KEYS_ORDERED = Object.keys(PERM_LABELS).filter(k => k !== "globalAdmin" && k !== "active");
+// Backend pages anyone who edits staff can switch off for a person ("pg_<menu entry>"). Not set means
+// they see it as before, so nobody loses a page when this arrived.
+const PAGE_PERMS = [["dashboard", "Sales Dashboard"], ["reports", "Reports"], ["zreads", "X and Z Reads"], ["products", "Products and stops"], ["categories", "Categories"],
+  ["discounts", "Deals and offers"], ["users", "Staff"], ["hours", "Hours"], ["venues", "Venues"], ["kitchens", "Kitchens"], ["settings", "Sign-out and sounds"],
+  ["notifications", "Messages and pausing"], ["activity", "Activity log"]];
+// Master settings $YSTEM can give one at a time: every feature (not Backup), and the look settings.
+const MASTER_EXTRAS = [["masterTheme", "Master theme"], ["tillLayout", "Till layout"], ["paymentColours", "Payment badge colours"], ["siteName", "Name for all venues"]];
+function grantableMaster(){
+  return FEATURE_CATS.map(c => ({ cat: c.name, keys: c.keys.filter(k => k !== "backup").map(k => [k, (FEATURES.find(f => f.key === k) || {}).name || k]).concat(c.id === "looks" ? MASTER_EXTRAS : []) })).filter(g => g.keys.length);
+}
+function masterSettingName(k){ const f = FEATURES.find(x => x.key === k) || MASTER_EXTRAS.map(([key, name]) => ({ key, name })).find(x => x.key === k); return f ? f.name : k; }
+function masterGrantsOf(uid){ const g = (systemSettings.masterGrants || {})[uid]; return Array.isArray(g) ? g : []; }
+function isMaster(){ return !!(currentUser && currentUser.system && systemPassword); }
+function hasGrant(key){ return isMaster() || (!!currentUser && !currentUser.system && !!currentUser.perms.backendAccess && masterGrantsOf(currentUserId).includes(key)); }
+function anyGrant(){ return isMaster() || (!!currentUser && !currentUser.system && masterGrantsOf(currentUserId).length > 0); }
+// A settings entry in the menu shows if they hold any setting on it.
+function navMsAllowed(el){
+  if (isMaster()) return true;
+  if (!currentUser || currentUser.system || el.dataset.nav === "wipe") return false;
+  const cat = FEATURE_CATS.find(c => c.id === el.dataset.fcat);
+  return [...(cat ? cat.keys : []), ...(el.dataset.nav === "looks" ? MASTER_EXTRAS.map(x => x[0]) : [])].some(hasGrant);
+}
+function applyPagePerms(){
+  document.querySelectorAll(".nav-ms").forEach(el => { el.hidden = !navMsAllowed(el); });
+  if (currentUser && !currentUser.system) {
+    const p = currentUser.perms || {};
+    PAGE_PERMS.forEach(([nav]) => { const el = navEntry(nav); if (el && p["pg_" + nav] === false) el.hidden = true; });
+    const catTab = document.querySelector('#page-products .tab-btn[data-tab="categories"]'); if (catTab) catTab.hidden = p.pg_categories === false;
+    const prodTab = document.querySelector('#page-products .tab-btn[data-tab="catalogue"]'); if (prodTab) prodTab.hidden = p.pg_products === false;
+  }
+  // On a page they can't open any more: back to Home.
+  if (currentPage !== "home" && !document.querySelector(`.sidebar .nav-item[data-page="${currentPage}"]:not([hidden])`)) openNav(navEntry("home"));
+  if (typeof renderQuickAccess === "function") { renderQuickAccess(); renderTopMenu(); }
+}
 // Permissions that belong to a Master settings feature only show once that feature is switched on.
 function permVisible(k){ return k === "sendAnnouncements" ? featureOn("announcements") : k === "notifySpecificUsers" ? (featureOn("privateMessages") || featureOn("announcements")) : k === "viewActivityLogs" ? featureOn("activityLog") : k === "approveRequests" ? (featureOn("managerApproval") || featureOn("openingHours")) : true; }
 function venueName(id){ const v = myVenues.find(x => x.id === id) || venues.find(x => x.id === id); return v ? v.name : id; }
@@ -4716,6 +4811,10 @@ function staffChanges(before, after){
   const keys = ["active", "globalAdmin", ...PERM_KEYS_ORDERED];
   const label = k => k === "active" ? "Active" : PERM_LABELS[k] || k;
   const on = keys.filter(k => !bp[k] && ap[k]).map(label), off = keys.filter(k => bp[k] && !ap[k]).map(label);
+  PAGE_PERMS.forEach(([nav, name]) => { const b = bp["pg_" + nav] !== false, a = ap["pg_" + nav] !== false; if (b && !a) off.push("Backend page " + name); if (!b && a) on.push("Backend page " + name); });
+  if ((before.displayName || "") !== (after.displayName || "")) out.push(`display name: ${before.displayName || "none"} → ${after.displayName || "none"}`);
+  if ((before.defaultScreen || "") !== (after.defaultScreen || "")) out.push(`default screen: ${defaultScreenName(before.defaultScreen)} → ${defaultScreenName(after.defaultScreen)}`);
+  if ((before.notes || "") !== (after.notes || "")) out.push("notes changed");
   if (on.length) out.push(`permissions given: ${on.join(", ")}`);
   if (off.length) out.push(`permissions taken away: ${off.join(", ")}`);
   out.push(...listDiff("venues", before.venueIds, after.venueIds, venueName), ...listDiff("groups", before.groupIds, after.groupIds, groupName));
@@ -4727,43 +4826,52 @@ function groupName(id){ const g = allGroups.find(x => x.id === id); return g ? g
 function permCheckRow(key, label, checked){
   return `<label class="row" style="border:0;padding:8px 0 0;"><span class="info"><span class="name">${label}</span></span><span class="switch"><input type="checkbox" data-perm="${key}" ${checked ? "checked" : ""}><span class="slider"></span></span></label>`;
 }
+// Staff: a list you can filter by name and venue. Tap a row to open the editor.
+const DEFAULT_SCREENS = [["", "Start screen (pick each time)"], ["till.html", "Till"], ["orders.html", "Order screen"], ["runner.html", "Runner screen"], ["kitchen.html", "Kitchen screen"], ["backend.html", "Backend"]];
+function defaultScreenName(v){ const d = DEFAULT_SCREENS.find(x => x[0] === (v || "")); return d ? d[1].replace(/ \(.*\)$/, "") : "Start screen"; }
+function renderStaffVenueFilter(){
+  const sel = document.getElementById("staffVenueFilter"), cur = sel.value;
+  sel.innerHTML = `<option value="">Every venue</option>` + myVenues.map(v => `<option value="${esc(v.id)}">${esc(v.name)}</option>`).join("");
+  sel.value = myVenues.some(v => v.id === cur) ? cur : "";
+}
 function renderUserList(){
   const wrap = document.getElementById("userList");
-  wrap.innerHTML = "";
+  renderStaffVenueFilter();
+  const q = document.getElementById("staffFilter").value.trim().toLowerCase(), venue = document.getElementById("staffVenueFilter").value;
   const visible = users.filter(u => showHiddenUsers || !isHiddenAccount(u.name));
   const hiddenCount = users.length - users.filter(u => !isHiddenAccount(u.name)).length;
   document.getElementById("showHiddenUsersBtn").hidden = hiddenCount === 0;
   document.getElementById("showHiddenUsersBtn").textContent = showHiddenUsers ? "Hide hidden accounts" : `Show hidden accounts (${hiddenCount})`;
-  if (!visible.length) { wrap.innerHTML = `<div class="empty">None yet.</div>`; return; }
-  visible.forEach(u => {
-    const permsList = Object.entries(u.perms).filter(([,v]) => v).map(([k]) => PERM_LABELS[k]).join(", ") || "No permissions";
-    const row = document.createElement("div");
-    row.className = "list-row";
-    row.innerHTML = `
-      <div class="info">
-        <div class="name">${u.name} <span class="pill">${(u.venueIds || []).map(venueName).join(", ") || "No venues"}</span>${(u.groupIds||[]).length ? `<span class="pill">${u.groupIds.map(groupName).join(", ")}</span>` : ""}</div>
-        <div class="sub">${permsList}</div>
-      </div>
-      <div class="actions">
-        ${featureOn("privateMessages") && u.id !== currentUserId ? `<button class="btn btn-ghost btn-sm msg-user-btn" type="button" aria-label="Message ${esc(u.name)}">Message</button>` : ""}
-        <button class="btn btn-ghost btn-sm edit-user-btn" type="button">Edit</button>
-        ${u.id !== currentUserId && !u.system ? `<button class="btn btn-ghost btn-sm signout-user-btn" type="button" aria-label="Sign ${esc(u.name)} out everywhere">Sign out</button>` : ""}
-        <button class="btn btn-danger btn-sm del-user-btn" type="button">Delete</button>
-      </div>`;
-    row.querySelector(".edit-user-btn").addEventListener("click", () => openUserModal("edit", u));
-    const msgBtn = row.querySelector(".msg-user-btn");
-    if (msgBtn) msgBtn.addEventListener("click", () => openMessageBox(u));
-    row.querySelector(".del-user-btn").addEventListener("click", () => deleteUser(u.id));
-    const soBtn = row.querySelector(".signout-user-btn");
-    if (soBtn) soBtn.addEventListener("click", async () => {
-      if (!confirm(`Sign ${u.name} out of every till, order screen and Backend they're signed in to?`)) return;
-      const ok = await sendDeviceCommand("user", u.id, "signout");
-      if (ok) logActivity("Signed someone out", `${u.name}, everywhere`, null);
-      alert(ok ? `${u.name} will be signed out everywhere within about 5 seconds.` : "Couldn't send that. The database may need the latest security SQL.");
+  const shown = visible.filter(u => (!q || (u.name + " " + (u.displayName || "")).toLowerCase().includes(q)) && (!venue || u.perms.globalAdmin || (u.venueIds || []).includes(venue)))
+    .sort((a, b) => a.name.localeCompare(b.name));
+  if (!shown.length) { wrap.innerHTML = `<div class="empty" style="padding:16px;">${visible.length ? "Nobody matches." : "None yet."}</div>`; return; }
+  wrap.innerHTML = `<table class="staff-table"><thead><tr><th>Name</th><th>Display name</th><th>Venues</th><th>Default screen</th><th>Active</th><th><span class="sr-only">Actions</span></th></tr></thead><tbody>${shown.map(u => `
+    <tr data-uid="${esc(u.id)}">
+      <td><div class="st-name">${esc(u.name)}</div>${(u.groupIds || []).length ? `<div class="st-sub">${esc(u.groupIds.map(groupName).join(", "))}</div>` : ""}</td>
+      <td>${esc(u.displayName || "")}</td>
+      <td>${u.perms.globalAdmin ? "Every venue" : esc((u.venueIds || []).map(venueName).join(", ") || "None")}</td>
+      <td>${esc(defaultScreenName(u.defaultScreen))}</td>
+      <td class="st-tick">${u.perms.active !== false ? "✓" : "–"}<span class="sr-only">${u.perms.active !== false ? "Active" : "Not active"}</span></td>
+      <td class="st-acts">${featureOn("privateMessages") && u.id !== currentUserId ? `<button class="btn btn-ghost btn-sm" type="button" data-act="msg">Message</button> ` : ""}${u.id !== currentUserId && !u.system ? `<button class="btn btn-ghost btn-sm" type="button" data-act="signout">Sign out</button> ` : ""}<button class="btn btn-solid btn-sm" type="button" data-act="edit">Edit</button></td>
+    </tr>`).join("")}</tbody></table>`;
+  wrap.querySelectorAll("tr[data-uid]").forEach(tr => {
+    const u = users.find(x => x.id === tr.dataset.uid);
+    tr.addEventListener("click", async e => {
+      const act = (e.target.closest("[data-act]") || {}).dataset;
+      if (act && act.act === "msg") return openMessageBox(u);
+      if (act && act.act === "signout") {
+        if (!confirm(`Sign ${u.name} out of every till, order screen and Backend they're signed in to?`)) return;
+        const ok = await sendDeviceCommand("user", u.id, "signout");
+        if (ok) logActivity("Signed someone out", `${u.name}, everywhere`, null);
+        alert(ok ? `${u.name} will be signed out everywhere within about 5 seconds.` : "Couldn't send that. The database may need the latest security SQL.");
+        return;
+      }
+      openUserModal("edit", u);
     });
-    wrap.appendChild(row);
   });
 }
+document.getElementById("staffFilter").addEventListener("input", renderUserList);
+document.getElementById("staffVenueFilter").addEventListener("change", renderUserList);
 document.getElementById("showHiddenUsersBtn").addEventListener("click", () => { showHiddenUsers = !showHiddenUsers; renderUserList(); });
 async function deleteUser(id){
   if (!confirm("Delete this user?")) return;
@@ -4787,62 +4895,116 @@ function updateDropdownSummary(listId, summaryId, checkboxSelector, noun){
   list.querySelectorAll(checkboxSelector).forEach(cb => cb.addEventListener("change", refresh));
   refresh();
 }
+/* ---------- The staff editor: General, Permissions, Notes ----------
+   Permissions has three parts: what they can do on the tills and screens, which Backend pages they can
+   open (both given by anyone who can edit staff), and Master settings, which only $YSTEM sees and
+   gives, one setting at a time. Master settings given here are kept in Master settings themselves
+   (masterGrants), where only $YSTEM can change them, not on the person's own record. */
+function smTab(name){
+  document.querySelectorAll("#userModal .sm-tab").forEach(t => t.setAttribute("aria-selected", String(t.dataset.smtab === name)));
+  document.querySelectorAll("#userModal .sm-panel").forEach(p => { p.hidden = p.dataset.smpanel !== name; });
+}
+document.querySelectorAll("#userModal .sm-tab").forEach(t => t.addEventListener("click", () => smTab(t.dataset.smtab)));
+function ynItem(key, label, on){ return `<div class="perm-item">${esc(label)}<label class="yn"><input type="checkbox" data-perm="${esc(key)}" ${on ? "checked" : ""} aria-label="${esc(label)}"><span class="yn-y">Yes</span><span class="yn-n">No</span></label></div>`; }
+function renderPermTab(user){
+  const p = user ? user.perms : { placeOrders: true };
+  const till = PERM_KEYS_ORDERED.filter(permVisible).filter(k => k !== "backendAccess");
+  let html = `<section class="perm-sec"><h4>Tills and screens</h4><div class="perm-grid">${till.map(k => ynItem(k, PERM_LABELS[k], !!p[k])).join("")}</div></section>`;
+  html += `<section class="perm-sec"><h4>Backend <small>Each page only matters if they have Backend Access</small></h4><div class="perm-grid">${ynItem("backendAccess", PERM_LABELS.backendAccess, !!p.backendAccess)}${PAGE_PERMS.map(([nav, label]) => ynItem("pg_" + nav, label, p["pg_" + nav] !== false)).join("")}</div></section>`;
+  if (isMaster()) {
+    const mine = user ? masterGrantsOf(user.id) : [];
+    html += grantableMaster().map(g => `<section class="perm-sec master"><h4>Master settings · ${esc(g.cat)} <small>Only $YSTEM sees these</small></h4><div class="perm-grid">${g.keys.map(([k, label]) => ynItem("ms:" + k, label, mine.includes(k))).join("")}</div></section>`).join("");
+  }
+  document.getElementById("umPerms").innerHTML = html;
+}
+document.getElementById("umSelAll").addEventListener("click", () => document.querySelectorAll("#umPerms [data-perm]").forEach(i => { i.checked = true; }));
+document.getElementById("umSelNone").addEventListener("click", () => document.querySelectorAll("#umPerms [data-perm]").forEach(i => { i.checked = false; }));
 function openUserModal(mode, user){
   userModalMode = mode; editingUser = user || null;
   renderRolePicker(); document.getElementById("umRoleNote").textContent = "";
-  const canGrantGlobalAdmin = !!(currentUser && currentUser.perms.globalAdmin);
-  document.getElementById("userModalTitle").textContent = mode === "edit" ? "Edit user" : "Add a user";
+  const canGrantGlobalAdmin = !!(currentUser && (currentUser.perms.globalAdmin || isMaster()));
+  document.getElementById("userModalTitle").textContent = user ? `Edit staff · ${user.name}` : "Add a staff member";
   document.getElementById("umName").value = user ? user.name : "";
-  // PINs aren't kept where anyone can read them: type a new one to change it, or leave it empty.
+  document.getElementById("umDisplay").value = user ? user.displayName || "" : "";
+  document.getElementById("umNotes").value = user ? user.notes || "" : "";
+  document.getElementById("umDefault").innerHTML = DEFAULT_SCREENS.map(([v, l]) => `<option value="${v}">${esc(l)}</option>`).join("");
+  document.getElementById("umDefault").value = user ? user.defaultScreen || "" : "";
+  // PINs aren't kept where anyone can read them: an existing PIN shows as dots, and only changes if a new one is typed.
   const pinEl = document.getElementById("umPin");
-  pinEl.value = ""; pinEl.placeholder = user ? "Leave empty to keep their PIN" : "6 or more numbers";
+  pinEl.value = ""; pinEl.hidden = !!user; document.getElementById("umPinSet").hidden = !user;
   document.getElementById("umVenues").innerHTML = myVenues.map(v => `
-    <label class="row" style="border:0;padding:8px 0;"><span class="info"><span class="name">${v.name}</span></span><span class="switch"><input type="checkbox" data-venue="${v.id}" ${(user ? (user.venueIds||[]).includes(v.id) : myVenues.length===1) ? "checked" : ""}><span class="slider"></span></span></label>`).join("");
+    <label class="row" style="border:0;padding:8px 0;"><span class="info"><span class="name">${esc(v.name)}</span></span><span class="switch"><input type="checkbox" data-venue="${v.id}" ${(user ? (user.venueIds||[]).includes(v.id) : myVenues.length===1) ? "checked" : ""}><span class="slider"></span></span></label>`).join("");
   document.getElementById("umGroups").innerHTML = allGroups.length ? allGroups.map(g => `
-    <label class="row" style="border:0;padding:8px 0;"><span class="info"><span class="name">${g.name}</span></span><span class="switch"><input type="checkbox" data-group="${g.id}" ${(user && (user.groupIds||[]).includes(g.id)) ? "checked" : ""}><span class="slider"></span></span></label>`).join("") : `<div class="empty">No groups yet, add one from "Manage groups".</div>`;
+    <label class="row" style="border:0;padding:8px 0;"><span class="info"><span class="name">${esc(g.name)}</span></span><span class="switch"><input type="checkbox" data-group="${g.id}" ${(user && (user.groupIds||[]).includes(g.id)) ? "checked" : ""}><span class="slider"></span></span></label>`).join("") : `<div class="empty">No groups yet, add one from "Manage groups".</div>`;
   updateDropdownSummary("umVenues", "umVenuesSummary", "[data-venue]", "venue");
   updateDropdownSummary("umGroups", "umGroupsSummary", "[data-group]", "group");
   document.getElementById("umActive").checked = user ? user.perms.active !== false : true;
   document.getElementById("umGlobalAdminRow").hidden = !canGrantGlobalAdmin;
   document.getElementById("umGlobalAdmin").checked = user ? !!user.perms.globalAdmin : false;
-  document.getElementById("umPerms").innerHTML = PERM_KEYS_ORDERED.filter(permVisible).map(key => permCheckRow(key, PERM_LABELS[key], user ? !!user.perms[key] : (key === "placeOrders"))).join("");
+  document.getElementById("userModalDelete").hidden = !user || user.id === currentUserId || !!user.system;
+  renderPermTab(user);
+  smTab("general");
   document.getElementById("userModal").hidden = false;
+  document.getElementById("umName").focus();
 }
+document.getElementById("umPinChange").addEventListener("click", () => {
+  document.getElementById("umPinSet").hidden = true;
+  const pin = document.getElementById("umPin"); pin.hidden = false; pin.placeholder = "New PIN, 6 or more numbers"; pin.focus();
+});
 function closeUserModal(){ document.getElementById("userModal").hidden = true; editingUser = null; }
 document.getElementById("openAddUserBtn").addEventListener("click", () => openUserModal("add", null));
 document.getElementById("userModalCancel").addEventListener("click", closeUserModal);
+document.getElementById("userModalDelete").addEventListener("click", async () => { const u = editingUser; if (!u) return; closeUserModal(); await deleteUser(u.id); });
 document.getElementById("userModalSave").addEventListener("click", async () => {
   const name = document.getElementById("umName").value.trim();
   const pin = document.getElementById("umPin").value.trim();
-  if (!name) { alert("Enter a name."); return; }
-  if ((userModalMode === "add" || pin) && !/^[0-9]{6,}$/.test(pin)) { alert("PIN must be 6+ digits."); return; }
+  if (!name) { smTab("general"); alert("Enter a name."); return; }
+  // A PIN is only set when something's typed in: an empty box keeps the one they have.
+  if ((userModalMode === "add" || pin) && !/^[0-9]{6,}$/.test(pin)) { smTab("general"); alert("The PIN must be 6 or more numbers."); return; }
   const venueIds = [...document.querySelectorAll("#umVenues [data-venue]:checked")].map(inp => inp.dataset.venue);
-  if (!venueIds.length) { alert("Pick at least one venue."); return; }
+  if (!venueIds.length) { smTab("general"); alert("Pick at least one venue."); return; }
   const groupIds = [...document.querySelectorAll("#umGroups [data-group]:checked")].map(inp => inp.dataset.group);
-  const perms = { active: document.getElementById("umActive").checked };
+  // Start from what they have, so anything this editor doesn't show is kept.
+  const perms = { ...(editingUser ? editingUser.perms : {}), active: document.getElementById("umActive").checked };
   const canGrantGlobalAdmin = !document.getElementById("umGlobalAdminRow").hidden;
   perms.globalAdmin = canGrantGlobalAdmin ? document.getElementById("umGlobalAdmin").checked : (editingUser ? !!editingUser.perms.globalAdmin : false);
-  PERM_KEYS_ORDERED.forEach(key => { const el = document.querySelector(`#umPerms [data-perm="${key}"]`); perms[key] = el ? el.checked : !!(editingUser && editingUser.perms[key]); });
-
+  document.querySelectorAll("#umPerms [data-perm]").forEach(inp => { if (!inp.dataset.perm.startsWith("ms:")) perms[inp.dataset.perm] = inp.checked; });
+  const extra = { displayName: document.getElementById("umDisplay").value.trim(), defaultScreen: document.getElementById("umDefault").value, notes: document.getElementById("umNotes").value.trim() };
+  let uid = editingUser ? editingUser.id : null;
   if (userModalMode === "add") {
     const res = await callManageStaff("create", { pin, name, perms, venueIds, groupIds });
     if (res.error) { alert(res.error); return; }
+    uid = res.id;
+    if (uid) {
+      const { data: row } = await supabaseClient.from("staff_users").select("data").eq("id", uid).maybeSingle();
+      if (row) await supabaseClient.from("staff_users").update({ data: { ...row.data, ...extra } }).eq("id", uid);
+    }
+    logActivity("Added a staff member", `${name}: permissions ${["globalAdmin", ...PERM_KEYS_ORDERED].filter(k => perms[k]).map(k => PERM_LABELS[k] || k).join(", ") || "none"}; venues ${venueIds.map(venueName).join(", ")}${groupIds.length ? "; groups " + groupIds.map(groupName).join(", ") : ""}`, null);
   } else {
     const u = editingUser;
     if (pin) { const res = await callManageStaff("changePin", { userId: u.id, newPin: pin }); if (res.error) { alert(res.error); return; } }
     // Re-fetch right before writing and merge on top of it, so fields this form doesn't manage
-    // (notificationSound, notifyVenueIds, ...) - which the user may have changed themselves in the
-    // meantime - survive instead of being silently wiped by this write.
+    // (notificationSound, notifyVenueIds, ...) survive instead of being wiped by this write.
     const { data: freshRow } = await supabaseClient.from("staff_users").select("data").eq("id", u.id).maybeSingle();
-    const merged = { ...(freshRow ? freshRow.data : u), name, perms, venueIds, groupIds };
+    const merged = { ...(freshRow ? freshRow.data : u), name, perms, venueIds, groupIds, ...extra };
     delete merged.pin;
     const { error } = await supabaseClient.from("staff_users").update({ data: merged }).eq("id", u.id);
     if (error) { alert(error.message); return; }
-    logActivity("Changed a staff member", `${u.name}: ${staffChanges(u, { name, pinChanged: !!pin, perms, venueIds, groupIds })}`, null);
-    // Switched off: signed out of every screen straight away (the screens also check every 15 seconds).
+    logActivity("Changed a staff member", `${u.name}: ${staffChanges(u, { name, pinChanged: !!pin, perms, venueIds, groupIds, ...extra })}`, null);
     if (u.perms.active !== false && perms.active === false) sendDeviceCommand("user", u.id, "signout");
   }
-  if (userModalMode === "add") logActivity("Added a staff member", `${name}: permissions ${["globalAdmin", ...PERM_KEYS_ORDERED].filter(k => perms[k]).map(k => PERM_LABELS[k] || k).join(", ") || "none"}; venues ${venueIds.map(venueName).join(", ")}${groupIds.length ? "; groups " + groupIds.map(groupName).join(", ") : ""}`, null);
+  // $YSTEM only: the Master settings this person may change.
+  if (isMaster() && uid) {
+    const want = [...document.querySelectorAll('#umPerms [data-perm^="ms:"]:checked')].map(i => i.dataset.perm.slice(3)).sort();
+    const have = masterGrantsOf(uid).slice().sort();
+    if (JSON.stringify(want) !== JSON.stringify(have)) {
+      const all = { ...((systemSettings.masterGrants) || {}) };
+      if (want.length) all[uid] = want; else delete all[uid];
+      const ok = await saveFeature("masterGrants", all, "Master settings given.");
+      if (!ok) { alert("The staff member is saved, but their Master settings couldn't be. Try again."); }
+      else logActivity("Master settings given", `${name}: ${want.length ? want.map(masterSettingName).join(", ") : "none"}`, null);
+    }
+  }
   users = await fetchAllVisibleStaff();
   renderUserList();
   closeUserModal();

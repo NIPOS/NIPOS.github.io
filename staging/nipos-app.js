@@ -11,7 +11,8 @@
     // Someone with only one part of NIPOS goes straight to it from the start screen, so "All apps" would
     // just bring them back to the same page: keep it hidden for them.
     var apps = 2; try { apps = Number(localStorage.getItem("nipos.appCount")) || 2; } catch (e) {}
-    if (apps > 1) document.querySelectorAll("[data-app-home]").forEach(function (el) { el.hidden = false; });
+    // "?apps" tells the start screen to show the list even if this person has a default screen.
+    if (apps > 1) document.querySelectorAll("[data-app-home]").forEach(function (el) { el.hidden = false; if (el.getAttribute("href") === "./") el.setAttribute("href", "./?apps"); });
     if (standalone) return;
     if (!ios || /install\.html$/.test(location.pathname)) return;
     var closedAt = 0;

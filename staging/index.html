@@ -78,7 +78,7 @@ input{width:100%;font:inherit;font-size:20px;letter-spacing:.2em;padding:12px 14
 .foot{margin-top:24px;text-align:center;font-size:14px;}
 .foot a{color:var(--text-muted);}
 </style>
-<link rel="stylesheet" href="nipos.css?v=20261203c">
+<link rel="stylesheet" href="nipos.css?v=20261203d">
 </head>
 <body>
 <div class="wrap">
@@ -104,8 +104,8 @@ input{width:100%;font:inherit;font-size:20px;letter-spacing:.2em;padding:12px 14
   <p class="foot"><a href="install.html">How to put NIPOS on your Home Screen</a></p>
 </div>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.js"></script>
-<script src="db.js?v=20261203c"></script>
-<script src="nipos-app.js?v=20261203c"></script>
+<script src="db.js?v=20261203d"></script>
+<script src="nipos-app.js?v=20261203d"></script>
 <script>
 // The NIPOS start screen: sign in once, then open whichever parts of NIPOS this person's permissions
 // allow. Each part uses the same sign-in, so it opens already signed in.
@@ -139,8 +139,12 @@ async function renderApps(u){
   document.getElementById("whoName").textContent = u.name || "";
   const ctx = await appContext(u), apps = appsFor(u, ctx), wrap = document.getElementById("tiles");
   try { localStorage.setItem("nipos.appCount", String(apps.length)); } catch (e) {}
-  // Only one part of NIPOS for this person: skip the start screen and open it.
+  // Only one part of NIPOS for this person: skip the start screen and open it. Someone with a default
+  // screen (Backend > Staff > Edit) goes straight there too, unless they came back with "All apps".
   if (apps.length === 1) { location.replace(apps[0].href); return; }
+  const wantList = new URLSearchParams(location.search).has("apps");
+  const home = !wantList && u.defaultScreen && apps.find(a => a.href === u.defaultScreen);
+  if (home) { location.replace(home.href); return; }
   const note = !u.system && !ctx.venues.length && apps.length ? `<div class="empty">None of your venues are open right now, so the Till and order screens are hidden.</div>` : "";
   wrap.innerHTML = note + apps.map(a => `<a class="tile" href="${a.href}"><span class="ti">${icon(a.icon)}</span><span><div class="tn">${esc(a.name)}</div><div class="td">${esc(a.about)}</div></span><span class="go">${icon("chevron")}</span></a>`).join("")
     || (u.system || ctx.venues.length ? `<div class="empty">Your account doesn't have access to any part of NIPOS yet. Ask a manager to set your permissions in Backend › Users.</div>`
