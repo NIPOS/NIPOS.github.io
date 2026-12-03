@@ -1164,12 +1164,12 @@ function showOrderReady(n, sound) {
 }
 
 // Device health (feature "deviceHealth"): every page reports in once a minute.
-const NIPOS_VERSION = "20261203b";
+const NIPOS_VERSION = "20261203c";
 // The version people see (0.0.1 was 12 Sept 2026: small changes count up the last number, big ones the
 // middle, a launch the first), and its build.
 const NIPOS_RELEASE = "0.48.0";
 // The build: when it was last updated, YYYYMMDD_HHMM (UK time). Set with every update.
-const NIPOS_BUILD = "20261203_1920";
+const NIPOS_BUILD = "20261203_1938";
 function niposBuild() { return NIPOS_BUILD; }
 function niposVersionText() { return `NIPOS - v${NIPOS_RELEASE} build ${niposBuild()}`; }
 function renderBuildLines() { document.querySelectorAll("[data-nipos-build]").forEach(el => { el.textContent = niposVersionText(); }); }
