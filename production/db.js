@@ -24,7 +24,8 @@ const PERM_LABELS = {
   sendAnnouncements: "Send Announcements",
   notifySpecificUsers: "Notify Specific Users",
   viewActivityLogs: "View Activity Logs",
-  approveRequests: "Manager approval"
+  approveRequests: "Manager approval",
+  runnerScreen: "Runner screen"
 };
 
 let supabaseClient = null;
@@ -77,6 +78,17 @@ async function applyVenueIdentity(venue, staffName) {
 // or text glyphs, so buttons look the same on every device. Decorative only: every icon sits next to
 // a visible label or inside a button with an aria-label.
 const ICON_PATHS = {
+  chev: '<path d="M7 10l5 5 5-5"/>',
+  home: '<path d="M4 11.5L12 5l8 6.5"/><path d="M6 10v9h4.5v-5h3v5H18v-9"/>',
+  cart: '<path d="M3 4h2.5l2.2 10.5h10.3L20 7.5H6.6"/><circle cx="9.5" cy="19" r="1.4"/><circle cx="16.5" cy="19" r="1.4"/>',
+  pound: '<path d="M16.5 6.5A3.8 3.8 0 0 0 9.5 8.6V13c0 2.5-1 4.5-3 5.5h11"/><path d="M6.5 12.5h7"/>',
+  box: '<path d="M3.5 5h17v4h-17z"/><path d="M5 9v10h14V9"/><path d="M10 12.5h4"/>',
+  people: '<circle cx="9" cy="8.5" r="3"/><path d="M3.5 19a5.5 5.5 0 0 1 11 0"/><circle cx="17" cy="9.5" r="2.4"/><path d="M15.5 14.2A4.5 4.5 0 0 1 21 18.5"/>',
+  wrench: '<path d="M14.5 4.5a4.5 4.5 0 0 0 4.9 6.2l-8.6 8.6a2 2 0 0 1-2.9-2.9l8.6-8.6A4.5 4.5 0 0 0 14.5 4.5z"/>',
+  sliders: '<path d="M5 4v6M5 14v6M12 4v3M12 11v9M19 4v9M19 17v3"/><path d="M3 12h4M10 9h4M17 15h4"/>',
+  shield: '<path d="M12 3.5l7.5 3v5.5c0 4.3-3.2 7.4-7.5 8.5-4.3-1.1-7.5-4.2-7.5-8.5V6.5z"/>',
+  star: '<path d="M12 4l2.5 5.2 5.6.7-4.1 3.9 1 5.6L12 16.7l-5 2.7 1-5.6-4.1-3.9 5.6-.7z"/>',
+  chart: '<path d="M4 4v16h16"/><path d="M8 16v-4M12 16V8M16 16v-6"/>',
   menu: '<path d="M4 6h16M4 12h16M4 18h16"/>',
   close: '<path d="M6 6l12 12M18 6L6 18"/>',
   back: '<path d="M15 5l-7 7 7 7"/>',
@@ -315,7 +327,15 @@ const LS_THEME = "starlightTill.theme.v1";              // NIPOS Classic: "dark"
 const LS_THEME_MODE = "starlightTill.themeMode.v1";     // any other master theme: "normal" (default) or "dark"
 const LS_MASTER_THEME = "starlightTill.masterTheme.v1"; // last master theme seen, so a page opens in it straight away
 const MASTER_THEMES = {
-  classic: { name: "NIPOS Classic" },
+  // The house theme (it replaced NIPOS Classic): an office-system look, plain and square, with a blue
+  // top bar. Its key stays "classic" so venues already on it move over by themselves.
+  classic: { name: "NIPOS Blue",
+    venues: [["Navy", "#0B4F7A", "#FFFFFF"], ["Purple", "#4A2A8C", "#FFFFFF"], ["Teal", "#0E5A63", "#FFFFFF"], ["Brick", "#9A2A12", "#FFFFFF"], ["Green", "#2F6E1C", "#FFFFFF"]],
+    normal: { scheme: "light", tokens: { "--bg": "#F2F4F6", "--surface": "#FFFFFF", "--surface-2": "#ECEFF2", "--border": "#C6CED6", "--text": "#1B2733", "--text-muted": "#55616D", "--accent": "#0679BF", "--accent-ink": "#FFFFFF", "--accent-soft": "rgba(6,121,191,0.12)", "--accent-text": "#05669F", "--sel-bg": "#0B4F7A", "--sel-ink": "#FFFFFF", "--focus": "#0679BF",
+      "--bar": "#0679BF", "--bar-ink": "#FFFFFF", "--nav-head": "#62676C", "--nav-head-ink": "#FFFFFF", "--nav-bg": "#ECEEF0", "--nav-ink": "#0B4F7A", "--radius": "4px" } },
+    dark: { scheme: "dark", tokens: { "--bg": "#11161B", "--surface": "#1A2128", "--surface-2": "#232C35", "--border": "#3A4651", "--text": "#E8EEF3", "--text-muted": "#A2AEB9", "--accent": "#2A93D5", "--accent-ink": "#04121C", "--accent-soft": "rgba(42,147,213,0.16)", "--accent-text": "#5AB0E6", "--sel-bg": "#0A5A8E", "--sel-ink": "#FFFFFF", "--focus": "#5AB0E6",
+      "--bar": "#0A5A8E", "--bar-ink": "#FFFFFF", "--nav-head": "#2A3239", "--nav-head-ink": "#FFFFFF", "--nav-bg": "#1A2128", "--nav-ink": "#CFE3F2", "--radius": "4px" } }
+  },
   "neon-nights": { name: "Neon Nights",
     venues: [["Purple", "#7B2CBF", "#FFFFFF"], ["Electric blue", "#1F6FD6", "#FFFFFF"], ["Magenta", "#B0179B", "#FFFFFF"], ["Indigo", "#4B3FD1", "#FFFFFF"], ["Plum", "#8E2C8E", "#FFFFFF"]],
     normal: { scheme: "dark", tokens: { "--bg": "#1A1A2E", "--surface": "#2E2E4A", "--surface-2": "#3A3A54", "--border": "#55556B", "--text": "#E0E0E0", "--text-muted": "#A7A7B1", "--accent": "#008080", "--accent-ink": "#FFFFFF", "--accent-soft": "rgba(0,128,128,0.16)", "--accent-text": "#00A9A9", "--sel-bg": "#E0E0E0", "--sel-ink": "#1A1A2E", "--focus": "#9E5AD9" } },
@@ -406,7 +426,11 @@ try { const k = localStorage.getItem(LS_MASTER_THEME); if (k && MASTER_THEMES[k]
 function getMasterTheme() { return masterThemeKey; }
 
 function getTheme() { try { return localStorage.getItem(LS_THEME) || "dark"; } catch (e) { return "dark"; } }
-function getThemeMode() { try { return localStorage.getItem(LS_THEME_MODE) === "dark" ? "dark" : "normal"; } catch (e) { return "normal"; } }
+function getThemeMode() {
+  // NIPOS Blue (key "classic") keeps the old Classic switch, so each device stays light or dark as it was.
+  if (effectiveThemeKey() === "classic") return getTheme() === "light" ? "normal" : "dark";
+  try { return localStorage.getItem(LS_THEME_MODE) === "dark" ? "dark" : "normal"; } catch (e) { return "normal"; }
+}
 function setTheme(theme) {
   try { localStorage.setItem(LS_THEME, theme); } catch (e) {}
   applyTheme();
@@ -422,7 +446,7 @@ function toggleTheme() {
 // What the switch would change to next, for its label: { icon, label }.
 function themeSwitchInfo() {
   if (effectiveThemeKey() === "classic") {
-    return getTheme() !== "light" ? { icon: "sun", label: "Light theme" } : { icon: "moon", label: "Dark theme" };
+    return getTheme() !== "light" ? { icon: "sun", label: "Light mode" } : { icon: "moon", label: "Dark mode" };
   }
   return getThemeMode() === "dark" ? { icon: "sun", label: "Normal colours" } : { icon: "moon", label: "Dark mode" };
 }
@@ -433,7 +457,7 @@ function applyTheme() {
   const themeKey = effectiveThemeKey();
   const t = MASTER_THEMES[themeKey];
   let styleEl = document.getElementById("masterThemeVars");
-  if (themeKey === "classic" || !t) {
+  if (!t) {
     html.dataset.theme = getTheme();
     delete html.dataset.master;
     if (styleEl) styleEl.remove();
@@ -527,6 +551,7 @@ const TAB_TITLES = {
   pos: "NIPOS - {venue}",
   orders: "NIPOS Order Screen - {venue}",
   kitchen: "NIPOS Kitchen View - {kitchen}",
+  runner: "NIPOS Runner - {venue}",
   display: "NIPOS - Customer View",
   backend: "NIPOS Back Office - {venue}"
 };
@@ -1139,7 +1164,22 @@ function showOrderReady(n, sound) {
 }
 
 // Device health (feature "deviceHealth"): every page reports in once a minute.
-const NIPOS_VERSION = "20261203a";
+const NIPOS_VERSION = "20261203e";
+// The version people see (0.0.1 was 12 Sept 2026: small changes count up the last number, big ones the
+// middle, a launch the first), and its build.
+const NIPOS_RELEASE = "0.48.0";
+// The build: when it was last updated, YYYYMMDD_HHMM (UK time). Set with every update.
+const NIPOS_BUILD = "20261203_1955";
+function niposBuild() { return NIPOS_BUILD; }
+function niposVersionText() { return `NIPOS - v${NIPOS_RELEASE} build ${niposBuild()}`; }
+function renderBuildLines() { document.querySelectorAll("[data-nipos-build]").forEach(el => { el.textContent = niposVersionText(); }); }
+try { if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", renderBuildLines); else renderBuildLines(); } catch (e) {}
+// The week of the year (ISO weeks, Monday to Sunday), as on the office system: 3 Dec 2026 is Week 49.
+function weekOfYear(d) {
+  const t = new Date(Date.UTC(d.getFullYear(), d.getMonth(), d.getDate()));
+  const day = t.getUTCDay() || 7; t.setUTCDate(t.getUTCDate() + 4 - day);
+  return Math.ceil(((t - Date.UTC(t.getUTCFullYear(), 0, 1)) / 86400000 + 1) / 7);
+}
 function deviceId() {
   let id = null; try { id = localStorage.getItem("nipos.deviceId"); } catch (e) {}
   if (!id) { id = "dev" + Date.now().toString(36) + Math.random().toString(36).slice(2, 8); try { localStorage.setItem("nipos.deviceId", id); } catch (e) {} }
@@ -1327,8 +1367,10 @@ function activityType(action) {
   return "other";
 }
 function activityScreenName(page) {
-  const p = page || location.pathname.split("/").pop() || "index.html";
-  return /orders/.test(p) ? "Order screen" : /backend/.test(p) ? "Backend" : /(^|\/)app\.html$/.test(p) ? "Start screen" : "Till";
+  // Pages say which screen they are (window.NIPOS_PAGE); older log entries only have the file name, and
+  // "index.html" was the till until the start screen moved to the front page.
+  const p = page || window.NIPOS_PAGE || location.pathname.split("/").pop() || "index.html";
+  return /orders/.test(p) ? "Order screen" : /backend/.test(p) ? "Backend" : /^start$|(^|\/)app\.html$/.test(p) ? "Start screen" : /^runner|runner\.html$/.test(p) ? "Runner screen" : "Till";
 }
 // Entries are queued and sent together every few seconds (one request, not one per tap). Anything
 // that has to land before the person is signed out (signing out itself) passes now = true.
@@ -1342,7 +1384,7 @@ function queueActivity(row) { activityQueue.push(row); saveActivityQueue(); }
 // Backend works across the whole site, so its entries belong to "NIPOS Backend", not a venue; the venue
 // a Backend change was for (if just one) is kept alongside as data.venueId.
 function activityRow(action, detail, venueId, type) {
-  const ts = Date.now(), page = location.pathname.split("/").pop() || "index.html", backend = /backend/.test(page);
+  const ts = Date.now(), page = window.NIPOS_PAGE || location.pathname.split("/").pop() || "index.html", backend = /backend/.test(page);
   const venue = venueId === undefined ? (currentVenueId || null) : venueId;
   const data = { action, type: type || activityType(action), detail: String(detail || "").slice(0, 300), by: signedInUserName || "", page };
   if (backend && venue && type !== "taps") data.venueId = venue;
@@ -1898,7 +1940,7 @@ function orderStations(o, isFood) {
 // Orders accepted or finished before the bar and kitchen were split fall back to the whole order.
 function stationAccepted(o, st) { return !!o[st + "Accepted"] || !!o[st + "Ready"] || !!o.ready || (!o.stationsUsed && !!o.accepted); }
 function stationReady(o, st) { return !!o[st + "Ready"] || !!o.ready; }
-function stationStageText(o, st) { return stationReady(o, st) ? "ready" : stationAccepted(o, st) ? "in progress" : "not started"; }
+function stationStageText(o, st) { return o[st + "Delivered"] ? "delivered" : stationReady(o, st) ? "ready" : stationAccepted(o, st) ? "in progress" : "not started"; }
 // The order as one part sees it, for orderStage() and buildOrderCard().
 function orderForStation(o, st) {
   return { ...o, accepted: stationAccepted(o, st), ready: stationReady(o, st), acceptedBy: o[st + "AcceptedBy"] || (o.stationsUsed ? null : o.acceptedBy) };

@@ -286,3 +286,9 @@ button,.btn,.tag,.state-badge,.stepper,.nav-item,.drawer-list button,.product .n
 .pay-menu[hidden]{display:none;}
 .pay-menu button{min-height:48px;text-align:left;padding:0 14px;border:0;border-radius:8px;background:transparent;color:var(--text);font:inherit;font-weight:700;font-size:15px;cursor:pointer;}
 .pay-menu button:hover,.pay-menu button:focus-visible{background:var(--surface-2);}
+
+/* NIPOS Blue (the house theme): square, plain office-system corners on every screen. */
+html[data-master="classic"] :is(.card,.btn,.oc,.modal-card,.kpi-tile,.chart-card,.login-card,.tile,.feature,.feature-cat,.report-type,.rp-sec,.theme-card,.band-btn,.icon-btn,.empty,.oo-card,.status,.note-box,.tag,.state-badge,.pill,.sound-note,.toast,.ti,input,select,textarea,.nav-item,.range-btn,.tab-btn,.filters button){border-radius:var(--radius, 4px) !important;}
+
+/* The version and build, under every Sign in button. */
+.build-line{margin:12px 0 0;text-align:center;font-size:12.5px;font-weight:600;color:var(--text-muted);}

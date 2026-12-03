@@ -77,12 +77,12 @@ input[type="text"],input[type="password"],input[type="number"],select{width:100%
 .note{color:var(--text-muted);font-size:12.5px;margin:0 0 10px;}
 
 /* ---------- app shell ---------- */
-.app-shell{display:flex;min-height:100vh;}
-.sidebar{width:240px;flex:0 0 auto;background:var(--surface);border-right:1px solid var(--border);display:flex;flex-direction:column;height:100vh;position:sticky;top:0;}
+.app-shell{display:flex;min-height:calc(100vh - 56px);}
+.sidebar{width:250px;flex:0 0 auto;background:var(--surface);border-right:1px solid var(--border);display:flex;flex-direction:column;height:calc(100vh - 56px);position:sticky;top:56px;}
 .sidebar-brand{display:flex;align-items:center;gap:10px;padding:18px 18px 14px;}
 .sidebar-brand img{width:30px;height:30px;border-radius:8px;}
 .brand-name{font-weight:800;font-size:17px;letter-spacing:.01em;}
-.sidebar-nav{flex:1;overflow-y:auto;padding:6px 10px;}
+.sidebar-nav{flex:1;overflow-y:auto;padding:0;}
 .nav-item{display:flex;align-items:center;gap:10px;width:100%;text-align:left;background:transparent;border:0;color:var(--text-muted);font-size:13.5px;font-weight:600;padding:10px 12px;border-radius:10px;cursor:pointer;margin-bottom:2px;}
 .nav-item{min-height:44px;font-size:14.5px;color:var(--text);}
 .nav-item:hover{background:var(--surface-2);}
@@ -115,7 +115,7 @@ input[type="text"],input[type="password"],input[type="number"],select{width:100%
 .rp-table tbody th{text-transform:none;letter-spacing:0;font-size:13.5px;color:var(--text);font-weight:700;}
 .rp-wide td{text-align:center;}
 @media print{
-  .sidebar,.mobile-band,#sidebarBackdrop,.page-header,.report-types,.report-controls,#page-reports > .note,.status,[aria-label="Install NIPOS"]{display:none !important;}
+  .sidebar,.topbar,#sidebarBackdrop,.page-header,.report-types,.report-controls,#page-reports > .note,.status,[aria-label="Install NIPOS"]{display:none !important;}
   .app-shell{display:block !important;}
   .main-content{padding:0 !important;}
   .page{display:none !important;}
@@ -128,9 +128,223 @@ input[type="text"],input[type="password"],input[type="number"],select{width:100%
 .pay-colour-row{display:flex;align-items:center;gap:12px;min-height:44px;}
 .pay-colour-row input[type="color"]{width:52px;height:44px;padding:0;border:1px solid var(--border);border-radius:8px;background:none;cursor:pointer;}
 .pay-colour-row .tag{min-width:64px;justify-content:center;font-size:14px;padding:5px 12px;}
-.nav-group{margin:0 0 10px;}
-.nav-group:not(:has(.nav-item:not([hidden]))){display:none;}
-.nav-group-title{font-size:11.5px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;color:var(--text-muted);padding:6px 12px 4px;}
+/* ---------- shell: three layouts, each person picks theirs (User Menu › Layout) ----------
+   html[data-be-layout]: "overview" (light side menu, a live overview for Home), "rail" (a strip of
+   section icons, each opening its pages beside it; cards for Home), "top" (the sections across the
+   top bar as drop-downs; figures first on Home). One menu in the page; each layout draws it its way. */
+.topbar{position:sticky;top:0;z-index:40;display:flex;align-items:center;gap:14px;min-height:56px;padding:6px 16px;background:var(--surface);color:var(--text);border-bottom:1px solid var(--border);}
+.tb-brand{font-family:var(--font-display);font-weight:800;font-size:19px;letter-spacing:.01em;color:var(--accent-text, var(--accent));}
+.tb-version{font-size:12.5px;font-weight:600;color:var(--text-muted);white-space:nowrap;}
+.tb-week{font-family:var(--font-display);font-weight:800;font-size:15px;white-space:nowrap;}
+.tb-venue{display:inline-flex;align-items:center;gap:7px;font-weight:700;font-size:14px;min-width:0;}
+.tb-venue [data-venue-name]{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
+.tb-swatch{width:12px;height:12px;border-radius:50%;background:var(--venue, var(--accent));flex:0 0 auto;}
+.tb-btn{display:inline-flex;align-items:center;gap:6px;background:transparent;border:1px solid transparent;color:inherit;font:inherit;font-weight:700;font-size:14px;min-height:44px;min-width:44px;padding:0 10px;border-radius:var(--radius, 10px);cursor:pointer;justify-content:center;white-space:nowrap;}
+.tb-btn:hover{background:var(--surface-2);}
+.tb-btn .ic{width:18px;height:18px;}
+.tb-menu{display:none;}
+.tb-find{margin-left:auto;padding:0;width:240px;max-width:100%;}
+.tb-find input{min-height:40px;padding:6px 12px;}
+.tb-find .nav-find-results{left:0;right:auto;width:340px;max-width:90vw;top:calc(100% + 4px);}
+.tb-user{position:relative;}
+.user-menu{position:absolute;right:0;top:calc(100% + 6px);min-width:250px;background:var(--surface);color:var(--text);border:1px solid var(--border);border-radius:var(--radius, 12px);box-shadow:var(--shadow);padding:6px 0;z-index:60;}
+.user-menu button,.user-menu a{display:flex;align-items:center;width:100%;text-align:left;background:none;border:0;color:var(--text);font:inherit;font-size:14.5px;padding:0 16px;min-height:44px;cursor:pointer;text-decoration:none;}
+.user-menu button:hover,.user-menu a:hover{background:var(--surface-2);}
+.user-menu hr{border:0;border-top:1px solid var(--border);margin:6px 0;}
+.um-who{display:flex;flex-direction:column;padding:8px 16px 10px;border-bottom:1px solid var(--border);margin-bottom:6px;font-weight:800;}
+.um-ver{font-weight:500;font-size:12.5px;color:var(--text-muted);}
+.sidebar-top{display:none;}
+/* The menu, as Overview draws it (and every layout on a phone): light, sections that open and close. */
+.sidebar-nav{padding:10px 10px 20px;}
+.nav-home,.nav-sec-body .nav-item{display:flex;align-items:center;gap:10px;width:100%;min-height:42px;padding:0 10px;margin:0 0 2px;border:0;background:none;color:var(--text);font:inherit;font-weight:600;font-size:14.5px;text-align:left;cursor:pointer;border-radius:var(--radius, 10px);}
+.nav-home .ic{width:20px;height:20px;color:var(--text-muted);}
+.nav-home:hover,.nav-sec-body .nav-item:hover{background:var(--surface-2);}
+.nav-home.active,.nav-sec-body .nav-item.active{background:var(--accent-soft);color:var(--accent-text, var(--text));font-weight:800;}
+.nav-home.active .ic{color:var(--accent-text, var(--accent));}
+.nav-home.active::before,.nav-sec-body .nav-item.active::before{display:none;}
+.nav-sec{margin-top:2px;}
+.nav-sec:not(:has(.nav-item:not([hidden]))):not(#quickSec){display:none;}
+.nav-sec-head{display:flex;align-items:center;gap:10px;width:100%;min-height:42px;padding:0 10px;background:none;color:var(--text);border:0;font:inherit;font-weight:700;font-size:14.5px;cursor:pointer;text-align:left;border-radius:var(--radius, 10px);}
+.nav-sec-head:hover{background:var(--surface-2);}
+.nav-sec-head .ic{width:20px;height:20px;flex:0 0 auto;color:var(--text-muted);}
+.nav-sec-head .nsh-name{flex:1;}
+.nav-sec-head .nsh-chev .ic{width:16px;height:16px;transition:transform .15s;}
+.nav-sec-head[aria-expanded="true"] .nsh-chev .ic{transform:rotate(180deg);}
+.nav-sec.current > .nav-sec-head .ic:first-child{color:var(--accent-text, var(--accent));}
+.nav-sec-head[aria-expanded="false"] + .nav-sec-body{display:none;}
+.nav-sec-body{padding:0 0 6px 30px;}
+#quickSec .nav-sec-body .nav-item::after{content:"";}
+.nav-sec-body .flyout-title{display:none;}
+.qa-empty{padding:6px 10px;font-size:13px;color:var(--text-muted);margin:0;}
+.top-menu{display:none;}
+
+/* Rail: a dark strip of section icons; the open section's pages sit beside it. */
+@media (min-width:901px){
+  html[data-be-layout="rail"] .sidebar{width:300px;background:var(--surface);}
+  /* No section open: just the strip, and the page gets the rest of the width. */
+  html[data-be-layout="rail"] .sidebar:not(:has(.nav-sec-head[aria-expanded="true"])){width:76px;}
+  html[data-be-layout="rail"] .sidebar:not(:has(.nav-sec-head[aria-expanded="true"])) .sidebar-nav{grid-template-columns:76px 0;}
+  html[data-be-layout="rail"] .sidebar-nav{display:grid;grid-template-columns:76px 1fr;grid-template-rows:repeat(11, auto) 1fr;align-content:start;padding:0;height:100%;background:linear-gradient(to right, #0E2233 76px, transparent 76px);}
+  html[data-be-layout="rail"] .nav-sec{display:contents;}
+  html[data-be-layout="rail"] .nav-home,html[data-be-layout="rail"] .nav-sec-head{grid-column:1;flex-direction:column;justify-content:center;gap:4px;width:64px;min-height:62px;margin:4px 6px 0;padding:6px 0;color:#C9D7E3;font-size:11px;font-weight:700;text-align:center;border-radius:12px;background:none;}
+  html[data-be-layout="rail"] .nav-home .ic,html[data-be-layout="rail"] .nav-sec-head .ic{width:22px;height:22px;color:inherit;}
+  html[data-be-layout="rail"] .nav-home:hover,html[data-be-layout="rail"] .nav-sec-head:hover{background:#1A3247;}
+  html[data-be-layout="rail"] .nav-home.active,html[data-be-layout="rail"] .nav-sec-head[aria-expanded="true"]{background:#1F3D57;color:#fff;}
+  html[data-be-layout="rail"] .nav-sec.current > .nav-sec-head .ic:first-child{color:inherit;}
+  html[data-be-layout="rail"] .nav-sec-head .nsh-chev{display:none;}
+  html[data-be-layout="rail"] .nav-sec-head .nsh-name{flex:0 0 auto;font-size:0;}
+  html[data-be-layout="rail"] .nav-sec-head .nsh-name::after{content:attr(data-short);font-size:11px;}
+  html[data-be-layout="rail"] .nav-sec-body{grid-column:2;grid-row:1 / -1;padding:18px 12px;border-left:1px solid var(--border);}
+  html[data-be-layout="rail"] .nav-sec-body .flyout-title{display:block;font-family:var(--font-display);font-size:18px;font-weight:800;margin:0 10px 12px;}
+}
+/* Top: no side menu; the sections run across the top bar, each a drop-down of its pages. */
+@media (min-width:901px){
+  html[data-be-layout="top"] .sidebar{display:none;}
+  html[data-be-layout="top"] .top-menu{display:flex;align-items:stretch;gap:2px;align-self:stretch;}
+  html[data-be-layout="top"] .tb-version{display:none;}
+  html[data-be-layout="top"] .tb-find{width:170px;}
+  html[data-be-layout="top"] .tb-venue{max-width:170px;}
+  html[data-be-layout="top"] .topbar{gap:10px;}
+}
+.top-menu > div{position:relative;display:flex;}
+.top-menu .tm-btn{display:flex;align-items:center;gap:4px;background:none;border:0;border-bottom:3px solid transparent;font:inherit;font-weight:700;font-size:14.5px;color:var(--text);padding:0 10px;cursor:pointer;white-space:nowrap;}
+.top-menu .tm-btn .ic{width:15px;height:15px;}
+.top-menu .tm-btn.on{border-bottom-color:var(--accent);color:var(--accent-text, var(--text));}
+.top-menu .tm-btn:hover{background:var(--surface-2);}
+.tm-drop{position:absolute;top:100%;left:0;min-width:260px;background:var(--surface);border:1px solid var(--border);border-radius:0 0 var(--radius, 12px) var(--radius, 12px);box-shadow:var(--shadow);padding:10px;display:grid;grid-template-columns:repeat(var(--cols, 1), minmax(220px, 1fr));gap:2px 16px;z-index:55;}
+.tm-drop .tm-title{grid-column:1 / -1;font-size:11.5px;font-weight:800;text-transform:uppercase;letter-spacing:.05em;color:var(--text-muted);margin:4px 8px 4px;}
+.tm-drop button{display:flex;align-items:center;min-height:42px;padding:0 10px;border:0;background:none;color:var(--text);font:inherit;font-weight:700;font-size:14.5px;text-align:left;border-radius:var(--radius, 8px);cursor:pointer;}
+.tm-drop button:hover,.tm-drop button.active{background:var(--surface-2);}
+
+/* Home, Overview: tonight so far. */
+.hm-head{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin:0 0 16px;}
+.hm-head h1{font-size:24px;margin:0;}
+.hm-chip{display:inline-flex;align-items:center;gap:6px;background:var(--surface);border:1px solid var(--border);border-radius:999px;padding:6px 14px;font-size:13.5px;font-weight:700;}
+.hm-grid{display:grid;grid-template-columns:repeat(12, 1fr);gap:14px;align-items:start;}
+.hm-card{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius, 14px);padding:14px 18px;min-width:0;}
+.hm-card h3{margin:0 0 10px;font-size:16px;display:flex;justify-content:space-between;align-items:center;gap:8px;}
+.hm-kpi{grid-column:span 3;}
+.hm-kpi small{display:block;font-size:13.5px;font-weight:700;color:var(--text-muted);}
+.hm-fig{font-family:var(--font-display);font-weight:800;font-variant-numeric:tabular-nums;font-size:30px;display:block;margin:4px 0 2px;}
+.hm-sub{font-size:13.5px;color:var(--text-muted);}
+.hm-up{color:var(--success);font-weight:800;font-size:13.5px;}
+.hm-down{color:var(--danger);font-weight:800;font-size:13.5px;}
+.hm-chart{grid-column:span 8;}
+.hm-side{grid-column:span 4;display:flex;flex-direction:column;gap:14px;}
+.hm-wide{grid-column:span 12;}
+.hm-bars{display:flex;align-items:flex-end;gap:6px;height:180px;border-bottom:1px solid var(--border);}
+.hm-bars span{flex:1;background:var(--accent);border-radius:4px 4px 0 0;min-height:2px;}
+.hm-bars span.zero{background:var(--surface-2);}
+.hm-hours{display:flex;gap:6px;font-size:12px;color:var(--text-muted);margin-top:6px;}
+.hm-hours span{flex:1;text-align:center;}
+.hm-row{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:8px 0;border-bottom:1px solid var(--border);font-size:14.5px;}
+.hm-row:last-child{border-bottom:0;}
+.hm-dot{width:9px;height:9px;border-radius:50%;background:var(--success);display:inline-block;margin-right:8px;}
+.hm-count{font-size:12.5px;font-weight:800;padding:3px 9px;border-radius:999px;background:var(--surface-2);}
+.hm-count.bad{background:var(--danger-soft);color:var(--danger);}
+/* Home, Rail: a card per section. */
+.hm-cards{display:grid;grid-template-columns:repeat(auto-fill, minmax(230px, 1fr));gap:14px;}
+.hm-sec{display:flex;flex-direction:column;gap:6px;background:var(--surface);border:1px solid var(--border);border-top:5px solid var(--c);border-radius:var(--radius, 14px);padding:16px 18px;text-align:left;font:inherit;color:var(--text);cursor:pointer;min-height:150px;}
+.hm-sec:hover{box-shadow:var(--shadow);}
+.hm-sec .hs-head{display:flex;align-items:center;gap:8px;color:var(--c);font-weight:800;font-size:14.5px;}
+.hm-sec .hs-head .ic{width:20px;height:20px;}
+.hm-sec .hm-fig{font-size:28px;margin:0;}
+.hm-sec .hs-go{margin-top:auto;font-size:13.5px;font-weight:800;color:var(--accent-text, var(--accent));}
+.hm-qa{display:flex;flex-wrap:wrap;gap:8px;}
+.hm-qa button{display:inline-flex;align-items:center;gap:8px;min-height:42px;padding:0 14px;border-radius:var(--radius, 10px);background:var(--surface-2);border:1px solid var(--border);color:var(--text);font:inherit;font-weight:700;font-size:14.5px;cursor:pointer;}
+.hm-qa button .ic{width:18px;height:18px;color:var(--accent-text, var(--accent));}
+/* Home, Top: today's figures in a band, then Quick Access. */
+.hm-strip{display:grid;grid-template-columns:repeat(auto-fit, minmax(170px, 1fr));background:var(--sel-bg);color:var(--sel-ink);border-radius:var(--radius, 14px);overflow:hidden;margin-bottom:16px;}
+.hm-strip div{padding:18px 22px;border-right:1px solid rgba(127,127,127,.25);}
+.hm-strip div:last-child{border-right:0;}
+.hm-strip .hm-fig{margin:0;}
+.hm-strip small{font-size:13.5px;font-weight:600;opacity:.85;}
+.hm-split{display:grid;grid-template-columns:2fr 1fr;gap:14px;}
+.hm-qa-grid{display:grid;grid-template-columns:repeat(auto-fill, minmax(200px, 1fr));gap:8px;}
+.hm-qa-grid button{display:flex;align-items:center;gap:10px;min-height:48px;padding:0 14px;border:1px solid var(--border);border-radius:var(--radius, 10px);background:none;color:var(--text);font:inherit;font-weight:700;font-size:14.5px;cursor:pointer;text-align:left;}
+.hm-qa-grid button:hover{background:var(--surface-2);}
+.hm-qa-grid button .ic{width:18px;height:18px;color:var(--accent-text, var(--accent));}
+@media (max-width:900px){
+  .hm-kpi{grid-column:span 6;}
+  .hm-chart,.hm-side{grid-column:span 12;}
+  .hm-split{grid-template-columns:1fr;}
+}
+/* Layout picker */
+.layout-pick{display:grid;gap:10px;}
+.layout-pick label{display:flex;gap:12px;align-items:flex-start;border:1px solid var(--border);border-radius:var(--radius, 12px);padding:12px 14px;cursor:pointer;}
+.layout-pick label:has(input:checked){border-color:var(--accent);box-shadow:inset 0 0 0 1px var(--accent);}
+.layout-pick input{width:22px;height:22px;margin-top:2px;flex:0 0 auto;}
+.layout-pick b{display:block;font-size:15px;}
+.layout-pick span{font-size:13.5px;color:var(--text-muted);}
+
+/* ---------- Staff: a list like the office system's, and an editor in three tabs ---------- */
+.staff-filters{display:flex;gap:14px;flex-wrap:wrap;margin:0 0 12px;}
+.staff-filters label{display:flex;flex-direction:column;min-width:220px;}
+.staff-filters .field{margin-top:0;}
+.staff-card{padding:0;}
+.staff-table{width:100%;border-collapse:collapse;}
+.staff-table th{font-size:12.5px;text-transform:uppercase;letter-spacing:.03em;color:var(--text-muted);text-align:left;padding:10px 12px;border-bottom:1px solid var(--border);white-space:nowrap;}
+.staff-table td{padding:8px 12px;border-bottom:1px solid var(--border);font-size:14px;vertical-align:middle;}
+.staff-table tr:last-child td{border-bottom:0;}
+.staff-table tbody tr{cursor:pointer;}
+.staff-table tbody tr:hover{background:var(--surface-2);}
+.staff-table .st-name{font-weight:800;}
+.staff-table .st-sub{font-size:12.5px;color:var(--text-muted);}
+.staff-table .st-acts{white-space:nowrap;text-align:right;}
+.staff-table .st-acts .btn{min-height:38px;}
+.st-tick{font-weight:800;}
+.staff-modal{max-width:880px !important;width:100%;max-height:calc(100vh - 32px);overflow-y:auto;}
+.sm-tabs{display:flex;gap:2px;border-bottom:1px solid var(--border);margin:6px 0 16px;}
+.sm-tab{background:none;border:1px solid transparent;border-bottom:0;font:inherit;font-weight:700;font-size:14.5px;color:var(--accent-text, var(--text));padding:0 16px;min-height:44px;cursor:pointer;border-radius:var(--radius, 8px) var(--radius, 8px) 0 0;margin-bottom:-1px;}
+.sm-tab[aria-selected="true"]{background:var(--surface);border-color:var(--border);color:var(--text);}
+.sm-grid{display:grid;grid-template-columns:repeat(auto-fill, minmax(240px, 1fr));gap:4px 18px;}
+.sm-grid .sm-wide{grid-column:1 / -1;}
+.sm-grid .field{margin-top:10px;}
+.pin-row{display:flex;align-items:center;gap:10px;min-height:44px;}
+.pin-dots{font-size:18px;letter-spacing:.15em;color:var(--text-muted);}
+.yn{display:inline-flex;border:1px solid var(--border);border-radius:var(--radius, 8px);overflow:hidden;cursor:pointer;user-select:none;}
+.yn input{position:absolute;opacity:0;width:1px;height:1px;}
+.yn span{min-width:52px;min-height:38px;display:inline-flex;align-items:center;justify-content:center;font-weight:800;font-size:13.5px;padding:0 12px;background:var(--surface-2);color:var(--text-muted);}
+.yn input:checked ~ .yn-y{background:var(--sel-bg);color:var(--sel-ink);}
+.yn input:not(:checked) ~ .yn-n{background:var(--text-muted);color:var(--surface);}
+.yn:has(input:focus-visible){outline:3px solid var(--focus, var(--accent));outline-offset:2px;}
+.perm-sec{margin:0 0 18px;}
+.perm-sec h4{margin:0 0 8px;font-size:15px;display:flex;align-items:center;gap:10px;flex-wrap:wrap;}
+.perm-sec h4 small{font-weight:600;font-size:12.5px;color:var(--text-muted);}
+.perm-sec.master{border:2px dashed var(--border);border-radius:var(--radius, 10px);padding:12px 14px;}
+.perm-grid{display:grid;grid-template-columns:repeat(auto-fill, minmax(200px, 1fr));gap:10px 18px;}
+.perm-item{display:flex;flex-direction:column;align-items:flex-start;gap:4px;font-size:13.5px;font-weight:600;}
+.staff-filters input[type="search"]{width:100%;padding:10px 12px;border-radius:9px;border:1px solid var(--border);background:var(--surface-2);color:var(--text);font-size:14px;}
+.sm-select{display:flex;gap:8px;margin-top:6px;}
+.sm-actions{align-items:center;}
+
+/* ---------- Stock › Products and stops: venue first, then a compact category list ---------- */
+#page-products .page-header .tab-row,#page-products [data-page-venue-wrap]{display:none !important;}
+#page-products #tab-catalogue,#page-products #tab-categories{display:block;}
+#page-products #tab-catalogue > .toolbar,#page-products #productsList,#page-products #tab-categories > .toolbar,#page-products #categoriesList{display:none;}
+.stock-pick h2{font-size:20px;margin:0 0 4px;}
+.venue-cards{display:grid;grid-template-columns:repeat(auto-fill, minmax(240px, 1fr));gap:12px;margin-top:12px;}
+.venue-card{display:flex;align-items:center;gap:14px;min-height:76px;padding:14px 18px;background:var(--surface);border:1px solid var(--border);border-left:8px solid var(--vc);border-radius:var(--radius, 12px);font:inherit;font-weight:800;font-size:17px;color:var(--text);text-align:left;cursor:pointer;}
+.venue-card:hover{box-shadow:var(--shadow);}
+.venue-card small{display:block;font-weight:600;font-size:13px;color:var(--text-muted);}
+.stock-band{display:flex;align-items:center;gap:14px;padding:12px 16px;background:var(--surface);border:1px solid var(--border);border-left:8px solid var(--venue, var(--accent));border-radius:var(--radius, 12px);margin-bottom:12px;}
+.stock-band .sb-dot{width:16px;height:16px;border-radius:50%;background:var(--venue, var(--accent));flex:0 0 auto;}
+.stock-band .sb-text{flex:1;display:flex;flex-direction:column;}
+.stock-band small{font-size:12.5px;color:var(--text-muted);font-weight:600;}
+.stock-band strong{font-size:19px;font-family:var(--font-display);}
+.stock-tools{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:12px;}
+.stock-tools input{flex:1;min-width:220px;padding:10px 12px;border-radius:9px;border:1px solid var(--border);background:var(--surface-2);color:var(--text);font-size:14px;}
+.stock-table .st-stop{font-weight:800;color:var(--danger);}
+.stock-table .st-order{color:var(--text-muted);width:40px;}
+#catModal{z-index:55;}
+.cat-head{display:flex;gap:10px;flex-wrap:wrap;align-items:flex-end;margin-bottom:12px;padding-bottom:12px;border-bottom:1px solid var(--border);}
+.cat-head label{display:flex;flex-direction:column;flex:1;min-width:220px;}
+.cat-head .field{margin-top:0;}
+#catModalItems .product-row:first-child{padding-top:4px;}
+.qa-edit{display:grid;gap:4px;max-height:60vh;overflow-y:auto;}
+.qa-edit label{display:flex;align-items:center;gap:10px;min-height:44px;font-size:14.5px;}
+.qa-edit label input{width:22px;height:22px;}
+.qa-edit .qa-sec{font-size:12px;font-weight:800;text-transform:uppercase;letter-spacing:.04em;color:var(--text-muted);margin-top:8px;}
 .nav-find{position:relative;padding:0 10px 8px;}
 .nav-find input{width:100%;font-size:14px;}
 .nav-find-results{position:absolute;left:10px;right:10px;top:calc(100% - 4px);z-index:45;background:var(--surface);border:1px solid var(--border);border-radius:12px;box-shadow:var(--shadow);padding:6px;max-height:60vh;overflow-y:auto;}
@@ -157,7 +371,7 @@ input[type="text"],input[type="password"],input[type="number"],select{width:100%
 .icon-btn{background:var(--surface-2);border:1px solid var(--border);color:var(--text);border-radius:10px;cursor:pointer;font-size:14px;flex:0 0 auto;}
 .sidebar-backdrop{display:none;}
 
-.main-content{flex:1;min-width:0;padding:28px 32px 60px;max-width:1240px;}
+.main-content{flex:1;min-width:0;padding:16px 20px 60px;max-width:1400px;overflow-x:auto;}
 .status{font-size:14px;font-weight:700;margin-bottom:16px;padding:10px 12px;border-radius:10px;color:var(--text);background:var(--danger-soft);border:1px solid var(--danger);}
 
 .page{display:none;}
@@ -408,13 +622,19 @@ table.data-table tr:last-child td{border-bottom:0;}
   .sidebar.open{transform:translateX(0);}
   .sidebar-backdrop{display:block;position:fixed;inset:0;background:rgba(0,0,0,.4);z-index:39;opacity:0;pointer-events:none;transition:opacity .18s ease;}
   .sidebar-backdrop.show{opacity:1;pointer-events:auto;}
-  .venue-band.mobile-band{display:flex;position:sticky;top:0;z-index:38;}
+  .sidebar{height:100vh;top:0;width:280px;}
+  .sidebar-top{display:flex;align-items:center;justify-content:space-between;padding:4px 6px 4px 14px;min-height:56px;border-bottom:1px solid var(--border);}
+  .tb-menu{display:inline-flex;}
+  .tb-version,.tb-find,.tb-week{display:none;}
+  .topbar{gap:8px;padding:4px 8px;}
+  .tb-venue{margin-left:auto;}
+  .app-shell{min-height:auto;}
   .main-content{padding:18px 18px 60px;}
   .charts-row{grid-template-columns:1fr;}
   .kpi-row{grid-template-columns:1fr 1fr;}
 }
 </style>
-<link rel="stylesheet" href="nipos.css?v=20261203a">
+<link rel="stylesheet" href="nipos.css?v=20261203e">
 </head>
 <body>
 <div class="login-gate" id="loginGate">
@@ -423,7 +643,7 @@ table.data-table tr:last-child td{border-bottom:0;}
     <p id="loginMessage">Enter your PIN for Backend Access.</p>
     <input type="password" inputmode="numeric" id="loginPinInput" placeholder="PIN" aria-label="PIN" autocomplete="off">
     <button class="btn btn-accent btn-block" id="loginSubmitBtn">Sign in</button>
-    <a class="start-link" href="app.html">Open the NIPOS start screen</a>
+    <p class="build-line" data-nipos-build></p>
   </div>
 </div>
 <div class="login-gate" id="systemGate" hidden>
@@ -446,72 +666,126 @@ table.data-table tr:last-child td{border-bottom:0;}
 </div>
 
 <div class="sidebar-backdrop" id="sidebarBackdrop"></div>
-<header class="venue-band mobile-band" id="hamburgerBtn" hidden>
-  <button class="band-btn" id="sidebarOpenBtn" type="button" aria-label="Open menu"><span data-icon="menu"></span></button>
-  <div class="grow"><span class="venue-name" data-venue-name></span><span class="staff-name" data-staff-name></span></div>
+<!-- Top bar: the system's name, version and week, where you are, and the User Menu. -->
+<header class="topbar" id="hamburgerBtn" hidden>
+  <button class="tb-btn tb-menu" id="sidebarOpenBtn" type="button" aria-label="Open menu"><span data-icon="menu"></span></button>
+  <span class="tb-brand">NIPOS</span>
+  <nav class="top-menu" id="topMenu" aria-label="Backend"></nav>
+  <span class="tb-version" id="tbVersion"></span>
+  <span class="tb-week" id="tbWeek"></span>
+  <span class="tb-venue"><span class="tb-swatch" aria-hidden="true"></span><span data-venue-name></span></span>
+  <div class="nav-find tb-find">
+    <label class="sr-only" for="navFind">Find a page or setting</label>
+    <input type="search" id="navFind" placeholder="Find… e.g. deals, stop, PIN" autocomplete="off" aria-controls="navFindResults" aria-describedby="navFindHint">
+    <span class="sr-only" id="navFindHint">Type to see matching pages and settings, then pick one.</span>
+    <div class="nav-find-results" id="navFindResults" role="listbox" hidden></div>
+  </div>
+  <div class="tb-user">
+    <button class="tb-btn" id="userMenuBtn" type="button" aria-expanded="false" aria-controls="userMenu">User Menu <span data-icon="chev"></span></button>
+    <div class="user-menu" id="userMenu" hidden>
+      <div class="um-who"><span data-staff-name></span><span class="um-ver" id="umVersion"></span></div>
+      <button type="button" id="layoutPickBtn">Layout</button>
+      <button type="button" id="editQuickAccessBtn">Edit Quick Access</button>
+      <button type="button" id="themeToggleBtn">Dark mode</button>
+      <a href="./" data-app-home hidden>All apps</a>
+      <hr>
+      <button type="button" id="accountSignOutBtn">Logout</button>
+    </div>
+  </div>
 </header>
 
 <div class="app-shell" id="appShell" hidden>
   <aside class="sidebar" id="sidebar">
-    <div class="venue-band">
-      <div class="grow"><span class="venue-name" data-venue-name></span><span class="staff-name" data-staff-name></span></div>
-    </div>
-    <div class="sidebar-brand"><span class="brand-name">Backend</span></div>
-    <div class="nav-find">
-      <label class="sr-only" for="navFind">Find a page or setting</label>
-      <input type="search" id="navFind" placeholder="Find… e.g. deals, stop, PIN" autocomplete="off" aria-controls="navFindResults" aria-describedby="navFindHint">
-      <span class="sr-only" id="navFindHint">Type to see matching pages and settings, then pick one.</span>
-      <div class="nav-find-results" id="navFindResults" role="listbox" hidden></div>
-    </div>
+    <div class="sidebar-top"><span class="tb-brand">NIPOS Backend</span><button class="tb-btn" id="sidebarCloseBtn" type="button" aria-label="Close menu"><span data-icon="close"></span></button></div>
     <nav class="sidebar-nav" aria-label="Backend">
-      <div class="nav-group"><div class="nav-group-title">Money</div>
-        <button class="nav-item active" data-page="dashboard" aria-current="page">Takings</button>
-        <button class="nav-item" data-page="reports" id="navReports">Reports</button>
-        <button class="nav-item" data-page="zreads" id="navZReads" hidden>Z Reads</button>
+      <button class="nav-item nav-home active" data-page="home" data-nav="home" aria-current="page"><span data-icon="home"></span><span class="nh-name">Home</span></button>
+      <div class="nav-sec" data-sec="quick" id="quickSec">
+        <button class="nav-sec-head" type="button" aria-expanded="false"><span data-icon="star"></span><span class="nsh-name" data-short="Quick">Quick Access</span><span class="nsh-chev" data-icon="chev"></span></button>
+        <div class="nav-sec-body" id="quickAccessList"></div>
       </div>
-      <div class="nav-group"><div class="nav-group-title">During service</div>
-        <button class="nav-item" data-page="openorders" id="navOpenOrders" hidden>Open orders</button>
-        <button class="nav-item" data-page="notifications" id="navNotifications" hidden>Messages and pausing</button>
+      <div class="nav-sec" data-sec="sales">
+        <button class="nav-sec-head" type="button" aria-expanded="false"><span data-icon="cart"></span><span class="nsh-name" data-short="Sales">Sales</span><span class="nsh-chev" data-icon="chev"></span></button>
+        <div class="nav-sec-body">
+          <button class="nav-item" data-page="dashboard" data-nav="dashboard">Sales Dashboard</button>
+          <button class="nav-item" data-page="reports" data-nav="reports" id="navReports">Reports</button>
+          <button class="nav-item nav-ms" data-page="themes" data-nav="sales-settings" data-fcat="sales" hidden>Sales settings</button>
+        </div>
       </div>
-      <div class="nav-group"><div class="nav-group-title">Menu</div>
-        <button class="nav-item" data-page="products">Products and stops</button>
-        <button class="nav-item" data-page="discounts">Deals and discounts</button>
+      <div class="nav-sec" data-sec="cash">
+        <button class="nav-sec-head" type="button" aria-expanded="false"><span data-icon="pound"></span><span class="nsh-name" data-short="Cash">Cash Office</span><span class="nsh-chev" data-icon="chev"></span></button>
+        <div class="nav-sec-body">
+          <button class="nav-item" data-page="zreads" data-nav="zreads" id="navZReads" hidden>X and Z Reads</button>
+          <button class="nav-item nav-ms" data-page="themes" data-nav="cash-settings" data-fcat="cash" hidden>Cash office settings</button>
+        </div>
       </div>
-      <div class="nav-group"><div class="nav-group-title">Team</div>
-        <button class="nav-item" data-page="users">Staff</button>
-        <button class="nav-item" data-page="hours" id="navHours" hidden>Hours</button>
+      <div class="nav-sec" data-sec="stock">
+        <button class="nav-sec-head" type="button" aria-expanded="false"><span data-icon="box"></span><span class="nsh-name" data-short="Stock">Stock</span><span class="nsh-chev" data-icon="chev"></span></button>
+        <div class="nav-sec-body">
+          <button class="nav-item" data-page="products" data-nav="products" data-tab="catalogue">Products and stops</button>
+          <button class="nav-item" data-page="discounts" data-nav="discounts">Deals and offers</button>
+          <button class="nav-item nav-ms" data-page="themes" data-nav="stock-settings" data-fcat="stock" hidden>Stock settings</button>
+        </div>
       </div>
-      <div class="nav-group"><div class="nav-group-title">Places</div>
-        <button class="nav-item" data-page="venues" id="navVenues" hidden>Venues</button>
-        <button class="nav-item" data-page="kitchens" id="navKitchens" hidden>Kitchens</button>
+      <div class="nav-sec" data-sec="customers">
+        <button class="nav-sec-head" type="button" aria-expanded="false"><span data-icon="note"></span><span class="nsh-name" data-short="Customers">Customers</span><span class="nsh-chev" data-icon="chev"></span></button>
+        <div class="nav-sec-body">
+          <button class="nav-item nav-ms" data-page="themes" data-nav="tab-settings" data-fcat="customers" hidden>Tab settings</button>
+        </div>
       </div>
-      <div class="nav-group"><div class="nav-group-title">System</div>
-        <button class="nav-item" data-page="settings" id="navSettings" hidden>Settings</button>
-        <button class="nav-item" data-page="activity" id="navActivity" hidden>Activity log</button>
-        <button class="nav-item" data-page="themes" id="navThemes" hidden>Master settings</button>
-        <button class="nav-item" data-page="testdata" id="navTestData" hidden>Test Data</button>
+      <div class="nav-sec" data-sec="maintenance">
+        <button class="nav-sec-head" type="button" aria-expanded="false"><span data-icon="wrench"></span><span class="nsh-name" data-short="Maintain">Maintenance</span><span class="nsh-chev" data-icon="chev"></span></button>
+        <div class="nav-sec-body">
+          <button class="nav-item" data-page="users" data-nav="users">Staff</button>
+          <button class="nav-item" data-page="hours" data-nav="hours" id="navHours" hidden>Hours</button>
+          <button class="nav-item" data-page="venues" data-nav="venues" id="navVenues" hidden>Venues</button>
+          <button class="nav-item" data-page="kitchens" data-nav="kitchens" id="navKitchens" hidden>Kitchens</button>
+          <button class="nav-item nav-ms" data-page="themes" data-nav="webhooks" data-fcat="webhooks" hidden>Webhook Configuration</button>
+          <button class="nav-item nav-ms" data-page="themes" data-nav="staff-settings" data-fcat="staff" hidden>Staff settings</button>
+          <button class="nav-item" data-page="settings" data-nav="settings" id="navSettings" hidden>Sign-out and sounds</button>
+        </div>
       </div>
-      <button class="nav-item nav-notify" id="navNotify" type="button" hidden><span data-icon="bell"></span>Notify</button>
+      <div class="nav-sec" data-sec="config">
+        <button class="nav-sec-head" type="button" aria-expanded="false"><span data-icon="sliders"></span><span class="nsh-name" data-short="Config">Configuration</span><span class="nsh-chev" data-icon="chev"></span></button>
+        <div class="nav-sec-body">
+          <button class="nav-item nav-ms" data-page="themes" data-nav="orderscreens" data-fcat="orderscreens" hidden>Order Screens</button>
+          <button class="nav-item nav-ms" data-page="themes" data-nav="till" data-fcat="till" hidden>Till and payments</button>
+          <button class="nav-item nav-ms" data-page="themes" data-nav="devices" data-fcat="devices" hidden>Screens and devices</button>
+          <button class="nav-item nav-ms" data-page="themes" data-nav="looks" data-fcat="looks" data-tab="ms-looks" hidden>Themes and layouts</button>
+        </div>
+      </div>
+      <div class="nav-sec" data-sec="notify">
+        <button class="nav-sec-head" type="button" aria-expanded="false"><span data-icon="bell"></span><span class="nsh-name" data-short="Notify">Notifications</span><span class="nsh-chev" data-icon="chev"></span></button>
+        <div class="nav-sec-body">
+          <button class="nav-item" data-page="notifications" data-nav="notifications" id="navNotifications" hidden>Messages and pausing</button>
+          <button class="nav-item nav-notify" id="navNotify" type="button" hidden>Notify someone</button>
+          <button class="nav-item nav-ms" data-page="themes" data-nav="notify-settings" data-fcat="notify" hidden>Notification settings</button>
+        </div>
+      </div>
+      <div class="nav-sec" data-sec="system">
+        <button class="nav-sec-head" type="button" aria-expanded="false"><span data-icon="shield"></span><span class="nsh-name" data-short="System">System</span><span class="nsh-chev" data-icon="chev"></span></button>
+        <div class="nav-sec-body">
+          <button class="nav-item" data-page="activity" data-nav="activity" id="navActivity" hidden>Activity log</button>
+          <button class="nav-item" data-page="openorders" data-nav="openorders" id="navOpenOrders" hidden>Open orders</button>
+          <button class="nav-item nav-ms" data-page="themes" data-nav="system-settings" data-fcat="system" hidden>Maintenance Mode and backup</button>
+          <button class="nav-item nav-ms" data-page="themes" data-nav="wipe" data-tab="ms-wipe" hidden>Reset for service</button>
+          <button class="nav-item" data-page="testdata" data-nav="testdata" id="navTestData" hidden>Test Data</button>
+        </div>
+      </div>
     </nav>
-    <div class="sidebar-footer">
-      <div class="footer-row">
-        <div class="account-name" id="accountName" hidden></div>
-        <span class="account-name">Theme</span>
-        <button class="icon-btn" id="themeToggleBtn" type="button" aria-label="Switch to light theme"></button>
-      </div>
-      <div style="display:flex;gap:8px;">
-        <a class="btn btn-ghost" href="app.html" data-app-home hidden style="text-decoration:none;flex:1;display:inline-flex;align-items:center;justify-content:center;">All apps</a>
-        <button class="btn btn-ghost" id="accountSignOutBtn" style="flex:1;">Sign out</button>
-      </div>
-    </div>
+    <div class="account-name" id="accountName" hidden></div>
   </aside>
 
   <main class="main-content">
     <div class="status" id="dbStatus" role="status" hidden></div>
 
-    <section class="page active" id="page-dashboard">
+    <section class="page active" id="page-home">
+      <h1 class="sr-only">Home</h1>
+      <div class="home-tiles" id="homeTiles"></div>
+    </section>
+
+    <section class="page" id="page-dashboard">
       <div class="page-header">
-        <h1>Takings</h1>
+        <h1>Sales Dashboard</h1>
         <label class="dash-live"><input type="checkbox" id="dashLive" checked> <span id="dashLiveText">Live</span></label>
         <label class="page-venue" id="dashVenueWrap" hidden><span>Venue</span><select id="dashVenue" aria-label="Venue for Takings"></select></label>
         <div class="range-picker">
@@ -588,6 +862,21 @@ table.data-table tr:last-child td{border-bottom:0;}
           <button class="tab-btn active" data-tab="catalogue">Catalogue</button>
           <button class="tab-btn" data-tab="categories">Categories</button>
         </div>
+      </div>
+      <!-- First, which venue: nothing here can change another venue's menu by mistake. -->
+      <div id="stockPick" class="stock-pick" hidden>
+        <h2>Which venue's menu?</h2>
+        <p class="note">Everything you change here is for the venue you pick, and only that venue.</p>
+        <div class="venue-cards" id="stockVenueCards"></div>
+      </div>
+      <div id="stockMain" hidden>
+        <div class="stock-band"><span class="sb-dot" aria-hidden="true"></span><div class="sb-text"><small>Changing the menu for</small><strong id="stockVenueName"></strong></div><button type="button" class="btn btn-ghost btn-sm" id="stockChangeVenue">Change venue</button></div>
+        <div class="stock-tools">
+          <input type="search" id="stockSearch" placeholder="Find a category or product" aria-label="Find a category or product" autocomplete="off">
+          <button type="button" class="btn btn-ghost" id="stockAddCat">+ Add category</button>
+          <button type="button" class="btn btn-accent" id="stockAddProd">+ Add product</button>
+        </div>
+        <div class="card staff-card"><div class="table-scroll" id="stockTable"></div></div>
       </div>
 
       <div class="tab-panel active" id="tab-catalogue">
@@ -696,9 +985,12 @@ table.data-table tr:last-child td{border-bottom:0;}
           <button class="btn btn-accent btn-sm" id="openAddUserBtn">+ Add staff member</button>
         </div>
       </div>
-      <p class="note">Each user signs in with their PIN. Permissions control what they can do.</p>
+      <div class="staff-filters">
+        <label><span class="field">Filter</span><input type="search" id="staffFilter" placeholder="Name" autocomplete="off"></label>
+        <label><span class="field">Venue</span><select id="staffVenueFilter"></select></label>
+      </div>
       <p class="note" id="userMsg" role="status"></p>
-      <div class="card" id="userList"><div class="empty">Loading…</div></div>
+      <div class="card staff-card"><div class="table-scroll" id="userList"><div class="empty">Loading…</div></div></div>
       <button type="button" class="show-hidden-link" id="showHiddenUsersBtn" hidden>Show hidden accounts</button>
     </section>
 
@@ -828,8 +1120,8 @@ table.data-table tr:last-child td{border-bottom:0;}
     </section>
     <section class="page" id="page-themes">
       <div class="page-header">
-        <h1>Master settings</h1>
-        <div class="tab-row" role="tablist" aria-label="Master settings">
+        <h1 id="msTitle">Master settings</h1>
+        <div class="tab-row" id="msTabRow" role="tablist" aria-label="Master settings" hidden>
           <button class="tab-btn active" data-tab="ms-features" role="tab" aria-selected="true" aria-controls="tab-ms-features">Features</button>
           <button class="tab-btn" data-tab="ms-looks" role="tab" aria-selected="false" aria-controls="tab-ms-looks">Themes and layouts</button>
           <button class="tab-btn" data-tab="ms-activity" role="tab" aria-selected="false" aria-controls="tab-ms-activity">Activity</button>
@@ -856,30 +1148,30 @@ table.data-table tr:last-child td{border-bottom:0;}
       </div>
       </div>
       <div class="tab-panel" id="tab-ms-looks" role="tabpanel">
-      <h2 class="layout-title" style="margin-top:0;">Name for all venues</h2>
+      <div data-grant="siteName"><h2 class="layout-title" style="margin-top:0;">Name for all venues</h2>
       <p class="note">Shown in the corner instead of a venue's name whenever Takings, Products or Discounts is looking at All venues.</p>
       <div class="card" style="max-width:560px;">
         <label class="field" for="siteNameInput">Name</label>
         <input type="text" id="siteNameInput" maxlength="40">
         <div class="feature-actions"><button type="button" class="btn btn-solid" id="siteNameSave">Save name</button></div>
         <p class="note" id="siteNameMsg" role="status"></p>
-      </div>
-      <h2 class="layout-title">Payment badges</h2>
+      </div></div>
+      <div data-grant="paymentColours"><h2 class="layout-title">Payment badges</h2>
       <p class="note">The badge on every order on the order screen (and the till's Open Orders) that says how it's being paid. The text on each badge turns black or white by itself so it always reads.</p>
       <div class="card" id="payColourCard" style="max-width:560px;">
         <div class="pay-colour-rows" id="payColourRows"></div>
         <div class="feature-actions"><button type="button" class="btn btn-solid" id="payColourSave">Save colours</button><button type="button" class="btn btn-ghost" id="payColourReset">Back to the standard colours</button></div>
         <p class="note" id="payColourMsg" role="status"></p>
-      </div>
-      <h2 class="layout-title">Master theme</h2>
+      </div></div>
+      <div data-grant="masterTheme"><h2 class="layout-title">Master theme</h2>
       <p class="note">Changes the colours on every till, order screen and Backend. Devices that are open switch within a minute. Each device's own switch still flips between the theme's normal colours and its dark mode. Green (ready), red (problem or refund) and yellow (in progress) keep their meaning in every theme.</p>
       <p class="note" id="themeMsg" role="status"></p>
-      <div class="theme-grid" id="themeGrid"></div>
+      <div class="theme-grid" id="themeGrid"></div></div>
 
-      <h2 class="layout-title">Till layout</h2>
+      <div data-grant="tillLayout"><h2 class="layout-title">Till layout</h2>
       <p class="note">How the menu looks on every till. Each layout has a phone and a tablet version, and each device picks the right one by itself. Taking payment, the order panel and every option picker stay the same in all of them.</p>
       <p class="note" id="layoutMsg" role="status"></p>
-      <div class="theme-grid" id="layoutGrid"></div>
+      <div class="theme-grid" id="layoutGrid"></div></div>
       </div>
       <div class="tab-panel" id="tab-ms-activity" role="tabpanel">
       <h2 class="layout-title" style="margin-top:0;">Activity</h2>
@@ -910,6 +1202,20 @@ table.data-table tr:last-child td{border-bottom:0;}
   </main>
 </div>
 
+<div class="modal-overlay" id="catModal" hidden>
+  <div class="modal-card staff-modal" role="dialog" aria-modal="true" aria-labelledby="catModalTitle">
+    <h3 id="catModalTitle">Category</h3>
+    <p class="note" id="catModalVenue"></p>
+    <div id="catModalHead"></div>
+    <div id="catModalItems"></div>
+    <div class="modal-actions sm-actions">
+      <button type="button" class="btn btn-danger" id="catModalDelete">Delete category</button>
+      <span style="flex:1"></span>
+      <button type="button" class="btn btn-ghost" id="catModalAddProd">+ Add a product here</button>
+      <button type="button" class="btn btn-accent" id="catModalClose">Done</button>
+    </div>
+  </div>
+</div>
 <div class="modal-overlay" id="productModal" hidden>
   <div class="modal-card" role="dialog" aria-modal="true" aria-labelledby="productModalTitle" style="max-width:560px;">
     <h3 id="productModalTitle">Edit product</h3>
@@ -957,36 +1263,43 @@ table.data-table tr:last-child td{border-bottom:0;}
   </div>
 </div>
 <div class="modal-overlay" id="userModal" hidden>
-  <div class="modal-card">
-    <h3 id="userModalTitle">Add a user</h3>
-    <label class="field">Name</label>
-    <input type="text" id="umName" placeholder="e.g. Tom">
-    <label class="field">PIN (6+ digits)</label>
-    <input type="text" inputmode="numeric" id="umPin" placeholder="e.g. 710603">
-    <label class="field">Venues</label>
-    <details class="mini-menu dropdown-field">
-      <summary id="umVenuesSummary">None selected</summary>
-      <div class="mini-menu-body check-list" id="umVenues"></div>
-    </details>
-    <label class="field">Groups</label>
-    <details class="mini-menu dropdown-field">
-      <summary id="umGroupsSummary">None selected</summary>
-      <div class="mini-menu-body check-list" id="umGroups"></div>
-    </details>
-    <label class="row" style="border:0;padding:10px 0 0;"><span class="info"><span class="name">Account Active</span></span><span class="switch"><input type="checkbox" id="umActive" checked><span class="slider"></span></span></label>
-    <label class="row" id="umGlobalAdminRow" style="border:0;padding:8px 0 0;" hidden><span class="info"><span class="name">Global Admin (all venues)</span></span><span class="switch"><input type="checkbox" id="umGlobalAdmin"><span class="slider"></span></span></label>
-    <div id="umRoleWrap" hidden style="margin-top:10px;">
-      <label class="field" for="umRole">Start from a role</label>
-      <select id="umRole"></select>
-      <p class="note" id="umRoleNote" role="status"></p>
+  <div class="modal-card staff-modal" role="dialog" aria-modal="true" aria-labelledby="userModalTitle">
+    <h3 id="userModalTitle">Add a staff member</h3>
+    <div class="sm-tabs" role="tablist" aria-label="Staff member">
+      <button type="button" class="sm-tab" data-smtab="general" role="tab" aria-selected="true">General</button>
+      <button type="button" class="sm-tab" data-smtab="perms" role="tab" aria-selected="false">Permissions</button>
+      <button type="button" class="sm-tab" data-smtab="notes" role="tab" aria-selected="false">Notes</button>
     </div>
-    <details class="mini-menu">
-      <summary>Permissions</summary>
-      <div class="mini-menu-body" id="umPerms"></div>
-    </details>
-    <div class="modal-actions">
-      <button class="btn btn-ghost" id="userModalCancel">Cancel</button>
-      <button class="btn btn-accent" id="userModalSave">Save</button>
+    <div class="sm-panel" data-smpanel="general" role="tabpanel">
+      <div class="sm-grid">
+        <div><label class="field" for="umName">Name</label><input type="text" id="umName" placeholder="e.g. Thomas Faulkner" autocomplete="off"></div>
+        <div><label class="field" for="umDisplay">Display name</label><input type="text" id="umDisplay" placeholder="Shown on the tills, e.g. Thomas F" autocomplete="off"></div>
+        <div><label class="field" for="umPin">PIN</label>
+          <div class="pin-row" id="umPinSet"><span class="pin-dots" aria-label="PIN set">●●●●●●</span><button type="button" class="btn btn-ghost btn-sm" id="umPinChange">Change PIN</button></div>
+          <input type="password" inputmode="numeric" id="umPin" autocomplete="new-password" placeholder="6 or more numbers"></div>
+        <div><label class="field" for="umDefault">Default screen</label><select id="umDefault"></select></div>
+        <div><span class="field">Active</span><label class="yn"><input type="checkbox" id="umActive" checked aria-label="Active"><span class="yn-y">Yes</span><span class="yn-n">No</span></label></div>
+        <div id="umGlobalAdminRow" hidden><span class="field">Global Admin (every venue)</span><label class="yn"><input type="checkbox" id="umGlobalAdmin" aria-label="Global Admin"><span class="yn-y">Yes</span><span class="yn-n">No</span></label></div>
+        <div class="sm-wide"><label class="field">Venues</label>
+          <details class="mini-menu dropdown-field"><summary id="umVenuesSummary">None selected</summary><div class="mini-menu-body check-list" id="umVenues"></div></details></div>
+        <div class="sm-wide"><label class="field">Groups</label>
+          <details class="mini-menu dropdown-field"><summary id="umGroupsSummary">None selected</summary><div class="mini-menu-body check-list" id="umGroups"></div></details></div>
+        <div class="sm-wide" id="umRoleWrap" hidden><label class="field" for="umRole">Start from a role</label><select id="umRole"></select><p class="note" id="umRoleNote" role="status"></p></div>
+      </div>
+    </div>
+    <div class="sm-panel" data-smpanel="perms" role="tabpanel" hidden>
+      <div id="umPerms"></div>
+      <div class="sm-select"><button type="button" class="btn btn-solid btn-sm" id="umSelAll">Select All</button><button type="button" class="btn btn-ghost btn-sm" id="umSelNone">Select None</button></div>
+    </div>
+    <div class="sm-panel" data-smpanel="notes" role="tabpanel" hidden>
+      <label class="field" for="umNotes">Notes</label>
+      <textarea id="umNotes" rows="9" placeholder="Anything managers should know. Only Backend shows this."></textarea>
+    </div>
+    <div class="modal-actions sm-actions">
+      <button class="btn btn-danger" id="userModalDelete" type="button" hidden>Delete</button>
+      <span style="flex:1"></span>
+      <button class="btn btn-ghost" id="userModalCancel" type="button">Cancel</button>
+      <button class="btn btn-accent" id="userModalSave" type="button">Save</button>
     </div>
   </div>
 </div>
@@ -1043,8 +1356,8 @@ table.data-table tr:last-child td{border-bottom:0;}
 </div>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.js"></script>
-<script src="db.js?v=20261203a"></script>
-<script src="nipos-app.js?v=20261203a"></script>
+<script src="db.js?v=20261203e"></script>
+<script src="nipos-app.js?v=20261203e"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.5.1/chart.umd.min.js"></script>
 <script>
 initTheme();
@@ -1070,7 +1383,7 @@ let customDiscounts = [];
 let mixerOverrides = new Set();
 let stops = new Set(); // product names on stop at the current venue
 let hhOverride = null;
-let currentPage = "dashboard";
+let currentPage = "home";
 let systemPassword = null; // $YSTEM only - see "$YSTEM: password, then Master themes" below
 let systemSignInPending = false; // "$YSTEM" typed in the PIN box, waiting for the password
 let currentRange = "today";
@@ -1212,10 +1525,12 @@ async function loadVenueData(){
     venues = everyVenue.filter(v => myVenues.some(m => m.id === v.id)); // Venues page: their own
     renderVenues();
   }
-  if (currentUser && currentUser.system) fetchNotificationSounds(); // for Master settings' sound lists
+  if (anyGrant()) fetchNotificationSounds(); // for Master settings' sound lists
   await loadDashboard();
   refreshCornerIdentity(); // last, after everything that sets the venue identity
-  if (currentUser && currentUser.system) renderFeaturesIfIdle(); // now the staff list is loaded
+  loadHomeFigures();
+  if (anyGrant()) renderFeaturesIfIdle(); // now the staff list is loaded
+  applyPagePerms();
 }
 
 function applyLoginState(){
@@ -1223,7 +1538,8 @@ function applyLoginState(){
   const hamburger = document.getElementById("hamburgerBtn");
   const needsPassword = systemSignInPending || !!(currentUser && currentUser.system && !systemPassword);
   document.getElementById("systemGate").hidden = !needsPassword;
-  document.getElementById("navThemes").hidden = !(currentUser && currentUser.system && systemPassword);
+  // Settings pages (Master settings, split up by where each is used): $YSTEM, and anyone $YSTEM has given a setting on them.
+  document.querySelectorAll(".nav-ms").forEach(el => { el.hidden = !navMsAllowed(el); });
   document.getElementById("navActivity").hidden = !(canViewActivity(currentUser) && !(currentUser.system && !systemPassword));
   document.getElementById("navOpenOrders").hidden = !(currentUser && currentUser.system && systemPassword);
   document.getElementById("navKitchens").hidden = !(currentUser && featureOn("kitchenScreen") && !(currentUser.system && !systemPassword));
@@ -1235,8 +1551,9 @@ function applyLoginState(){
   }
   setSignedInUser(currentUser);
   maintenanceLockScreen(maintenanceLocksOut(currentUser), signOutBackend);
-  if (currentUser && currentUser.system) { renderThemes(); renderLayouts(); renderPayColours(); renderWipeVenues(); renderFeaturesIfIdle(); if (document.activeElement !== document.getElementById("siteNameInput")) document.getElementById("siteNameInput").value = siteName(); }
+  if (anyGrant()) { renderThemes(); renderLayouts(); renderPayColours(); if (isMaster()) renderWipeVenues(); renderFeaturesIfIdle(); if (document.activeElement !== document.getElementById("siteNameInput")) document.getElementById("siteNameInput").value = siteName(); }
   renderNotifyNav();
+  if (currentUser) { applyPagePerms(); applyBackendLayout(); }
   if (currentUser && !idleStarted) { idleStarted = true; startIdleWatch(() => currentUser, () => signOutBackend()); startDeviceReports(() => ({ venue: "NIPOS Backend" })); }
   if (currentUser && !currentUser.system) setTimeout(() => runRemoteCommands(currentVenueId), 0);
   if (currentUser && currentUser.perms.backendAccess) {
@@ -1781,11 +2098,7 @@ function renderThemes(){
   const current = getMasterTheme();
   grid.innerHTML = Object.entries(MASTER_THEMES).map(([key, t]) => {
     let previews, venues;
-    if (key === "classic") {
-      previews = themePreviewHTML("Dark", CLASSIC_PREVIEW) +
-        themePreviewHTML("Light", { bg: "#f5f7fa", surface: "#ffffff", text: "#16232f", accent: "#c9791e", accentInk: "#2b1a02" });
-      venues = Object.values(CLASSIC_VENUE_ACCENTS).map(v => [v.label, v.color]);
-    } else {
+    {
       const pv = v => ({ bg: v.tokens["--bg"], surface: v.tokens["--surface"], text: v.tokens["--text"], accent: v.tokens["--accent"], accentInk: v.tokens["--accent-ink"] });
       previews = themePreviewHTML("Normal", pv(t.normal)) + themePreviewHTML("Dark mode", pv(t.dark));
       venues = t.venues;
@@ -2157,7 +2470,7 @@ const FEATURE_EDITORS = {
   tabTitles: {
     render(cfg){
       const t = cfg.titles || {};
-      const rows = [["pos", "Tills"], ["orders", "Order screens"], ["kitchen", "Kitchen screen"], ["display", "Customer display"], ["backend", "Backend"]];
+      const rows = [["pos", "Tills"], ["orders", "Order screens"], ["kitchen", "Kitchen screen"], ["runner", "Runner screen"], ["display", "Customer display"], ["backend", "Backend"]];
       return rows.map(([k, label]) => `<label class="field" for="tt-${k}">${label}</label><input type="text" id="tt-${k}" data-tt="${k}" maxlength="80" value="${esc(t[k] || "")}" placeholder="${esc(TAB_TITLES[k])}">`).join("")
         + `<p class="note" style="margin-top:8px;">Example: ${esc(tabTitle("pos", "Starlight Suite"))}</p>
         <div class="feature-actions"><button type="button" class="btn btn-ghost" data-act="tt-reset">Back to the standard names</button><button type="button" class="btn btn-solid" data-act="save-editor" data-key="tabTitles">Save</button></div>`;
@@ -2492,7 +2805,13 @@ function venueOptions(withAll){ return (withAll ? `<option value="">Every venue<
 async function saveFeature(key, value, okText){
   const msg = document.getElementById("featureMsg");
   let result = "error";
-  try { const res = await supabaseClient.rpc("nipos_set_system_setting", { p_password: systemPassword, p_key: key, p_value: value }); if (!res.error) result = res.data; } catch (e) {}
+  try {
+    // $YSTEM with the password; anyone else only for a setting $YSTEM has given them.
+    const res = isMaster() ? await supabaseClient.rpc("nipos_set_system_setting", { p_password: systemPassword, p_key: key, p_value: value })
+      : await supabaseClient.rpc("nipos_staff_set_setting", { p_key: key, p_value: value });
+    if (!res.error) result = res.data;
+  } catch (e) {}
+  if (result === "no_permission") { msg.textContent = "You don't have that setting any more. Ask $YSTEM."; return false; }
   if (result === "wrong" || result === "locked" || result === "not_system") {
     systemPassword = null; document.getElementById("systemGateMsg").textContent = SYSTEM_PASSWORD_MESSAGES[result]; applyLoginState(); return false;
   }
@@ -2558,6 +2877,20 @@ function featureBody(key, cfg){
 /* Master settings is a menu of categories; each one opens just its own features. Search looks
    through all of them. Every feature key must be in exactly one category (others land in System). */
 const FEATURE_CATS = [
+  { id: "sales", name: "Sales settings", about: "Takings target, takings per person, report header, exports.", keys: ["takingsTarget", "staffTakings", "reportHeader", "exportData"] },
+  { id: "cash", name: "Cash office settings", about: "Z Read reminder and the nightly summary email.", keys: ["zReminder", "dailySummary"] },
+  { id: "stock", name: "Stock settings", about: "Stops, stock counts, price changes, tags, notes, favourites, drink options, copying a venue.", keys: ["scheduledStops", "stockCounts", "scheduledPrices", "dietTags", "quickNotes", "favourites", "drinkOptions", "copyVenue"] },
+  { id: "customers", name: "Tab settings", about: "Tabs for customers paying at the end.", keys: ["tabs"] },
+  { id: "webhooks", name: "Webhook Configuration", about: "Which posts go to each venue's Discord channels.", keys: ["discordSettings"] },
+  { id: "staff", name: "Staff settings", about: "Clock in and out, training mode, timeouts, role templates.", keys: ["clockInOut", "training", "sessionTimeouts", "roleTemplates"] },
+  { id: "orderscreens", name: "Order Screens", about: "Kitchen screen, late-order warning, resending to the bar.", keys: ["kitchenScreen", "lateOrders", "resendOrder"] },
+  { id: "till", name: "Till and payments", about: "Discount buttons, cash buttons, tables, splitting, approvals, reasons, opening hours.", keys: ["discounts", "cashButtons", "tableRules", "splitBill", "managerApproval", "reasons", "openingHours"] },
+  { id: "devices", name: "Screens and devices", about: "Customer display, receipts, bigger text, remote refresh, device health.", keys: ["customerDisplay", "receipts", "bigText", "remote", "deviceHealth"] },
+  { id: "looks", name: "Themes and layouts", about: "Own layouts per person, venue colours, layout groups, sign-in branding, tab names, formats.", keys: ["personal", "venueColours", "layoutGroups", "loginBranding", "tabTitles", "formats"] },
+  { id: "notify", name: "Notification settings", about: "Notify, alerts, push on each device, service call wording.", keys: ["announcements", "privateMessages", "alertSettings", "pushChoice", "serviceWording"] },
+  { id: "system", name: "Maintenance Mode and backup", about: "Maintenance Mode, the activity log, backup and restore.", keys: ["maintenance", "activityLog", "backup"] }
+];
+const OLD_FEATURE_CATS = [
   { id: "notify", name: "Notifications and messages", about: "Notify, alerts, push on each device, Discord.", keys: ["announcements", "privateMessages", "alertSettings", "pushChoice", "serviceWording", "discordSettings"] },
   { id: "menu", name: "Menu and stock", about: "Stops, stock, prices, tags, notes, favourites, drink options.", keys: ["scheduledStops", "stockCounts", "scheduledPrices", "dietTags", "quickNotes", "favourites", "drinkOptions", "copyVenue"] },
   { id: "orders", name: "Orders and payment", about: "Discounts, cash buttons, tables, splitting, tabs, approvals, reasons.", keys: ["discounts", "cashButtons", "tableRules", "splitBill", "tabs", "managerApproval", "reasons", "resendOrder", "lateOrders", "openingHours"] },
@@ -2585,10 +2918,12 @@ function renderFeatures(){
   if (!wrap) return;
   const q = document.getElementById("featureSearch").value.trim().toLowerCase();
   const cat = FEATURE_CATS.find(c => c.id === featureCat);
-  const shown = q ? FEATURES.filter(f => (f.name + " " + f.about).toLowerCase().includes(q))
-    : cat ? cat.keys.map(k => FEATURES.find(f => f.key === k)).filter(Boolean) : [];
-  document.getElementById("featureBackBtn").hidden = !cat;
+  const shown = (q ? FEATURES.filter(f => (f.name + " " + f.about).toLowerCase().includes(q))
+    : cat ? cat.keys.map(k => FEATURES.find(f => f.key === k)).filter(Boolean) : []).filter(f => hasGrant(f.key));
+  document.getElementById("featureBackBtn").hidden = !cat || settingsFromMenu;
   document.getElementById("featureTitle").textContent = cat ? cat.name : "Features";
+  document.getElementById("featureTitle").hidden = settingsFromMenu;
+  document.getElementById("featureSearch").hidden = settingsFromMenu;
   document.getElementById("featureIntro").hidden = !!cat;
   document.getElementById("notifyResetArea").hidden = !(cat && cat.id === "notify" && !q);
   const cats = document.getElementById("featureCats");
@@ -2883,11 +3218,12 @@ function renderLayouts(){
 }
 async function choosePosLayout(key){
   const l = POS_LAYOUTS[key], msg = document.getElementById("layoutMsg");
-  if (!l || !systemPassword) return;
+  if (!l || !hasGrant("tillLayout")) return;
   if (!confirm(`Switch every till to ${l.name}?`)) return;
   let result = "error";
   try {
-    const { data, error } = await supabaseClient.rpc("nipos_set_pos_layout", { p_password: systemPassword, p_layout: key });
+    const { data, error } = isMaster() ? await supabaseClient.rpc("nipos_set_pos_layout", { p_password: systemPassword, p_layout: key })
+      : await supabaseClient.rpc("nipos_staff_set_pos_layout", { p_layout: key });
     if (!error) result = data;
   } catch (e) {}
   if (result === "wrong" || result === "locked" || result === "not_system") {
@@ -2904,11 +3240,12 @@ async function choosePosLayout(key){
 }
 async function chooseMasterTheme(key){
   const t = MASTER_THEMES[key], msg = document.getElementById("themeMsg");
-  if (!t || !systemPassword) return;
+  if (!t || !hasGrant("masterTheme")) return;
   if (!confirm(`Switch every device to ${t.name}?`)) return;
   let result = "error";
   try {
-    const { data, error } = await supabaseClient.rpc("nipos_set_master_theme", { p_password: systemPassword, p_theme: key });
+    const { data, error } = isMaster() ? await supabaseClient.rpc("nipos_set_master_theme", { p_password: systemPassword, p_theme: key })
+      : await supabaseClient.rpc("nipos_staff_set_master_theme", { p_theme: key });
     if (!error) result = data;
   } catch (e) {}
   if (result === "wrong" || result === "locked" || result === "not_system") {
@@ -2942,20 +3279,21 @@ function showPage(page){
   document.querySelectorAll(".page").forEach(el => el.classList.remove("active"));
   document.getElementById("page-" + page).classList.add("active");
   if (page === "reports" && typeof renderReportControls === "function") renderReportControls();
-  document.querySelectorAll(".nav-item").forEach(el => {
-    el.classList.toggle("active", el.dataset.page === page);
-    if (el.dataset.page === page) el.setAttribute("aria-current", "page"); else el.removeAttribute("aria-current");
-  });
+  if (page === "dashboard" && typeof renderCharts === "function") setTimeout(renderCharts, 0); // drawn while hidden, they need their size
+  markNav(page);
   closeSidebar();
+  if (page === "home") renderHome();
+  if (page === "products" && from !== "products") { stockVenueChosen = myVenues.length === 1; renderStock(); }
 }
-document.querySelectorAll(".nav-item[data-page]").forEach(el => el.addEventListener("click", () => showPage(el.dataset.page)));
+document.querySelectorAll(".sidebar .nav-item[data-page]").forEach(el => el.addEventListener("click", () => openNav(el)));
 
 /* ---------- Find: type what you're after and jump straight to it ----------
    Each entry: what people call it, other words they might type, the page it's on, and optionally a
    tab to open, a part of the page to bring into view, or a button to press (Add ..., Notify ...).
    Only pages this person can open are offered. */
 const FIND_INDEX = [
-  ["Takings", "today sales money charts top sellers cash card target", "dashboard"],
+  ["Home", "home start tiles", "home"],
+  ["Sales Dashboard", "takings today sales money charts top sellers cash card target", "dashboard"],
   ["KPI report", "kpi headline numbers average order spend per head compare report", "reports", { report: "kpi" }],
   ["Full sales breakdown", "report category product hour day staff payment venue discounts refunds breakdown", "reports", { report: "breakdown" }],
   ["Product performance", "report best sellers worst sellers slow items product mix", "reports", { report: "products" }],
@@ -2986,7 +3324,7 @@ const FIND_INDEX = [
   ["Hours", "clock in out shifts hours worked timesheet rota", "hours"],
   ["Venues", "venue site bar colour open closed", "venues"],
   ["Add a venue", "new venue site", "venues", { press: "#openAddVenueBtn" }],
-  ["Discord", "discord webhook channel posts", "venues"],
+  ["Webhook Configuration", "discord webhook channel posts", "venues", { nav: "webhooks" }],
   ["Kitchens", "kitchen screen food cooks", "kitchens"],
   ["Session timeout", "idle sign out minutes session", "settings", { target: "#sessionTimeoutEnabled" }],
   ["Upload a sound", "sound upload mp3 notification tone", "settings", { target: "#soundUploadInput" }],
@@ -2998,7 +3336,7 @@ const FIND_INDEX = [
   ["Reset for service", "wipe clear reset sales test night", "themes", { tab: "ms-wipe" }],
   ["Test data", "maintenance test data clear", "testdata"]
 ].map(([label, words, page, opt]) => ({ label, words, page, ...(opt || {}) }));
-function pageOpenable(page){ const nav = document.querySelector(`.nav-item[data-page="${page}"]`); return !!nav && !nav.hidden; }
+function pageOpenable(page){ if (page === "home") return true; const nav = document.querySelector(`.sidebar .nav-item[data-page="${page}"]:not([hidden])`); return !!nav; }
 function findMatches(q){
   const terms = q.toLowerCase().split(/\s+/).filter(Boolean);
   if (!terms.length) return [];
@@ -3008,9 +3346,17 @@ function findMatches(q){
     return { e, score: (label.startsWith(terms[0]) ? 3 : 0) + (label.includes(terms[0]) ? 2 : 0) };
   }).filter(Boolean).sort((a, b) => b.score - a.score).slice(0, 8).map(x => x.e);
 }
-function pageName(page){ const nav = document.querySelector(`.nav-item[data-page="${page}"]`); return nav ? nav.textContent.trim() : ""; }
+function pageName(page){ if (page === "home") return "Home"; const nav = document.querySelector(`.sidebar .nav-item[data-page="${page}"]`); return nav ? nav.textContent.trim() : ""; }
 function goToFound(e){
-  showPage(e.page);
+  // Settings pages open through their menu entry, so the menu shows where they live.
+  const viaNav = e.nav ? navEntry(e.nav) : e.page === "themes" && e.tab === "ms-looks" ? navEntry("looks") : e.page === "themes" && e.tab === "ms-wipe" ? navEntry("wipe") : null;
+  if (viaNav) { openNav(viaNav); e = { ...e, tab: null }; }
+  else if (e.page === "themes") {
+    settingsFromMenu = false; featureCat = null; currentNav = "";
+    document.getElementById("msTitle").textContent = "Master settings";
+    document.querySelectorAll("#page-themes .tab-panel").forEach(p => p.classList.toggle("active", p.id === "tab-ms-features"));
+    showPage("themes"); e = { ...e, tab: null };
+  } else showPage(e.page);
   const page = document.getElementById("page-" + e.page);
   if (e.tab) { const t = page.querySelector(`[data-tab="${e.tab}"]`); if (t) t.click(); }
   if (e.report && typeof pickReport === "function") pickReport(e.report);
@@ -3050,14 +3396,303 @@ function goToFound(e){
   document.addEventListener("click", ev => { if (!ev.target.closest(".nav-find")) list.hidden = true; });
 })();
 
+/* ---------- the side menu: sections that open and close, and what each entry opens ----------
+   Several entries open the same page (Products and Categories are tabs of one page; every settings
+   entry is Master settings showing one group), so the menu remembers which entry is current. */
+let currentNav = "home";
+const LS_NAV_OPEN = "nipos.backendNavOpen";
+function navEntry(key){ return document.querySelector(`.sidebar .nav-item[data-nav="${key}"]`); }
+function markNav(page){
+  // Opened some other way (Find, a tile): pick the entry for this page, keeping the current one if it fits.
+  const cur = navEntry(currentNav);
+  if (!cur || cur.dataset.page !== page) { const first = document.querySelector(`.sidebar .nav-item[data-page="${page}"]`); if (first) currentNav = first.dataset.nav; }
+  document.querySelectorAll(".sidebar .nav-item[data-nav]").forEach(el => {
+    const on = el.dataset.nav === currentNav;
+    el.classList.toggle("active", on);
+    if (on) el.setAttribute("aria-current", "page"); else el.removeAttribute("aria-current");
+  });
+  document.querySelectorAll(".nav-sec").forEach(sec => sec.classList.toggle("current", !!sec.querySelector(".nav-item.active")));
+  const sec = document.querySelector(".nav-sec.current");
+  if (sec) setNavSecOpen(sec, true);
+  if (document.documentElement.dataset.beLayout === "top") renderTopMenu();
+}
+function openNav(el){
+  currentNav = el.dataset.nav;
+  // Rail: Home folds the open section away, so Home gets the full width.
+  if (el.dataset.nav === "home" && railMode()) document.querySelectorAll(".nav-sec-head").forEach(h => h.setAttribute("aria-expanded", "false"));
+  if (el.dataset.page === "themes") showSettingsView(el);
+  showPage(el.dataset.page);
+  if (el.dataset.page === "products" && el.dataset.tab) { const t = document.querySelector(`#page-products .tab-btn[data-tab="${el.dataset.tab}"]`); if (t) t.click(); }
+  window.scrollTo(0, 0);
+}
+// Master settings, as one group of settings under the menu entry's name (or, for Reset for service,
+// its own panel). The group list, search and tabs are kept for Find's "Search Master settings".
+function showSettingsView(el){
+  const tab = el.dataset.tab || "ms-features", fcat = el.dataset.fcat || null;
+  document.getElementById("msTitle").textContent = el.textContent.trim();
+  document.querySelectorAll("#page-themes .tab-panel").forEach(p => p.classList.toggle("active", p.id === "tab-" + tab || (fcat && p.id === "tab-ms-features")));
+  settingsFromMenu = true;
+  document.querySelectorAll("#tab-ms-looks [data-grant]").forEach(b => { b.hidden = !hasGrant(b.dataset.grant); });
+  featureCat = fcat; document.getElementById("featureSearch").value = "";
+  document.getElementById("featureMsg").textContent = "";
+  renderFeatures();
+}
+let settingsFromMenu = false;
+function railMode(){ return document.documentElement.dataset.beLayout === "rail" && window.matchMedia("(min-width:901px)").matches; }
+function setNavSecOpen(sec, open){
+  // Rail: one section open at a time, beside the strip.
+  if (open && railMode()) document.querySelectorAll(".nav-sec").forEach(o => { if (o !== sec) o.querySelector(".nav-sec-head").setAttribute("aria-expanded", "false"); });
+  const head = sec.querySelector(".nav-sec-head");
+  head.setAttribute("aria-expanded", String(open));
+  try {
+    const set = new Set(JSON.parse(localStorage.getItem(LS_NAV_OPEN) || "[]"));
+    if (open) set.add(sec.dataset.sec); else set.delete(sec.dataset.sec);
+    localStorage.setItem(LS_NAV_OPEN, JSON.stringify([...set]));
+  } catch (e) {}
+}
+document.querySelectorAll(".nav-sec").forEach(sec => {
+  let open = [];
+  try { open = JSON.parse(localStorage.getItem(LS_NAV_OPEN) || "[]"); } catch (e) {}
+  sec.querySelector(".nav-sec-head").setAttribute("aria-expanded", String(open.includes(sec.dataset.sec)));
+  sec.querySelector(".nav-sec-head").addEventListener("click", () => setNavSecOpen(sec, sec.querySelector(".nav-sec-head").getAttribute("aria-expanded") !== "true"));
+});
+
+/* ---------- Quick Access: each person's own shortcuts, at the top of the menu and on Home ---------- */
+function qaKey(){ return "nipos.quickAccess." + (currentUserId || "none"); }
+function quickAccess(){
+  let list = null;
+  try { list = JSON.parse(localStorage.getItem(qaKey()) || "null"); } catch (e) {}
+  if (!Array.isArray(list)) list = ["dashboard", "reports", "products", "discounts", "users"];
+  return list.map(navEntry).filter(el => el && !el.hidden);
+}
+function renderQuickAccess(){
+  const wrap = document.getElementById("quickAccessList");
+  const items = quickAccess();
+  wrap.innerHTML = items.map(el => `<button class="nav-item" type="button" data-qa="${el.dataset.nav}">${esc(el.textContent.trim())}</button>`).join("")
+    || `<p class="qa-empty">Nothing here yet. User Menu › Edit Quick Access.</p>`;
+  wrap.querySelectorAll("[data-qa]").forEach(b => b.addEventListener("click", () => openNav(navEntry(b.dataset.qa))));
+}
+document.getElementById("editQuickAccessBtn").addEventListener("click", () => {
+  closeUserMenu();
+  const chosen = new Set(quickAccess().map(el => el.dataset.nav));
+  let html = "";
+  document.querySelectorAll(".sidebar .nav-sec:not(#quickSec)").forEach(sec => {
+    const items = [...sec.querySelectorAll(".nav-item[data-nav]")].filter(el => !el.hidden);
+    if (!items.length) return;
+    html += `<div class="qa-sec">${esc(sec.querySelector(".nsh-name").textContent)}</div>` + items.map(el => `<label><input type="checkbox" value="${el.dataset.nav}" ${chosen.has(el.dataset.nav) ? "checked" : ""}>${esc(el.textContent.trim())}</label>`).join("");
+  });
+  let m = document.getElementById("qaModal");
+  if (!m) {
+    m = document.createElement("div"); m.className = "modal-overlay"; m.id = "qaModal";
+    m.innerHTML = `<div class="modal-card" role="dialog" aria-modal="true" aria-labelledby="qaTitle"><h3 id="qaTitle">Edit Quick Access</h3><p class="note">Tick the pages you use most. They show at the top of the menu and on Home, just for you.</p><div class="qa-edit" id="qaEdit"></div><div class="modal-actions"><button type="button" class="btn btn-ghost" id="qaCancel">Cancel</button><button type="button" class="btn btn-accent" id="qaSave">Save</button></div></div>`;
+    document.body.appendChild(m);
+    m.querySelector("#qaCancel").addEventListener("click", () => { m.hidden = true; });
+    m.querySelector("#qaSave").addEventListener("click", () => {
+      const keep = [...m.querySelectorAll("#qaEdit input:checked")].map(i => i.value);
+      try { localStorage.setItem(qaKey(), JSON.stringify(keep)); } catch (e) {}
+      m.hidden = true; renderQuickAccess(); renderTopMenu(); if (currentPage === "home") renderHome();
+    });
+  }
+  m.querySelector("#qaEdit").innerHTML = html;
+  m.hidden = false;
+});
+
+/* ---------- User Menu ---------- */
+function closeUserMenu(){ document.getElementById("userMenu").hidden = true; document.getElementById("userMenuBtn").setAttribute("aria-expanded", "false"); }
+document.getElementById("userMenuBtn").addEventListener("click", () => {
+  const m = document.getElementById("userMenu"), open = m.hidden;
+  m.hidden = !open; document.getElementById("userMenuBtn").setAttribute("aria-expanded", String(open));
+  document.getElementById("accountSignOutBtn").textContent = currentUser ? `Logout (${currentUser.name})` : "Logout";
+});
+document.addEventListener("click", e => { if (!e.target.closest(".tb-user")) closeUserMenu(); });
+document.addEventListener("keydown", e => { if (e.key === "Escape") closeUserMenu(); });
+document.getElementById("tbVersion").textContent = `Version ${NIPOS_RELEASE} · build ${niposBuild()}`;
+document.getElementById("umVersion").textContent = niposVersionText();
+function renderWeek(){ document.getElementById("tbWeek").textContent = "Week " + weekOfYear(new Date()); }
+renderWeek(); setInterval(renderWeek, 60000);
+
+/* ---------- Layouts: each person picks theirs ---------- */
+const BE_LAYOUTS = {
+  overview: { name: "Overview", about: "A light menu down the side. Home shows tonight so far: takings, a chart by hour, what's on stop and who's working." },
+  rail: { name: "Icon rail", about: "A strip of section icons down the side; each opens its pages beside it. Home is a card for each section." },
+  top: { name: "Top menu", about: "The sections across the top, each a drop-down. Home shows today's figures first, then your Quick Access." }
+};
+function layoutKey(){ return "nipos.backendLayout." + (currentUserId || "none"); }
+function backendLayout(){ let k = null; try { k = localStorage.getItem(layoutKey()); } catch (e) {} return BE_LAYOUTS[k] ? k : "overview"; }
+function applyBackendLayout(){
+  const k = backendLayout();
+  document.documentElement.dataset.beLayout = k;
+  document.querySelectorAll(".nav-sec-body").forEach(b => {
+    if (!b.querySelector(".flyout-title")) b.insertAdjacentHTML("afterbegin", `<div class="flyout-title">${esc(b.parentElement.querySelector(".nsh-name").textContent)}</div>`);
+  });
+  if (railMode()) {
+    const open = [...document.querySelectorAll(".nav-sec")].filter(x => x.querySelector('.nav-sec-head[aria-expanded="true"]'));
+    open.slice(1).forEach(x => x.querySelector(".nav-sec-head").setAttribute("aria-expanded", "false"));
+  }
+  renderTopMenu();
+  if (currentPage === "home") renderHome();
+}
+window.matchMedia("(min-width:901px)").addEventListener("change", () => applyBackendLayout());
+// Top menu: Home, then each section this person can open, as a drop-down of its pages.
+function renderTopMenu(){
+  const wrap = document.getElementById("topMenu");
+  const secs = [...document.querySelectorAll(".sidebar .nav-sec")].filter(sec => sec.id !== "quickSec" && [...sec.querySelectorAll(".nav-item[data-nav]")].some(el => !el.hidden));
+  const qa = quickAccess();
+  wrap.innerHTML = `<div><button type="button" class="tm-btn${currentNav === "home" ? " on" : ""}" data-tm-home>Home</button></div>`
+    + (qa.length ? `<div><button type="button" class="tm-btn" data-tm="quick" aria-expanded="false">Quick Access ${icon("chev")}</button></div>` : "")
+    + secs.map(sec => `<div><button type="button" class="tm-btn${sec.classList.contains("current") ? " on" : ""}" data-tm="${sec.dataset.sec}" aria-expanded="false">${esc(sec.querySelector(".nsh-name").textContent)} ${icon("chev")}</button></div>`).join("");
+  wrap.querySelector("[data-tm-home]").addEventListener("click", () => openNav(navEntry("home")));
+  wrap.querySelectorAll("[data-tm]").forEach(btn => btn.addEventListener("click", e => {
+    e.stopPropagation();
+    const was = btn.getAttribute("aria-expanded") === "true";
+    closeTopMenu();
+    if (was) return;
+    const key = btn.dataset.tm;
+    const items = key === "quick" ? quickAccess() : [...document.querySelectorAll(`.sidebar .nav-sec[data-sec="${key}"] .nav-item[data-nav]`)].filter(el => !el.hidden);
+    const drop = document.createElement("div");
+    drop.className = "tm-drop"; drop.style.setProperty("--cols", items.length > 5 ? 2 : 1);
+    drop.innerHTML = `<div class="tm-title">${esc(btn.textContent.trim())}</div>` + items.map(el => `<button type="button" data-tm-go="${el.dataset.nav}" class="${el.dataset.nav === currentNav ? "active" : ""}">${esc(el.textContent.trim())}</button>`).join("");
+    drop.querySelectorAll("[data-tm-go]").forEach(b => b.addEventListener("click", () => { closeTopMenu(); openNav(navEntry(b.dataset.tmGo)); }));
+    btn.parentElement.appendChild(drop);
+    btn.setAttribute("aria-expanded", "true");
+  }));
+}
+function closeTopMenu(){ document.querySelectorAll(".tm-drop").forEach(d => d.remove()); document.querySelectorAll("#topMenu [aria-expanded]").forEach(b => b.setAttribute("aria-expanded", "false")); }
+document.addEventListener("click", e => { if (!e.target.closest(".top-menu")) closeTopMenu(); });
+document.addEventListener("keydown", e => { if (e.key === "Escape") closeTopMenu(); });
+document.getElementById("layoutPickBtn").addEventListener("click", () => {
+  closeUserMenu();
+  let m = document.getElementById("layoutModal");
+  if (!m) {
+    m = document.createElement("div"); m.className = "modal-overlay"; m.id = "layoutModal";
+    m.innerHTML = `<div class="modal-card" role="dialog" aria-modal="true" aria-labelledby="layoutTitle"><h3 id="layoutTitle">Layout</h3><p class="note">How the Backend looks for you. Everyone picks their own.</p><div class="layout-pick" id="layoutPick"></div><div class="modal-actions"><button type="button" class="btn btn-ghost" id="layoutCancel">Cancel</button><button type="button" class="btn btn-accent" id="layoutSave">Use this layout</button></div></div>`;
+    document.body.appendChild(m);
+    m.querySelector("#layoutCancel").addEventListener("click", () => { m.hidden = true; });
+    m.querySelector("#layoutSave").addEventListener("click", () => {
+      const k = (m.querySelector("input[name=beLayout]:checked") || {}).value;
+      if (k) { try { localStorage.setItem(layoutKey(), k); } catch (e) {} }
+      m.hidden = true; applyBackendLayout();
+    });
+  }
+  const cur = backendLayout();
+  m.querySelector("#layoutPick").innerHTML = Object.entries(BE_LAYOUTS).map(([k, l]) => `<label><input type="radio" name="beLayout" value="${k}" ${k === cur ? "checked" : ""}><span><b>${esc(l.name)}</b>${esc(l.about)}</span></label>`).join("");
+  m.hidden = false;
+});
+
+/* ---------- Home ---------- */
+const HOME_SECS = [
+  { sec: "sales", name: "Sales", icon: "cart", c: "#5B3FA0" },
+  { sec: "cash", name: "Cash Office", icon: "pound", c: "#2F6E1C" },
+  { sec: "stock", name: "Stock", icon: "box", c: "#0E5A63" },
+  { sec: "customers", name: "Customers", icon: "note", c: "#9A2A12" },
+  { sec: "maintenance", name: "Maintenance", icon: "wrench", c: "#8A5300" },
+  { sec: "config", name: "Configuration", icon: "sliders", c: "#0B4F7A" },
+  { sec: "notify", name: "Notifications", icon: "bell", c: "#6B3A8C" },
+  { sec: "system", name: "System", icon: "shield", c: "#3B4652" }
+];
+let homeData = null, homeLoading = false;
+function noWrsList(list){ return list.filter(x => x.method !== "wrs"); }
+async function loadHomeFigures(){
+  if (!currentUser || !myVenues.length || homeLoading) return;
+  homeLoading = true;
+  try {
+    const now = new Date(), start = new Date(now); start.setHours(0, 0, 0, 0);
+    const ids = myVenues.map(v => v.id), week = 7 * 86400000;
+    const [sales, refunds, lastSales, lastRefunds] = await Promise.all([
+      fetchSalesInRange(start.getTime(), now.getTime(), ids), fetchRefundsInRange(start.getTime(), now.getTime(), ids),
+      fetchSalesInRange(start.getTime() - week, now.getTime() - week, ids), fetchRefundsInRange(start.getTime() - week, now.getTime() - week, ids)]);
+    const sum = computeSalesSummary(sales, refunds), last = computeSalesSummary(lastSales, lastRefunds);
+    const hours = {};
+    noWrsList(sales).forEach(x => { const h = new Date(x.ts).getHours(); hours[h] = (hours[h] || 0) + (x.total || 0); });
+    noWrsList(refunds).forEach(r => { const h = new Date(r.ts).getHours(); hours[h] = (hours[h] || 0) - (r.pence || 0); });
+    let tabs = [], working = null, stopRows = [];
+    try { const { data } = await supabaseClient.from("tabs").select("data").in("venue_id", ids); tabs = (data || []).map(r => r.data); } catch (e) {}
+    try { const { data } = await supabaseClient.from("stops").select("data,venue_id").in("venue_id", ids); stopRows = (data || []).map(r => ({ ...r.data, venueId: r.venue_id })).filter(r => !r.isTest && stopActive(r)); } catch (e) {}
+    if (featureOn("clockInOut")) {
+      try { const { data } = await supabaseClient.from("clock_events").select("venue_id,data").in("venue_id", ids).limit(2000); working = (data || []).map(r => ({ ...r.data, venueId: r.venue_id })).filter(r => !r.outAt && r.inAt > Date.now() - 20 * 3600000).map(r => ({ name: r.name, where: venueName(r.venueId), since: r.inAt })); } catch (e) {}
+    } else if (featureOn("deviceHealth")) {
+      try { const { data } = await supabaseClient.from("devices").select("ts,data").gt("ts", Date.now() - 120000); const seen = new Map(); (data || []).forEach(r => { if (r.data.who && r.data.screen !== "Backend") seen.set(r.data.who, { name: r.data.who, where: [r.data.screen, r.data.venue].filter(Boolean).join(" · "), since: null }); }); working = [...seen.values()]; } catch (e) {}
+    }
+    homeData = { sum, last, hours, best: computeBestSellers(noWrsList(sales), 5, noWrsList(refunds)), tabs, owed: tabs.reduce((n, t) => n + (t.lines || []).reduce((m, l) => m + l.pence * l.qty, 0), 0), stopRows, working };
+  } catch (e) {}
+  homeLoading = false;
+  if (currentPage === "home") renderHome();
+}
+setInterval(() => { if (currentPage === "home" && document.visibilityState === "visible") loadHomeFigures(); }, 60000);
+function homeQuickButtons(cls){
+  const qa = quickAccess();
+  return qa.length ? qa.map(el => `<button type="button" data-home-nav="${el.dataset.nav}">${icon("star")}${esc(el.textContent.trim())}</button>`).join("") : `<p class="hm-sub" style="margin:0;">Pick your shortcuts in User Menu › Edit Quick Access.</p>`;
+}
+function secFirst(sec){ const el = document.querySelector(`.nav-sec[data-sec="${sec}"]`); return el && [...el.querySelectorAll(".nav-item[data-nav]")].find(x => !x.hidden); }
+function homeSecLine(sec){
+  const d = homeData, staff = (users || []).filter(u => !u.system && u.perms && u.perms.active !== false).length;
+  if (!d) return sec === "maintenance" ? [String(staff), "active staff"] : ["…", "loading"];
+  return {
+    sales: [fmt(d.sum.grandTotal), `${d.sum.txCount} ${d.sum.txCount === 1 ? "sale" : "sales"} today`],
+    cash: [fmt(d.sum.wrsTotal || 0), "transferred to WRS today"],
+    stock: [String((realItems || []).length), `products · ${d.stopRows.length} on stop`],
+    customers: [String(d.tabs.length), `${d.tabs.length === 1 ? "tab" : "tabs"} open · ${fmt(d.owed)} to pay`],
+    maintenance: [String(staff), `active staff · ${(myVenues || []).length} venues`],
+    config: ["", "Order screens, till, devices, themes"],
+    notify: ["", "Messages, pausing and alerts"],
+    system: ["", "Activity log and maintenance"]
+  }[sec];
+}
+function compareLine(now, before){
+  if (!before) return `<span class="hm-sub">Nothing at this time last week</span>`;
+  const pct = Math.round((now - before) / before * 100);
+  return `<span class="${pct >= 0 ? "hm-up" : "hm-down"}">${pct >= 0 ? "▲" : "▼"} ${Math.abs(pct)}% on last ${new Date().toLocaleDateString("en-GB", { weekday: "long" })}</span>`;
+}
+function renderHome(){
+  const wrap = document.getElementById("homeTiles");
+  if (!wrap || !currentUser) return;
+  const layout = backendLayout(), d = homeData, today = new Date();
+  const dateChip = `<span class="hm-chip">${myVenues.length > 1 ? "All venues · " : ""}Week ${weekOfYear(today)} · ${today.toLocaleDateString("en-GB", { weekday: "short", day: "numeric", month: "short" })}</span>`;
+  const hour = today.getHours(), hello = hour < 12 ? "Good morning" : hour < 18 ? "Good afternoon" : "Good evening";
+  const canSales = !!secFirst("sales");
+  if (layout === "rail") {
+    wrap.innerHTML = `<div class="hm-head"><h1>${hello}, ${esc(currentUser.name)}</h1>${dateChip}</div>
+      <div class="hm-cards">${HOME_SECS.map(t => { const first = secFirst(t.sec); if (!first) return ""; const [fig, sub] = homeSecLine(t.sec);
+        return `<button type="button" class="hm-sec" style="--c:${t.c}" data-home-nav="${first.dataset.nav}"><span class="hs-head">${icon(t.icon)}${esc(t.name)}</span>${fig ? `<span class="hm-fig">${esc(fig)}</span>` : ""}<span class="hm-sub">${esc(sub)}</span><span class="hs-go">${esc(first.textContent.trim())} ›</span></button>`; }).join("")}</div>
+      <div class="hm-card" style="margin-top:14px;"><h3>Quick Access</h3><div class="hm-qa">${homeQuickButtons()}</div></div>`;
+  } else if (layout === "top") {
+    const fig = (v, l) => `<div><span class="hm-fig">${v}</span><small>${l}</small></div>`;
+    const byVenue = d && myVenues.length > 1 ? myVenues.map(v => [v.name, 0, v.id]) : [];
+    wrap.innerHTML = (canSales ? `<div class="hm-strip">${d ? fig(fmt(d.sum.grandTotal), "takings today") + fig(d.sum.txCount, "sales") + fig(d.tabs.length, "tabs open") + fig(d.stopRows.length, "products on stop") : fig("…", "loading")}</div>` : "")
+      + `<div class="hm-split"><div class="hm-card"><h3>Quick Access</h3><div class="hm-qa-grid">${homeQuickButtons()}</div></div>
+        <div class="hm-card"><h3>Top sellers today</h3>${d && d.best.length ? d.best.map(b => `<div class="hm-row"><span>${esc(b.name)}</span><b>${b.qty}</b></div>`).join("") : `<p class="hm-sub" style="margin:0;">${d ? "No sales yet today." : "Loading…"}</p>`}</div></div>`;
+  } else {
+    const hrs = d ? Object.keys(d.hours).map(Number) : [], from = hrs.length ? Math.min(...hrs, today.getHours()) : today.getHours(), to = Math.max(from + 5, today.getHours());
+    const slots = []; for (let h = from; h <= to; h++) slots.push(h);
+    const max = d ? Math.max(1, ...slots.map(h => d.hours[h] || 0)) : 1;
+    const kpi = (label, value, sub) => `<div class="hm-card hm-kpi"><small>${label}</small><span class="hm-fig">${value}</span>${sub}</div>`;
+    wrap.innerHTML = `<div class="hm-head"><h1>${hour < 15 ? "Today so far" : "Tonight so far"}</h1>${dateChip}</div><div class="hm-grid">`
+      + (canSales ? (d ? kpi("Takings", fmt(d.sum.grandTotal), compareLine(d.sum.grandTotal, d.last.grandTotal))
+          + kpi("Sales", d.sum.txCount, `<span class="hm-sub">${fmt(d.sum.avgOrderPence)} average</span>`)
+          + kpi("Tabs open", d.tabs.length, `<span class="hm-sub">${fmt(d.owed)} still to pay</span>`)
+          + kpi("To WRS", fmt(d.sum.wrsTotal || 0), `<span class="hm-sub">kept out of takings</span>`)
+        : kpi("Takings", "…", `<span class="hm-sub">Loading</span>`))
+        + `<div class="hm-card hm-chart"><h3>Takings by hour</h3><div class="hm-bars">${slots.map(h => { const v = d ? Math.max(0, d.hours[h] || 0) : 0; return `<span class="${v ? "" : "zero"}" style="height:${Math.max(1, Math.round(v / max * 100))}%" title="${h}:00 ${fmt(v)}"></span>`; }).join("")}</div><div class="hm-hours">${slots.map(h => `<span>${h}</span>`).join("")}</div></div>` : "")
+      + `<div class="hm-side">
+          <div class="hm-card"><h3>On stop <span class="hm-count${d && d.stopRows.length ? " bad" : ""}">${d ? d.stopRows.length : "…"}</span></h3>${d ? (d.stopRows.slice(0, 6).map(r => `<div class="hm-row"><span>${esc(r.name)}</span><span class="hm-sub">${myVenues.length > 1 ? esc(venueName(r.venueId)) : r.ts ? fmtClock(r.ts) : ""}</span></div>`).join("") || `<p class="hm-sub" style="margin:0;">Nothing on stop.</p>`) : ""}</div>
+          ${d && d.working ? `<div class="hm-card"><h3>Working now</h3>${d.working.slice(0, 8).map(w => `<div class="hm-row"><span><span class="hm-dot"></span>${esc(w.name)}${w.where ? ` · ${esc(w.where)}` : ""}</span><span class="hm-sub">${w.since ? fmtClock(w.since) : ""}</span></div>`).join("") || `<p class="hm-sub" style="margin:0;">Nobody right now.</p>`}</div>` : ""}
+          <div class="hm-card"><h3>Quick Access</h3><div class="hm-qa">${homeQuickButtons()}</div></div>
+        </div>`
+      + (canSales ? `<div class="hm-card hm-wide"><h3>Top sellers today</h3>${d && d.best.length ? d.best.map(b => `<div class="hm-row"><span>${esc(b.name)}</span><b>${b.qty}</b></div>`).join("") : `<p class="hm-sub" style="margin:0;">${d ? "No sales yet today." : "Loading…"}</p>`}</div>` : "")
+      + `</div>`;
+  }
+  wrap.querySelectorAll("[data-home-nav]").forEach(b => b.addEventListener("click", () => openNav(navEntry(b.dataset.homeNav))));
+}
+
 function openSidebar(){ document.getElementById("sidebar").classList.add("open"); document.getElementById("sidebarBackdrop").classList.add("show"); }
 function closeSidebar(){ document.getElementById("sidebar").classList.remove("open"); document.getElementById("sidebarBackdrop").classList.remove("show"); }
 document.getElementById("sidebarOpenBtn").addEventListener("click", openSidebar);
 document.getElementById("sidebarBackdrop").addEventListener("click", closeSidebar);
+document.getElementById("sidebarCloseBtn").addEventListener("click", closeSidebar);
 
 function updateThemeBtn(){
   const next = themeSwitchInfo(), btn = document.getElementById("themeToggleBtn");
-  btn.innerHTML = icon(next.icon);
+  btn.innerHTML = icon(next.icon) + `<span style="margin-left:10px;">${esc(next.label)}</span>`;
   btn.setAttribute("aria-label", "Switch to " + next.label.toLowerCase());
 }
 document.getElementById("themeToggleBtn").addEventListener("click", toggleTheme);
@@ -3351,13 +3986,18 @@ document.getElementById("openAddCategoryBtn").addEventListener("click", () => { 
 document.getElementById("addCategoryCancel").addEventListener("click", () => { document.getElementById("addCategoryModal").hidden = true; });
 document.getElementById("productModalClose").addEventListener("click", () => { document.getElementById("productModal").hidden = true; });
 // Escape closes the Products pop-ups without saving.
-document.addEventListener("keydown", e => { if (e.key === "Escape") ["addProductCard", "addCategoryModal", "productModal"].forEach(id => { document.getElementById(id).hidden = true; }); });
+document.addEventListener("keydown", e => {
+  if (e.key !== "Escape") return;
+  const top = ["addProductCard", "addCategoryModal", "productModal"].find(id => !document.getElementById(id).hidden);
+  if (top) document.getElementById(top).hidden = true; else if (!document.getElementById("catModal").hidden) closeCatModal();
+});
 document.getElementById("productSearch").addEventListener("input", renderProductsList);
 document.getElementById("productCategoryFilter").addEventListener("change", renderProductsList);
 
 function renderProductsList(){
+  if (catModalId && !document.getElementById("catModal").hidden) setTimeout(renderCatModal, 0);
   const wrap = document.getElementById("productsList");
-  if (!realCategories.length) { renderEmptyCatalogueBanner(wrap); return; }
+  if (!realCategories.length) { wrap.innerHTML = ""; return; } // the page's own list shows how to start a menu
   const q = document.getElementById("productSearch").value.trim().toLowerCase();
   const filterCat = document.getElementById("productCategoryFilter").value;
   wrap.innerHTML = "";
@@ -3731,56 +4371,107 @@ document.getElementById("addCategoryBtn").addEventListener("click", async () => 
   document.getElementById("addCategoryModal").hidden = true;
   renderCategoriesList(); renderCategoryFilterOptions(); renderNewProductCategoryOptions();
 });
-function renderCategoriesList(){
-  const wrap = document.getElementById("categoriesList");
-  wrap.innerHTML = "";
-  const cats = realCategories.slice().sort((a,b)=>a.order-b.order);
-  if (!cats.length) { wrap.innerHTML = `<div class="empty">None yet.</div>`; return; }
-  cats.forEach((cat, idx) => {
-    const catItems = realItems.filter(it => it.categoryId === cat.id);
-    const itemCount = catItems.length;
-    const allStopped = itemCount > 0 && catItems.every(it => stops.has(it.name));
-    const someStopped = catItems.filter(it => stops.has(it.name)).length;
-    const row = document.createElement("div");
-    row.className = "row";
-    row.innerHTML = `
-      <div class="info">
-        <div class="name"><input type="text" class="cat-name-input" aria-label="Category name" value="${cat.name.replace(/"/g,"&quot;")}" style="width:auto;display:inline-block;padding:4px 8px;font-size:13.5px;font-weight:600;"></div>
-        <div class="sub">${itemCount} item${itemCount===1?"":"s"} · ${cat.mode === "food" ? "Food" : "Drinks"}${cat.isSpirit ? " · Spirit" : ""}${cat.isBeer ? " · Draught" : ""}${allStopped ? ` <span class="stop-tag">On stop</span>` : someStopped ? ` · ${someStopped} on stop` : ""}</div>
-      </div>
-      ${itemCount ? `<button type="button" class="stop-btn cat-stop-btn${allStopped ? " on" : ""}" aria-label="${allStopped ? "Put all of " + esc(cat.name) + " back on sale" : "Put all of " + esc(cat.name) + " on stop"}">${allStopped ? "Back on sale" : "Stop all"}</button>` : ""}
-      ${cat.__copies ? `<span class="note" style="margin:0;">Pick one venue to re-order or delete</span>` : `<button type="button" class="btn btn-ghost btn-sm move-up-btn" aria-label="Move ${esc(cat.name)} up" ${idx===0?"disabled":""}>${icon("up")}</button>
-      <button type="button" class="btn btn-ghost btn-sm move-down-btn" aria-label="Move ${esc(cat.name)} down" ${idx===cats.length-1?"disabled":""}>${icon("down")}</button>
-      <button type="button" class="btn btn-danger btn-sm del-cat-btn">Delete</button>`}`;
-    row.querySelector(".cat-name-input").addEventListener("change", async e => {
-      const newName = e.target.value.trim() || cat.name;
-      if (newName !== cat.name) logActivity("Renamed a category", `${cat.name} → ${newName}`, cat.__copies ? null : undefined);
-      if (cat.__copies) {
-        for (const c of cat.__copies) { c.cat.name = newName; await upsertFor("categories", c.venueId, c.cat); }
-        cat.name = newName;
-      } else { cat.name = newName; await categoriesStore.save(cat); }
-      renderCategoryFilterOptions(); renderNewProductCategoryOptions(); renderProductsList();
-    });
-    const catStop = row.querySelector(".cat-stop-btn");
-    if (catStop) catStop.addEventListener("click", async () => {
-      catStop.disabled = true;
-      await setStopsForNames(catItems.map(it => it.name), !allStopped);
-      renderCategoriesList(); renderProductsList();
-    });
-    if (cat.__copies) { wrap.appendChild(row); return; }
-    row.querySelector(".move-up-btn").addEventListener("click", async () => { await swapCategoryOrder(cats, idx, idx-1); });
-    row.querySelector(".move-down-btn").addEventListener("click", async () => { await swapCategoryOrder(cats, idx, idx+1); });
-    row.querySelector(".del-cat-btn").addEventListener("click", async () => {
-      if (itemCount > 0) { alert(`Move or delete the ${itemCount} product${itemCount===1?"":"s"} in "${cat.name}" first.`); return; }
-      if (!confirm(`Delete category "${cat.name}"?`)) return;
-      await categoriesStore.remove(cat.id);
-      logActivity("Deleted a category", cat.name);
-      realCategories = realCategories.filter(c => c.id !== cat.id);
-      renderCategoriesList(); renderCategoryFilterOptions(); renderNewProductCategoryOptions();
-    });
-    wrap.appendChild(row);
-  });
+/* ---------- Stock › Products and stops ----------
+   First you pick a venue (from a list, every time you open the page), so nothing here changes another
+   venue's menu by mistake. Then a compact list of that venue's categories; tap one to open it: rename,
+   stop or start the lot, move it, delete it, and every product in it with its own stop button and Edit. */
+let stockVenueChosen = false, catModalId = null;
+function stockVenues(){ return myVenues.slice(); }
+function renderStock(){
+  const pick = document.getElementById("stockPick"), main = document.getElementById("stockMain");
+  if (!pick) return;
+  const needPick = !stockVenueChosen || productsAllVenues || !currentVenue;
+  pick.hidden = !needPick; main.hidden = needPick;
+  if (needPick) {
+    document.getElementById("stockVenueCards").innerHTML = stockVenues().map(v => `<button type="button" class="venue-card" style="--vc:${VENUE_ACCENTS[venueAccentKey(v)].color}" data-stock-venue="${esc(v.id)}"><span>${esc(v.name)}<small>${v.active === false ? "Closed" : "Open"}${v.id === currentVenueId && !productsAllVenues ? " · last used" : ""}</small></span></button>`).join("") || `<div class="empty">You don't have any venues yet.</div>`;
+    document.querySelectorAll("[data-stock-venue]").forEach(b => b.addEventListener("click", async () => {
+      b.disabled = true;
+      productsAllVenues = false;
+      setCurrentVenueId(b.dataset.stockVenue);
+      stockVenueChosen = true;
+      await resolveVenueSelection();
+      refreshCornerIdentity();
+      renderStock();
+    }));
+    return;
+  }
+  document.getElementById("stockVenueName").textContent = currentVenue.name;
+  renderCategoriesList();
 }
+document.getElementById("stockChangeVenue").addEventListener("click", () => { stockVenueChosen = false; renderStock(); });
+document.getElementById("stockSearch").addEventListener("input", () => renderCategoriesList());
+document.getElementById("stockAddCat").addEventListener("click", () => document.getElementById("openAddCategoryBtn").click());
+document.getElementById("stockAddProd").addEventListener("click", () => document.getElementById("toggleAddProductBtn").click());
+function stockQuery(){ const el = document.getElementById("stockSearch"); return el ? el.value.trim().toLowerCase() : ""; }
+function renderCategoriesList(){
+  const wrap = document.getElementById("stockTable");
+  if (!wrap) return;
+  if (!realCategories.length) { renderEmptyCatalogueBanner(wrap); return; }
+  const q = stockQuery();
+  const cats = realCategories.slice().sort((a,b)=>a.order-b.order);
+  const rows = cats.map((cat, idx) => {
+    const items = realItems.filter(it => it.categoryId === cat.id);
+    if (q && !cat.name.toLowerCase().includes(q) && !items.some(it => it.name.toLowerCase().includes(q))) return "";
+    const stopped = items.filter(it => stops.has(it.name)).length;
+    const kind = [cat.mode === "food" ? "Food" : "Drinks", cat.isSpirit ? "Spirit" : "", cat.isBeer ? "Draught" : ""].filter(Boolean).join(" · ");
+    const hits = q ? items.filter(it => it.name.toLowerCase().includes(q)).map(it => it.name) : [];
+    return `<tr data-cat="${esc(cat.id)}"><td class="st-order">${idx + 1}</td><td><div class="st-name">${esc(cat.name)}</div>${hits.length ? `<div class="st-sub">${esc(hits.slice(0, 4).join(", "))}${hits.length > 4 ? "…" : ""}</div>` : ""}</td><td>${esc(kind)}</td><td>${items.length}</td><td class="${stopped ? "st-stop" : ""}">${!items.length ? "–" : stopped === items.length ? "All" : stopped || "–"}</td><td class="st-acts"><button type="button" class="btn btn-solid btn-sm">Open</button></td></tr>`;
+  }).join("");
+  wrap.innerHTML = rows ? `<table class="staff-table stock-table"><thead><tr><th>#</th><th>Category</th><th>Menu</th><th>Products</th><th>On stop</th><th><span class="sr-only">Open</span></th></tr></thead><tbody>${rows}</tbody></table>` : `<div class="empty" style="padding:16px;">Nothing called that.</div>`;
+  wrap.querySelectorAll("tr[data-cat]").forEach(tr => tr.addEventListener("click", () => openCatModal(tr.dataset.cat)));
+  if (catModalId && !document.getElementById("catModal").hidden) renderCatModal();
+}
+function openCatModal(id){
+  catModalId = id; renderCatModal(); document.getElementById("catModal").hidden = false;
+  // Always opens at the top, not wherever the last category was scrolled to.
+  const card = document.querySelector("#catModal .modal-card"); card.scrollTop = 0; document.getElementById("catModal").scrollTop = 0;
+}
+function closeCatModal(){ document.getElementById("catModal").hidden = true; catModalId = null; }
+document.getElementById("catModalClose").addEventListener("click", closeCatModal);
+document.getElementById("catModalAddProd").addEventListener("click", () => {
+  document.getElementById("toggleAddProductBtn").click();
+  const sel = document.getElementById("newProductCategory"); if (sel && catModalId) { sel.value = catModalId; sel.dispatchEvent(new Event("change")); }
+});
+document.getElementById("catModalDelete").addEventListener("click", async () => {
+  const cat = realCategories.find(c => c.id === catModalId); if (!cat) return;
+  const n = realItems.filter(it => it.categoryId === cat.id).length;
+  if (n > 0) { alert(`Move or delete the ${n} product${n === 1 ? "" : "s"} in "${cat.name}" first.`); return; }
+  if (!confirm(`Delete the category "${cat.name}" at ${currentVenue.name}?`)) return;
+  await categoriesStore.remove(cat.id);
+  logActivity("Deleted a category", cat.name);
+  realCategories = realCategories.filter(c => c.id !== cat.id);
+  closeCatModal(); renderCategoriesList(); renderCategoryFilterOptions(); renderNewProductCategoryOptions();
+});
+function renderCatModal(){
+  const cats = realCategories.slice().sort((a,b)=>a.order-b.order), idx = cats.findIndex(c => c.id === catModalId), cat = cats[idx];
+  if (!cat) { closeCatModal(); return; }
+  const items = realItems.filter(it => it.categoryId === cat.id).sort((a,b)=>a.order-b.order);
+  const allStopped = items.length > 0 && items.every(it => stops.has(it.name));
+  document.getElementById("catModalTitle").textContent = cat.name;
+  document.getElementById("catModalVenue").textContent = `${currentVenue ? currentVenue.name : ""} only · ${items.length} product${items.length === 1 ? "" : "s"}`;
+  const head = document.getElementById("catModalHead");
+  head.innerHTML = `<div class="cat-head"><label><span class="field">Name</span><input type="text" id="catName" value="${esc(cat.name)}"></label>
+    ${items.length ? `<button type="button" class="stop-btn${allStopped ? " on" : ""}" id="catStopAll">${allStopped ? "All back on sale" : "Stop all"}</button>` : ""}
+    <button type="button" class="btn btn-ghost btn-sm" id="catUp" aria-label="Move ${esc(cat.name)} up the menu" ${idx === 0 ? "disabled" : ""}>${icon("up")} Up</button>
+    <button type="button" class="btn btn-ghost btn-sm" id="catDown" aria-label="Move ${esc(cat.name)} down the menu" ${idx === cats.length - 1 ? "disabled" : ""}>${icon("down")} Down</button></div>`;
+  head.querySelector("#catName").addEventListener("change", async e => {
+    const newName = e.target.value.trim() || cat.name;
+    if (newName === cat.name) return;
+    logActivity("Renamed a category", `${cat.name} → ${newName}`);
+    cat.name = newName; await categoriesStore.save(cat);
+    renderCategoryFilterOptions(); renderNewProductCategoryOptions(); renderCategoriesList();
+  });
+  const sa = head.querySelector("#catStopAll");
+  if (sa) sa.addEventListener("click", async () => { sa.disabled = true; await setStopsForNames(items.map(it => it.name), !allStopped); renderCategoriesList(); });
+  head.querySelector("#catUp").addEventListener("click", () => swapCategoryOrder(cats, idx, idx - 1));
+  head.querySelector("#catDown").addEventListener("click", () => swapCategoryOrder(cats, idx, idx + 1));
+  const list = document.getElementById("catModalItems"), q = stockQuery();
+  list.innerHTML = "";
+  const shown = q && !cat.name.toLowerCase().includes(q) ? items.filter(it => it.name.toLowerCase().includes(q)) : items;
+  if (!shown.length) list.innerHTML = `<div class="empty">No products in this category yet.</div>`;
+  shown.forEach(it => list.appendChild(renderProductRow(it, cat)));
+}
+
 async function swapCategoryOrder(cats, i, j){
   if (j < 0 || j >= cats.length) return;
   const a = cats[i], b = cats[j];
@@ -4149,6 +4840,40 @@ document.addEventListener("keydown", e => {
 
 /* ---------- Users ---------- */
 const PERM_KEYS_ORDERED = Object.keys(PERM_LABELS).filter(k => k !== "globalAdmin" && k !== "active");
+// Backend pages anyone who edits staff can switch off for a person ("pg_<menu entry>"). Not set means
+// they see it as before, so nobody loses a page when this arrived.
+const PAGE_PERMS = [["dashboard", "Sales Dashboard"], ["reports", "Reports"], ["zreads", "X and Z Reads"], ["products", "Products and stops"],
+  ["discounts", "Deals and offers"], ["users", "Staff"], ["hours", "Hours"], ["venues", "Venues"], ["kitchens", "Kitchens"], ["settings", "Sign-out and sounds"],
+  ["notifications", "Messages and pausing"], ["activity", "Activity log"]];
+// Master settings $YSTEM can give one at a time: every feature (not Backup), and the look settings.
+const MASTER_EXTRAS = [["masterTheme", "Master theme"], ["tillLayout", "Till layout"], ["paymentColours", "Payment badge colours"], ["siteName", "Name for all venues"]];
+function grantableMaster(){
+  return FEATURE_CATS.map(c => ({ cat: c.name, keys: c.keys.filter(k => k !== "backup").map(k => [k, (FEATURES.find(f => f.key === k) || {}).name || k]).concat(c.id === "looks" ? MASTER_EXTRAS : []) })).filter(g => g.keys.length);
+}
+function masterSettingName(k){ const f = FEATURES.find(x => x.key === k) || MASTER_EXTRAS.map(([key, name]) => ({ key, name })).find(x => x.key === k); return f ? f.name : k; }
+function masterGrantsOf(uid){ const g = (systemSettings.masterGrants || {})[uid]; return Array.isArray(g) ? g : []; }
+function isMaster(){ return !!(currentUser && currentUser.system && systemPassword); }
+function hasGrant(key){ return isMaster() || (!!currentUser && !currentUser.system && !!currentUser.perms.backendAccess && masterGrantsOf(currentUserId).includes(key)); }
+function anyGrant(){ return isMaster() || (!!currentUser && !currentUser.system && masterGrantsOf(currentUserId).length > 0); }
+// A settings entry in the menu shows if they hold any setting on it.
+function navMsAllowed(el){
+  if (isMaster()) return true;
+  if (!currentUser || currentUser.system || el.dataset.nav === "wipe") return false;
+  const cat = FEATURE_CATS.find(c => c.id === el.dataset.fcat);
+  return [...(cat ? cat.keys : []), ...(el.dataset.nav === "looks" ? MASTER_EXTRAS.map(x => x[0]) : [])].some(hasGrant);
+}
+function applyPagePerms(){
+  document.querySelectorAll(".nav-ms").forEach(el => { el.hidden = !navMsAllowed(el); });
+  if (currentUser && !currentUser.system) {
+    const p = currentUser.perms || {};
+    PAGE_PERMS.forEach(([nav]) => { const el = navEntry(nav); if (el && p["pg_" + nav] === false) el.hidden = true; });
+    const catTab = document.querySelector('#page-products .tab-btn[data-tab="categories"]'); if (catTab) catTab.hidden = p.pg_categories === false;
+    const prodTab = document.querySelector('#page-products .tab-btn[data-tab="catalogue"]'); if (prodTab) prodTab.hidden = p.pg_products === false;
+  }
+  // On a page they can't open any more: back to Home.
+  if (currentPage !== "home" && !document.querySelector(`.sidebar .nav-item[data-page="${currentPage}"]:not([hidden])`)) openNav(navEntry("home"));
+  if (typeof renderQuickAccess === "function") { renderQuickAccess(); renderTopMenu(); }
+}
 // Permissions that belong to a Master settings feature only show once that feature is switched on.
 function permVisible(k){ return k === "sendAnnouncements" ? featureOn("announcements") : k === "notifySpecificUsers" ? (featureOn("privateMessages") || featureOn("announcements")) : k === "viewActivityLogs" ? featureOn("activityLog") : k === "approveRequests" ? (featureOn("managerApproval") || featureOn("openingHours")) : true; }
 function venueName(id){ const v = myVenues.find(x => x.id === id) || venues.find(x => x.id === id); return v ? v.name : id; }
@@ -4177,6 +4902,10 @@ function staffChanges(before, after){
   const keys = ["active", "globalAdmin", ...PERM_KEYS_ORDERED];
   const label = k => k === "active" ? "Active" : PERM_LABELS[k] || k;
   const on = keys.filter(k => !bp[k] && ap[k]).map(label), off = keys.filter(k => bp[k] && !ap[k]).map(label);
+  PAGE_PERMS.forEach(([nav, name]) => { const b = bp["pg_" + nav] !== false, a = ap["pg_" + nav] !== false; if (b && !a) off.push("Backend page " + name); if (!b && a) on.push("Backend page " + name); });
+  if ((before.displayName || "") !== (after.displayName || "")) out.push(`display name: ${before.displayName || "none"} → ${after.displayName || "none"}`);
+  if ((before.defaultScreen || "") !== (after.defaultScreen || "")) out.push(`default screen: ${defaultScreenName(before.defaultScreen)} → ${defaultScreenName(after.defaultScreen)}`);
+  if ((before.notes || "") !== (after.notes || "")) out.push("notes changed");
   if (on.length) out.push(`permissions given: ${on.join(", ")}`);
   if (off.length) out.push(`permissions taken away: ${off.join(", ")}`);
   out.push(...listDiff("venues", before.venueIds, after.venueIds, venueName), ...listDiff("groups", before.groupIds, after.groupIds, groupName));
@@ -4188,43 +4917,52 @@ function groupName(id){ const g = allGroups.find(x => x.id === id); return g ? g
 function permCheckRow(key, label, checked){
   return `<label class="row" style="border:0;padding:8px 0 0;"><span class="info"><span class="name">${label}</span></span><span class="switch"><input type="checkbox" data-perm="${key}" ${checked ? "checked" : ""}><span class="slider"></span></span></label>`;
 }
+// Staff: a list you can filter by name and venue. Tap a row to open the editor.
+const DEFAULT_SCREENS = [["", "Start screen (pick each time)"], ["till.html", "Till"], ["orders.html", "Order screen"], ["runner.html", "Runner screen"], ["kitchen.html", "Kitchen screen"], ["backend.html", "Backend"]];
+function defaultScreenName(v){ const d = DEFAULT_SCREENS.find(x => x[0] === (v || "")); return d ? d[1].replace(/ \(.*\)$/, "") : "Start screen"; }
+function renderStaffVenueFilter(){
+  const sel = document.getElementById("staffVenueFilter"), cur = sel.value;
+  sel.innerHTML = `<option value="">Every venue</option>` + myVenues.map(v => `<option value="${esc(v.id)}">${esc(v.name)}</option>`).join("");
+  sel.value = myVenues.some(v => v.id === cur) ? cur : "";
+}
 function renderUserList(){
   const wrap = document.getElementById("userList");
-  wrap.innerHTML = "";
+  renderStaffVenueFilter();
+  const q = document.getElementById("staffFilter").value.trim().toLowerCase(), venue = document.getElementById("staffVenueFilter").value;
   const visible = users.filter(u => showHiddenUsers || !isHiddenAccount(u.name));
   const hiddenCount = users.length - users.filter(u => !isHiddenAccount(u.name)).length;
   document.getElementById("showHiddenUsersBtn").hidden = hiddenCount === 0;
   document.getElementById("showHiddenUsersBtn").textContent = showHiddenUsers ? "Hide hidden accounts" : `Show hidden accounts (${hiddenCount})`;
-  if (!visible.length) { wrap.innerHTML = `<div class="empty">None yet.</div>`; return; }
-  visible.forEach(u => {
-    const permsList = Object.entries(u.perms).filter(([,v]) => v).map(([k]) => PERM_LABELS[k]).join(", ") || "No permissions";
-    const row = document.createElement("div");
-    row.className = "list-row";
-    row.innerHTML = `
-      <div class="info">
-        <div class="name">${u.name} <span class="pill">${(u.venueIds || []).map(venueName).join(", ") || "No venues"}</span>${(u.groupIds||[]).length ? `<span class="pill">${u.groupIds.map(groupName).join(", ")}</span>` : ""}</div>
-        <div class="sub">${permsList}</div>
-      </div>
-      <div class="actions">
-        ${featureOn("privateMessages") && u.id !== currentUserId ? `<button class="btn btn-ghost btn-sm msg-user-btn" type="button" aria-label="Message ${esc(u.name)}">Message</button>` : ""}
-        <button class="btn btn-ghost btn-sm edit-user-btn" type="button">Edit</button>
-        ${u.id !== currentUserId && !u.system ? `<button class="btn btn-ghost btn-sm signout-user-btn" type="button" aria-label="Sign ${esc(u.name)} out everywhere">Sign out</button>` : ""}
-        <button class="btn btn-danger btn-sm del-user-btn" type="button">Delete</button>
-      </div>`;
-    row.querySelector(".edit-user-btn").addEventListener("click", () => openUserModal("edit", u));
-    const msgBtn = row.querySelector(".msg-user-btn");
-    if (msgBtn) msgBtn.addEventListener("click", () => openMessageBox(u));
-    row.querySelector(".del-user-btn").addEventListener("click", () => deleteUser(u.id));
-    const soBtn = row.querySelector(".signout-user-btn");
-    if (soBtn) soBtn.addEventListener("click", async () => {
-      if (!confirm(`Sign ${u.name} out of every till, order screen and Backend they're signed in to?`)) return;
-      const ok = await sendDeviceCommand("user", u.id, "signout");
-      if (ok) logActivity("Signed someone out", `${u.name}, everywhere`, null);
-      alert(ok ? `${u.name} will be signed out everywhere within about 5 seconds.` : "Couldn't send that. The database may need the latest security SQL.");
+  const shown = visible.filter(u => (!q || (u.name + " " + (u.displayName || "")).toLowerCase().includes(q)) && (!venue || u.perms.globalAdmin || (u.venueIds || []).includes(venue)))
+    .sort((a, b) => a.name.localeCompare(b.name));
+  if (!shown.length) { wrap.innerHTML = `<div class="empty" style="padding:16px;">${visible.length ? "Nobody matches." : "None yet."}</div>`; return; }
+  wrap.innerHTML = `<table class="staff-table"><thead><tr><th>Name</th><th>Display name</th><th>Venues</th><th>Default screen</th><th>Active</th><th><span class="sr-only">Actions</span></th></tr></thead><tbody>${shown.map(u => `
+    <tr data-uid="${esc(u.id)}">
+      <td><div class="st-name">${esc(u.name)}</div>${(u.groupIds || []).length ? `<div class="st-sub">${esc(u.groupIds.map(groupName).join(", "))}</div>` : ""}</td>
+      <td>${esc(u.displayName || "")}</td>
+      <td>${u.perms.globalAdmin ? "Every venue" : esc((u.venueIds || []).map(venueName).join(", ") || "None")}</td>
+      <td>${esc(defaultScreenName(u.defaultScreen))}</td>
+      <td class="st-tick">${u.perms.active !== false ? "✓" : "–"}<span class="sr-only">${u.perms.active !== false ? "Active" : "Not active"}</span></td>
+      <td class="st-acts">${featureOn("privateMessages") && u.id !== currentUserId ? `<button class="btn btn-ghost btn-sm" type="button" data-act="msg">Message</button> ` : ""}${u.id !== currentUserId && !u.system ? `<button class="btn btn-ghost btn-sm" type="button" data-act="signout">Sign out</button> ` : ""}<button class="btn btn-solid btn-sm" type="button" data-act="edit">Edit</button></td>
+    </tr>`).join("")}</tbody></table>`;
+  wrap.querySelectorAll("tr[data-uid]").forEach(tr => {
+    const u = users.find(x => x.id === tr.dataset.uid);
+    tr.addEventListener("click", async e => {
+      const act = (e.target.closest("[data-act]") || {}).dataset;
+      if (act && act.act === "msg") return openMessageBox(u);
+      if (act && act.act === "signout") {
+        if (!confirm(`Sign ${u.name} out of every till, order screen and Backend they're signed in to?`)) return;
+        const ok = await sendDeviceCommand("user", u.id, "signout");
+        if (ok) logActivity("Signed someone out", `${u.name}, everywhere`, null);
+        alert(ok ? `${u.name} will be signed out everywhere within about 5 seconds.` : "Couldn't send that. The database may need the latest security SQL.");
+        return;
+      }
+      openUserModal("edit", u);
     });
-    wrap.appendChild(row);
   });
 }
+document.getElementById("staffFilter").addEventListener("input", renderUserList);
+document.getElementById("staffVenueFilter").addEventListener("change", renderUserList);
 document.getElementById("showHiddenUsersBtn").addEventListener("click", () => { showHiddenUsers = !showHiddenUsers; renderUserList(); });
 async function deleteUser(id){
   if (!confirm("Delete this user?")) return;
@@ -4248,62 +4986,117 @@ function updateDropdownSummary(listId, summaryId, checkboxSelector, noun){
   list.querySelectorAll(checkboxSelector).forEach(cb => cb.addEventListener("change", refresh));
   refresh();
 }
+/* ---------- The staff editor: General, Permissions, Notes ----------
+   Permissions has three parts: what they can do on the tills and screens, which Backend pages they can
+   open (both given by anyone who can edit staff), and Master settings, which only $YSTEM sees and
+   gives, one setting at a time. Master settings given here are kept in Master settings themselves
+   (masterGrants), where only $YSTEM can change them, not on the person's own record. */
+function smTab(name){
+  document.querySelectorAll("#userModal .sm-tab").forEach(t => t.setAttribute("aria-selected", String(t.dataset.smtab === name)));
+  document.querySelectorAll("#userModal .sm-panel").forEach(p => { p.hidden = p.dataset.smpanel !== name; });
+}
+document.querySelectorAll("#userModal .sm-tab").forEach(t => t.addEventListener("click", () => smTab(t.dataset.smtab)));
+function ynItem(key, label, on){ return `<div class="perm-item">${esc(label)}<label class="yn"><input type="checkbox" data-perm="${esc(key)}" ${on ? "checked" : ""} aria-label="${esc(label)}"><span class="yn-y">Yes</span><span class="yn-n">No</span></label></div>`; }
+function renderPermTab(user){
+  const p = user ? user.perms : { placeOrders: true };
+  const till = PERM_KEYS_ORDERED.filter(permVisible).filter(k => k !== "backendAccess");
+  let html = `<section class="perm-sec"><h4>Tills and screens</h4><div class="perm-grid">${till.map(k => ynItem(k, PERM_LABELS[k], !!p[k])).join("")}</div></section>`;
+  html += `<section class="perm-sec"><h4>Backend <small>Each page only matters if they have Backend Access</small></h4><div class="perm-grid">${ynItem("backendAccess", PERM_LABELS.backendAccess, !!p.backendAccess)}${PAGE_PERMS.map(([nav, label]) => ynItem("pg_" + nav, label, p["pg_" + nav] !== false)).join("")}</div></section>`;
+  if (isMaster()) {
+    const mine = user ? masterGrantsOf(user.id) : [];
+    html += grantableMaster().map(g => `<section class="perm-sec master"><h4>Master settings · ${esc(g.cat)} <small>Only $YSTEM sees these</small></h4><div class="perm-grid">${g.keys.map(([k, label]) => ynItem("ms:" + k, label, mine.includes(k))).join("")}</div></section>`).join("");
+  }
+  document.getElementById("umPerms").innerHTML = html;
+}
+document.getElementById("umSelAll").addEventListener("click", () => document.querySelectorAll("#umPerms [data-perm]").forEach(i => { i.checked = true; }));
+document.getElementById("umSelNone").addEventListener("click", () => document.querySelectorAll("#umPerms [data-perm]").forEach(i => { i.checked = false; }));
 function openUserModal(mode, user){
   userModalMode = mode; editingUser = user || null;
   renderRolePicker(); document.getElementById("umRoleNote").textContent = "";
-  const canGrantGlobalAdmin = !!(currentUser && currentUser.perms.globalAdmin);
-  document.getElementById("userModalTitle").textContent = mode === "edit" ? "Edit user" : "Add a user";
+  const canGrantGlobalAdmin = !!(currentUser && (currentUser.perms.globalAdmin || isMaster()));
+  document.getElementById("userModalTitle").textContent = user ? `Edit staff · ${user.name}` : "Add a staff member";
   document.getElementById("umName").value = user ? user.name : "";
-  // PINs aren't kept where anyone can read them: type a new one to change it, or leave it empty.
+  document.getElementById("umDisplay").value = user ? user.displayName || "" : "";
+  document.getElementById("umNotes").value = user ? user.notes || "" : "";
+  document.getElementById("umDefault").innerHTML = DEFAULT_SCREENS.map(([v, l]) => `<option value="${v}">${esc(l)}</option>`).join("");
+  document.getElementById("umDefault").value = user ? user.defaultScreen || "" : "";
+  // PINs aren't kept where anyone can read them: an existing PIN shows as dots, and only changes if a new one is typed.
   const pinEl = document.getElementById("umPin");
-  pinEl.value = ""; pinEl.placeholder = user ? "Leave empty to keep their PIN" : "6 or more numbers";
+  pinEl.value = ""; pinEl.hidden = !!user; document.getElementById("umPinSet").hidden = !user;
   document.getElementById("umVenues").innerHTML = myVenues.map(v => `
-    <label class="row" style="border:0;padding:8px 0;"><span class="info"><span class="name">${v.name}</span></span><span class="switch"><input type="checkbox" data-venue="${v.id}" ${(user ? (user.venueIds||[]).includes(v.id) : myVenues.length===1) ? "checked" : ""}><span class="slider"></span></span></label>`).join("");
+    <label class="row" style="border:0;padding:8px 0;"><span class="info"><span class="name">${esc(v.name)}</span></span><span class="switch"><input type="checkbox" data-venue="${v.id}" ${(user ? (user.venueIds||[]).includes(v.id) : myVenues.length===1) ? "checked" : ""}><span class="slider"></span></span></label>`).join("");
   document.getElementById("umGroups").innerHTML = allGroups.length ? allGroups.map(g => `
-    <label class="row" style="border:0;padding:8px 0;"><span class="info"><span class="name">${g.name}</span></span><span class="switch"><input type="checkbox" data-group="${g.id}" ${(user && (user.groupIds||[]).includes(g.id)) ? "checked" : ""}><span class="slider"></span></span></label>`).join("") : `<div class="empty">No groups yet, add one from "Manage groups".</div>`;
+    <label class="row" style="border:0;padding:8px 0;"><span class="info"><span class="name">${esc(g.name)}</span></span><span class="switch"><input type="checkbox" data-group="${g.id}" ${(user && (user.groupIds||[]).includes(g.id)) ? "checked" : ""}><span class="slider"></span></span></label>`).join("") : `<div class="empty">No groups yet, add one from "Manage groups".</div>`;
   updateDropdownSummary("umVenues", "umVenuesSummary", "[data-venue]", "venue");
   updateDropdownSummary("umGroups", "umGroupsSummary", "[data-group]", "group");
   document.getElementById("umActive").checked = user ? user.perms.active !== false : true;
   document.getElementById("umGlobalAdminRow").hidden = !canGrantGlobalAdmin;
   document.getElementById("umGlobalAdmin").checked = user ? !!user.perms.globalAdmin : false;
-  document.getElementById("umPerms").innerHTML = PERM_KEYS_ORDERED.filter(permVisible).map(key => permCheckRow(key, PERM_LABELS[key], user ? !!user.perms[key] : (key === "placeOrders"))).join("");
+  document.getElementById("userModalDelete").hidden = !user || user.id === currentUserId || !!user.system;
+  renderPermTab(user);
+  smTab("general");
   document.getElementById("userModal").hidden = false;
+  document.querySelector("#userModal .modal-card").scrollTop = 0;
+  document.getElementById("umName").focus();
 }
+document.getElementById("umPinChange").addEventListener("click", () => {
+  document.getElementById("umPinSet").hidden = true;
+  const pin = document.getElementById("umPin"); pin.hidden = false; pin.placeholder = "New PIN, 6 or more numbers"; pin.focus();
+});
 function closeUserModal(){ document.getElementById("userModal").hidden = true; editingUser = null; }
 document.getElementById("openAddUserBtn").addEventListener("click", () => openUserModal("add", null));
 document.getElementById("userModalCancel").addEventListener("click", closeUserModal);
+document.getElementById("userModalDelete").addEventListener("click", async () => { const u = editingUser; if (!u) return; closeUserModal(); await deleteUser(u.id); });
 document.getElementById("userModalSave").addEventListener("click", async () => {
   const name = document.getElementById("umName").value.trim();
   const pin = document.getElementById("umPin").value.trim();
-  if (!name) { alert("Enter a name."); return; }
-  if ((userModalMode === "add" || pin) && !/^[0-9]{6,}$/.test(pin)) { alert("PIN must be 6+ digits."); return; }
+  if (!name) { smTab("general"); alert("Enter a name."); return; }
+  // A PIN is only set when something's typed in: an empty box keeps the one they have.
+  if ((userModalMode === "add" || pin) && !/^[0-9]{6,}$/.test(pin)) { smTab("general"); alert("The PIN must be 6 or more numbers."); return; }
   const venueIds = [...document.querySelectorAll("#umVenues [data-venue]:checked")].map(inp => inp.dataset.venue);
-  if (!venueIds.length) { alert("Pick at least one venue."); return; }
+  if (!venueIds.length) { smTab("general"); alert("Pick at least one venue."); return; }
   const groupIds = [...document.querySelectorAll("#umGroups [data-group]:checked")].map(inp => inp.dataset.group);
-  const perms = { active: document.getElementById("umActive").checked };
+  // Start from what they have, so anything this editor doesn't show is kept.
+  const perms = { ...(editingUser ? editingUser.perms : {}), active: document.getElementById("umActive").checked };
   const canGrantGlobalAdmin = !document.getElementById("umGlobalAdminRow").hidden;
   perms.globalAdmin = canGrantGlobalAdmin ? document.getElementById("umGlobalAdmin").checked : (editingUser ? !!editingUser.perms.globalAdmin : false);
-  PERM_KEYS_ORDERED.forEach(key => { const el = document.querySelector(`#umPerms [data-perm="${key}"]`); perms[key] = el ? el.checked : !!(editingUser && editingUser.perms[key]); });
-
+  document.querySelectorAll("#umPerms [data-perm]").forEach(inp => { if (!inp.dataset.perm.startsWith("ms:")) perms[inp.dataset.perm] = inp.checked; });
+  const extra = { displayName: document.getElementById("umDisplay").value.trim(), defaultScreen: document.getElementById("umDefault").value, notes: document.getElementById("umNotes").value.trim() };
+  let uid = editingUser ? editingUser.id : null;
   if (userModalMode === "add") {
     const res = await callManageStaff("create", { pin, name, perms, venueIds, groupIds });
     if (res.error) { alert(res.error); return; }
+    uid = res.id;
+    if (uid) {
+      const { data: row } = await supabaseClient.from("staff_users").select("data").eq("id", uid).maybeSingle();
+      if (row) await supabaseClient.from("staff_users").update({ data: { ...row.data, ...extra } }).eq("id", uid);
+    }
+    logActivity("Added a staff member", `${name}: permissions ${["globalAdmin", ...PERM_KEYS_ORDERED].filter(k => perms[k]).map(k => PERM_LABELS[k] || k).join(", ") || "none"}; venues ${venueIds.map(venueName).join(", ")}${groupIds.length ? "; groups " + groupIds.map(groupName).join(", ") : ""}`, null);
   } else {
     const u = editingUser;
     if (pin) { const res = await callManageStaff("changePin", { userId: u.id, newPin: pin }); if (res.error) { alert(res.error); return; } }
     // Re-fetch right before writing and merge on top of it, so fields this form doesn't manage
-    // (notificationSound, notifyVenueIds, ...) - which the user may have changed themselves in the
-    // meantime - survive instead of being silently wiped by this write.
+    // (notificationSound, notifyVenueIds, ...) survive instead of being wiped by this write.
     const { data: freshRow } = await supabaseClient.from("staff_users").select("data").eq("id", u.id).maybeSingle();
-    const merged = { ...(freshRow ? freshRow.data : u), name, perms, venueIds, groupIds };
+    const merged = { ...(freshRow ? freshRow.data : u), name, perms, venueIds, groupIds, ...extra };
     delete merged.pin;
     const { error } = await supabaseClient.from("staff_users").update({ data: merged }).eq("id", u.id);
     if (error) { alert(error.message); return; }
-    logActivity("Changed a staff member", `${u.name}: ${staffChanges(u, { name, pinChanged: !!pin, perms, venueIds, groupIds })}`, null);
-    // Switched off: signed out of every screen straight away (the screens also check every 15 seconds).
+    logActivity("Changed a staff member", `${u.name}: ${staffChanges(u, { name, pinChanged: !!pin, perms, venueIds, groupIds, ...extra })}`, null);
     if (u.perms.active !== false && perms.active === false) sendDeviceCommand("user", u.id, "signout");
   }
-  if (userModalMode === "add") logActivity("Added a staff member", `${name}: permissions ${["globalAdmin", ...PERM_KEYS_ORDERED].filter(k => perms[k]).map(k => PERM_LABELS[k] || k).join(", ") || "none"}; venues ${venueIds.map(venueName).join(", ")}${groupIds.length ? "; groups " + groupIds.map(groupName).join(", ") : ""}`, null);
+  // $YSTEM only: the Master settings this person may change.
+  if (isMaster() && uid) {
+    const want = [...document.querySelectorAll('#umPerms [data-perm^="ms:"]:checked')].map(i => i.dataset.perm.slice(3)).sort();
+    const have = masterGrantsOf(uid).slice().sort();
+    if (JSON.stringify(want) !== JSON.stringify(have)) {
+      const all = { ...((systemSettings.masterGrants) || {}) };
+      if (want.length) all[uid] = want; else delete all[uid];
+      const ok = await saveFeature("masterGrants", all, "Master settings given.");
+      if (!ok) { alert("The staff member is saved, but their Master settings couldn't be. Try again."); }
+      else logActivity("Master settings given", `${name}: ${want.length ? want.map(masterSettingName).join(", ") : "none"}`, null);
+    }
+  }
   users = await fetchAllVisibleStaff();
   renderUserList();
   closeUserModal();

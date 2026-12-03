@@ -52,13 +52,13 @@ ol.steps li b{font-weight:800;}
   <h1>Put NIPOS on your phone</h1>
   <p class="lead">NIPOS opens like an app from its own icon, full screen, with alerts. It's free, and it updates itself, so there's nothing to download or reinstall.</p>
 
-  <div class="done" id="alreadyApp" hidden>You're already using NIPOS from your Home Screen. <a class="btn btn-accent" href="app.html">Open NIPOS</a></div>
+  <div class="done" id="alreadyApp" hidden>You're already using NIPOS from your Home Screen. <a class="btn btn-accent" href="./">Open NIPOS</a></div>
 
   <section id="iosSteps">
     <h2 id="iosTitle">iPhone and iPad</h2>
     <ol class="steps">
       <li>Open the NIPOS start screen <b>in Safari</b>. Do the next steps from that page, not this one.
-        <a class="btn btn-accent" href="app.html" id="openStart">Open the NIPOS start screen</a>
+        <a class="btn btn-accent" href="./" id="openStart">Open the NIPOS start screen</a>
         <span class="addr" id="startAddr"></span></li>
       <li>Tap the <b>Share</b> button. On an iPhone it's at the bottom of the screen (on newer iPhones, tap <b>•••</b> first); on an iPad it's at the top right.
         <div class="pic" aria-hidden="true"><div class="bar">
@@ -79,7 +79,7 @@ ol.steps li b{font-weight:800;}
   <section id="androidSteps">
     <h2>Android</h2>
     <ol class="steps">
-      <li>Open the NIPOS start screen in <b>Chrome</b>. <a class="btn" href="app.html">Open the NIPOS start screen</a></li>
+      <li>Open the NIPOS start screen in <b>Chrome</b>. <a class="btn" href="./">Open the NIPOS start screen</a></li>
       <li>Tap the <b>⋮</b> menu at the top right, then <b>Add to Home screen</b> (or <b>Install app</b>), then <b>Install</b>.</li>
       <li>Open <b>NIPOS</b> from your Home screen and sign in with your PIN.</li>
     </ol>
@@ -91,7 +91,7 @@ try { document.documentElement.dataset.theme = localStorage.getItem("starlightTi
   var standalone = window.navigator.standalone === true || (window.matchMedia && window.matchMedia("(display-mode: standalone)").matches);
   var ios = /iPhone|iPad|iPod/.test(navigator.userAgent) || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
   var android = /Android/.test(navigator.userAgent);
-  document.getElementById("startAddr").textContent = new URL("app.html", location.href).href;
+  document.getElementById("startAddr").textContent = new URL("./", location.href).href;
   if (standalone) { document.getElementById("alreadyApp").hidden = false; document.getElementById("iosSteps").hidden = true; document.getElementById("androidSteps").hidden = true; return; }
   // Show this device's steps first; the other set stays below for anyone sharing the link.
   if (android) document.querySelector(".wrap").insertBefore(document.getElementById("androidSteps"), document.getElementById("iosSteps"));
