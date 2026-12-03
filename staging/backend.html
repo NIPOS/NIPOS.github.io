@@ -1836,7 +1836,9 @@ async function loadDevices(){
   if (!featureOn("deviceHealth")) { el.innerHTML = `<p class="note">Switch it on to start collecting. Devices report in every 15 seconds while someone's signed in.</p>`; return; }
   try { const { data, error } = await supabaseClient.from("devices").select("id,ts,venue_id,data").order("ts", { ascending: false }).limit(200); if (!error) deviceRows = data || []; } catch (e) {}
   if (el.contains(document.activeElement) && document.activeElement.tagName === "BUTTON" && el.dataset.drawn) { refreshDeviceAges(); return; }
-  const rows = deviceRows, canRemove = !!(currentUser && (currentUser.system || currentUser.perms.globalAdmin));
+  // Someone given "View device health" sees only devices at their own venues.
+  const everywhere = isMaster() || !!(currentUser && currentUser.perms.globalAdmin), mine = new Set(myVenues.map(v => v.id));
+  const rows = deviceRows.filter(r => everywhere || (r.venue_id && mine.has(r.venue_id))), canRemove = !!(currentUser && (currentUser.system || currentUser.perms.globalAdmin));
   const offline = rows.filter(r => Date.now() - r.ts >= 45000);
   el.dataset.drawn = "1";
   el.innerHTML = rows.length ? `<div class="table-scroll"><table class="feature-table device-table"><thead><tr><th scope="col">Status</th><th scope="col">Screen</th><th scope="col">Venue</th><th scope="col">Signed in</th><th scope="col">Device</th><th scope="col">Version</th><th scope="col">Waiting to save</th><th scope="col">Last checked in</th><th scope="col"><span class="visually-hidden">Actions</span></th></tr></thead><tbody>${rows.map(r => {
@@ -2958,7 +2960,8 @@ function featureBody(key, cfg){
   if (key === "privateMessages") return `<p class="note">When it's on, a Message button appears next to each person on the Users page, and staff with Notify Specific Users get "Someone" in the Notify pop-up on the till menu, the order screen and the Backend menu.</p>`;
   if (key === "remote") {
     const recent = (cfg.commands || []).slice(-5).reverse().map(c => `<li>${c.action === "refresh" ? "Refresh" : "Sign out"} · ${c.venueId ? esc(venueName(c.venueId)) : "every venue"} · ${fmtDayTime(c.ts)}</li>`).join("");
-    return `<label class="field" for="fRemoteVenue">Which tills</label><select id="fRemoteVenue">${venueOptions(true)}</select>
+    // Everywhere is for $YSTEM and Global Admins; anyone else given this only reaches their own venues.
+    return `<label class="field" for="fRemoteVenue">Which tills</label><select id="fRemoteVenue">${venueOptions(isMaster() || !!(currentUser && currentUser.perms.globalAdmin))}</select>
       <div class="feature-actions"><button type="button" class="btn btn-solid" data-act="remote-refresh">Refresh them</button><button type="button" class="btn btn-danger" data-act="remote-signout">Sign everyone out</button></div>
       <p class="note">Open tills, order screens and Backend act on it within about 15 seconds. A sign-out also catches any device that was closed or asleep, the moment it's opened again. $YSTEM is never signed out.</p>
       ${recent ? `<span class="field">Recently sent</span><ul style="margin:0 0 0 18px;">${recent}</ul>` : ""}`;
@@ -3076,7 +3079,15 @@ function readColourRows(){
 }
 async function runFeatureAction(act, btn){
   if (act === "ps-open") return openPersonSounds(document.getElementById("psWho").value);
-  if (act === "save-editor") { const key = btn.dataset.key, name = FEATURES.find(f => f.key === key).name; return saveFeature(key, { ...featureView(key), ...FEATURE_EDITORS[key].read() }, `${name} saved.`); }
+  if (act === "save-editor") {
+    const key = btn.dataset.key, name = FEATURES.find(f => f.key === key).name, before = featureView(key), edited = FEATURE_EDITORS[key].read();
+    // Per-venue settings (opening hours, takings targets): venues this person can't see keep what they had.
+    if (edited.venues && before.venues && typeof before.venues === "object") {
+      const mine = new Set(myVenues.map(v => v.id));
+      edited.venues = { ...Object.fromEntries(Object.entries(before.venues).filter(([id]) => !mine.has(id))), ...edited.venues };
+    }
+    return saveFeature(key, { ...before, ...edited }, `${name} saved.`);
+  }
   const removeAt = i => list => list.filter((_, j) => j !== Number(i));
   if (act === "export-run") return runExport();
   if (act === "tt-reset") { document.querySelectorAll("#featureList [data-tt]").forEach(i => { i.value = ""; }); featureDirty.add("tabTitles"); document.getElementById("featureMsg").textContent = "Cleared. Press Save to go back to the standard names."; return; }
@@ -5215,7 +5226,8 @@ const PAGE_PERMS = [["dashboard", "Sales Dashboard"], ["realtime", "Real-time Sa
 const MASTER_EXTRAS = [["masterTheme", "Master theme"], ["tillLayout", "Till layout"], ["paymentColours", "Payment badge colours"], ["siteName", "Name for all venues"]];
 // Switching a feature on or off is always $YSTEM's. What $YSTEM gives out is "Edit <setting>": its
 // options, without the switch. Settings that are only a switch (or $YSTEM's alone) aren't given out.
-const MASTER_ONLY = ["backup", "staffTakings", "reportHeader", "scheduledPrices", "favourites", "tabs", "clockInOut"];
+const MASTER_ONLY = ["backup", "staffTakings", "reportHeader", "scheduledPrices", "favourites", "tabs", "clockInOut", "resendOrder", "splitBill", "customerDisplay", "receipts",
+  "venueColours", "layoutGroups", "loginBranding", "tabTitles", "formats", "masterTheme", "tillLayout", "paymentColours", "privateMessages", "pushChoice"];
 // Permissions $YSTEM gives that aren't a setting's options: things done elsewhere (e.g. in the product
 // editor), by section. And settings whose permission is an action rather than "Edit …".
 const MASTER_ACTIONS = {
@@ -5223,10 +5235,12 @@ const MASTER_ACTIONS = {
   customers: [["closeTabs", "Close a tab from the Backend"]],
   webhooks: [["testWebhooks", "Test webhooks"]]
 };
-const MASTER_LABELS = { copyVenue: "Copy a venue's setup" };
+const MASTER_LABELS = { copyVenue: "Copy a venue's setup", remote: "Refresh or sign out tills", deviceHealth: "View device health", announcements: "Use the Notify everyone card",
+  training: "Edit training mode", sessionTimeouts: "Edit session timeouts", roleTemplates: "Edit role templates", reasons: "Edit reasons", maintenance: "Edit Maintenance Mode",
+  discordSettings: "Edit webhook settings", dailySummary: "Edit daily summary" };
 function grantableMaster(){
   return FEATURE_CATS.map(c => ({ cat: c.name, keys: c.keys.filter(k => !MASTER_ONLY.includes(k)).map(k => [k, MASTER_LABELS[k] || "Edit " + lowerFirst((FEATURES.find(f => f.key === k) || {}).name || k)])
-    .concat(c.id === "looks" ? MASTER_EXTRAS.map(([k, n]) => [k, "Edit " + lowerFirst(n)]) : []).concat(MASTER_ACTIONS[c.id] || []) })).filter(g => g.keys.length);
+    .concat(c.id === "looks" ? MASTER_EXTRAS.filter(([k]) => !MASTER_ONLY.includes(k)).map(([k, n]) => [k, "Edit " + lowerFirst(n)]) : []).concat(MASTER_ACTIONS[c.id] || []) })).filter(g => g.keys.length);
 }
 function lowerFirst(t){ return /^[A-Z][a-z]/.test(t) ? t[0].toLowerCase() + t.slice(1) : t; }
 function masterSettingName(k){ const all = grantableMaster().flatMap(g => g.keys); const hit = all.find(x => x[0] === k); return hit ? hit[1] : k; }
