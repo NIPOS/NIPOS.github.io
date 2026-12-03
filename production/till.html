@@ -329,9 +329,9 @@ main{padding:6px 14px 16px;max-width:640px;margin:0 auto;}
   .print-sheet.show .report-range,.print-sheet.show .section-title{color:#333;}
 }
 </style>
-<link rel="stylesheet" href="nipos.css?v=20261203e">
-<link rel="stylesheet" href="layouts.css?v=20261203e">
-<link rel="stylesheet" href="modern.css?v=20261203e">
+<link rel="stylesheet" href="nipos.css?v=20261203f">
+<link rel="stylesheet" href="layouts.css?v=20261203f">
+<link rel="stylesheet" href="modern.css?v=20261203f">
 </head>
 <body>
 
@@ -777,8 +777,8 @@ main{padding:6px 14px 16px;max-width:640px;margin:0 auto;}
 </div>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.js"></script>
-<script src="db.js?v=20261203e"></script>
-<script src="nipos-app.js?v=20261203e"></script>
+<script src="db.js?v=20261203f"></script>
+<script src="nipos-app.js?v=20261203f"></script>
 <script>
 initTheme();
 hydrateIcons();
@@ -2749,15 +2749,32 @@ document.getElementById("tabBtn").addEventListener("click", async () => {
   if (!cartCount() || payingTab) return;
   if (!(await checkOpeningHours())) return;
   await pullTabs();
-  const pick = openTabs.length ? await askChoice({ title: "Put on a tab", message: "Add this order to an open tab, or start a new one.", choices: openTabs.map(t => ({ label: esc(t.name), value: t.id, sub: `${t.table ? "Table " + esc(t.table) + " · " : ""}${fmt(tabTotal(t))} so far` })).concat([{ label: "Start a new tab", value: "__new" }]) }) : "__new";
+  const pick = openTabs.length ? await askChoice({ title: "Put on a tab", message: "Add this order to an open tab, or start a new one.", choices: openTabs.map(t => ({ label: esc(t.name), value: t.id, sub: `${t.table ? "Table " + esc(t.table) + " · " : ""}${fmt(tabTotal(t))} so far${t.limitPence ? ` of a ${fmt(t.limitPence)} limit` : ""}` })).concat([{ label: "Start a new tab", value: "__new" }]) }) : "__new";
   if (!pick) return;
   let tab = openTabs.find(t => t.id === pick);
   if (!tab) {
-    const name = await askText({ title: "New tab", message: "Whose tab is it? (a name, or the table)", placeholder: "e.g. Sam, or Table 12", value: document.getElementById("tableInput").value.trim() ? "Table " + document.getElementById("tableInput").value.trim() : "", inputMode: "text", confirmLabel: "Open the tab" });
+    const name = await askText({ title: "New tab", message: "Whose tab is it? (a name, or the table)", placeholder: "e.g. Sam, or Table 12", value: document.getElementById("tableInput").value.trim() ? "Table " + document.getElementById("tableInput").value.trim() : "", inputMode: "text", confirmLabel: "Next" });
     if (!name || !name.trim()) return;
-    tab = { id: "tab" + Date.now().toString(36), ts: Date.now(), name: name.trim(), table: document.getElementById("tableInput").value.trim() || null, cart: {}, lines: [], openedBy: currentUser ? currentUser.name : null };
+    // A limit is optional. Once set, only a manager can raise it (Backend › Customers › Tab Management).
+    let limitPence = null;
+    for (;;) {
+      const lim = await askText({ title: "Tab limit", message: `The most ${name.trim()}'s tab can reach. Leave it empty for no limit.\nOnly a manager can raise it later, in the Backend.`, placeholder: "e.g. 100.00", inputMode: "decimal", confirmLabel: "Open the tab" });
+      if (lim === null) return;
+      if (!lim.trim()) break;
+      const v = Math.round(parseFloat(lim.replace(/[^0-9.]/g, "")) * 100);
+      if (v > 0) { limitPence = v; break; }
+      await showInfo({ title: "Tab limit", message: "Type an amount, like 100.00, or leave it empty for no limit." });
+    }
+    tab = { id: "tab" + Date.now().toString(36), ts: Date.now(), name: name.trim(), table: document.getElementById("tableInput").value.trim() || null, cart: {}, lines: [], openedBy: currentUser ? currentUser.name : null, limitPence };
   }
   const items = cartLines(cart);
+  // Over the limit: the round doesn't go on the tab. It can still be paid now by cash or card.
+  const round = items.reduce((n, i) => n + i.pence * i.qty, 0);
+  if (tab.limitPence && tabTotal(tab) + round > tab.limitPence) {
+    logActivity("Tab limit reached", `${tab.name}: limit ${fmt(tab.limitPence)}, tab ${fmt(tabTotal(tab))}, this order ${fmt(round)} not added`);
+    await showInfo({ title: "Over the tab limit", message: `${tab.name}'s tab has a ${fmt(tab.limitPence)} limit and is at ${fmt(tabTotal(tab))}, so this order (${fmt(round)}) would take it over.\n\nTake this order by cash or card instead, or ask a manager to raise the limit in Backend › Customers › Tab Management.` });
+    return;
+  }
   Object.entries(cart).forEach(([k, q]) => { tab.cart[k] = (tab.cart[k] || 0) + q; });
   tab.lines = cartLines(tab.cart); tab.updated = Date.now();
   await tabsStore.save(tab);
@@ -2775,7 +2792,7 @@ document.getElementById("tabBtn").addEventListener("click", async () => {
 document.getElementById("tabsRow").querySelector(".admin-row-main").addEventListener("click", async () => {
   await pullTabs();
   if (!openTabs.length) { showInfo({ title: "Tabs", message: "No tabs are open." }); return; }
-  const id = await askChoice({ title: "Open tabs", message: "Pick a tab to pay it.", choices: openTabs.map(t => ({ label: esc(t.name), value: t.id, sub: `${t.table ? "Table " + esc(t.table) + " · " : ""}${fmt(tabTotal(t))} · ${(t.lines || []).reduce((n, l) => n + l.qty, 0)} items · opened ${formatTime(t.ts)}${t.openedBy ? " by " + esc(t.openedBy) : ""}` })) });
+  const id = await askChoice({ title: "Open tabs", message: "Pick a tab to pay it.", choices: openTabs.map(t => ({ label: esc(t.name), value: t.id, sub: `${t.table ? "Table " + esc(t.table) + " · " : ""}${fmt(tabTotal(t))}${t.limitPence ? " of " + fmt(t.limitPence) : ""} · ${(t.lines || []).reduce((n, l) => n + l.qty, 0)} items · opened ${formatTime(t.ts)}${t.openedBy ? " by " + esc(t.openedBy) : ""}` })) });
   const tab = openTabs.find(t => t.id === id);
   if (!tab) return;
   if (cartCount()) { showInfo({ title: "Finish this order first", message: "Take payment for, or clear, the order on the till before paying a tab." }); return; }
