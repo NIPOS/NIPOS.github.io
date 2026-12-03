@@ -1139,7 +1139,7 @@ function showOrderReady(n, sound) {
 }
 
 // Device health (feature "deviceHealth"): every page reports in once a minute.
-const NIPOS_VERSION = "20261202p";
+const NIPOS_VERSION = "20261203a";
 function deviceId() {
   let id = null; try { id = localStorage.getItem("nipos.deviceId"); } catch (e) {}
   if (!id) { id = "dev" + Date.now().toString(36) + Math.random().toString(36).slice(2, 8); try { localStorage.setItem("nipos.deviceId", id); } catch (e) {} }
@@ -1642,7 +1642,7 @@ const REPORT_SECTION = "\u00a7";
 function zReportRows(s){
   const m = p => "£" + ((p || 0) / 100).toFixed(2);
   // Z reads saved before the split was kept only have the after-refund figures.
-  const split = s.cashSales != null;
+  const split = s.cashSales != null, wrs = !!(s.wrsSales || s.refundWrs);
   return [
     ...(split ? [["Cash sales", m(s.cashSales)], ["Card sales", m(s.cardSales)]] : [["Cash", m(s.cashTotal)], ["Card", m(s.cardTotal)]]),
     ["Takings (after refunds)", m(s.grandTotal)],
@@ -1652,7 +1652,8 @@ function zReportRows(s){
     [REPORT_SECTION, "Media in drawer"],
     ["Cash in drawer" + (split ? " (cash sales − cash refunds)" : ""), m(s.cashTotal)],
     ["Card machine total" + (split ? " (card sales − card refunds)" : ""), m(s.cardTotal)],
-    ["Total takings (drawer + card machine)", m(s.cashTotal + s.cardTotal)]
+    ["Total takings (drawer + card machine)", m(s.cashTotal + s.cardTotal)],
+    ...(wrs ? [[REPORT_SECTION, "Tabs transferred to WRS"], ["Transferred to WRS (not in takings, counted on the WRS tills)", m(s.wrsTotal)], ["Tabs transferred", String(s.wrsCount || 0)]] : [])
   ];
 }
 
@@ -1722,6 +1723,7 @@ async function performZRead(venue, closedByName) {
         { name: "Venue", value: venue.name, inline: true },
         { name: "Cash", value: "£" + (fullSummary.cashTotal / 100).toFixed(2), inline: true },
         { name: "Card", value: "£" + (fullSummary.cardTotal / 100).toFixed(2), inline: true },
+        ...(fullSummary.wrsTotal ? [{ name: "Transferred to WRS (not in takings)", value: "£" + (fullSummary.wrsTotal / 100).toFixed(2), inline: true }] : []),
         { name: "Takings", value: "£" + (fullSummary.grandTotal / 100).toFixed(2), inline: true },
         { name: "Refunds", value: "£" + (fullSummary.refundTotal / 100).toFixed(2), inline: true },
         { name: "Transactions", value: String(fullSummary.txCount), inline: true },
@@ -1739,12 +1741,17 @@ function computeSalesSummary(sales, refunds) {
   const refundCard = refunds.filter(r => (r.method || "card") === "card").reduce((s, r) => s + r.pence, 0);
   const cashSales = sales.filter(s => (s.method || "card") === "cash").reduce((s, x) => s + x.total, 0);
   const cardSales = sales.filter(s => (s.method || "card") === "card").reduce((s, x) => s + x.total, 0);
+  // Transfer to WRS is only offered when paying a tab: the tab moves onto a tab on the WRS tills, where
+  // the money is taken and counted, so it's kept out of NIPOS takings (and shown on its own).
+  const wrsSales = sales.filter(s => s.method === "wrs").reduce((s, x) => s + x.total, 0);
+  const refundWrs = refunds.filter(r => r.method === "wrs").reduce((s, r) => s + r.pence, 0);
+  const wrsCount = sales.filter(s => s.method === "wrs").length;
   // cashTotal / cardTotal stay net of refunds: what should be in the drawer and on the card machine.
-  const cashTotal = cashSales - refundCash, cardTotal = cardSales - refundCard;
+  const cashTotal = cashSales - refundCash, cardTotal = cardSales - refundCard, wrsTotal = wrsSales - refundWrs;
   const grandTotal = cashTotal + cardTotal;
   const discountTotal = sales.reduce((s, x) => s + (x.discountAmount || 0), 0);
-  const txCount = sales.length;
-  return { cashTotal, cardTotal, cashSales, cardSales, refundCash, refundCard, grandTotal, discountTotal, refundTotal: refundCash + refundCard, txCount, avgOrderPence: txCount ? Math.round(grandTotal / txCount) : 0 };
+  const txCount = sales.filter(s => s.method !== "wrs").length;
+  return { cashTotal, cardTotal, cashSales, cardSales, refundCash, refundCard, wrsTotal, wrsSales, refundWrs, wrsCount, grandTotal, discountTotal, refundTotal: refundCash + refundCard, txCount, avgOrderPence: txCount ? Math.round(grandTotal / txCount) : 0 };
 }
 
 function computeBestSellers(sales, limit, refunds) {
@@ -1999,8 +2006,10 @@ function applyPayColours() {
   Object.entries(payColours()).forEach(([k, hex]) => { root.setProperty("--pay-" + k, hex); root.setProperty("--pay-" + k + "-ink", inkFor(hex)); });
 }
 try { applyPayColours(); document.addEventListener("nipos:settingschange", applyPayColours); } catch (e) {}
+// How a sale was paid, in words: Cash, Card, or WRS (a tab transferred to the WRS tills at the end of the night).
+function payMethodName(m) { return m === "cash" ? "Cash" : m === "wrs" ? "WRS" : m === "tab" ? "Tab" : "Card"; }
 function payBadgeHTML(method) {
-  const k = method === "cash" ? "cash" : method === "tab" ? "tab" : "card";
+  const k = method === "cash" ? "cash" : method === "tab" || method === "wrs" ? "tab" : "card";
   return `<span class="tag pay-tag pay-${k}">${PAY_LABELS[k]}</span>`;
 }
 function buildOrderCard(o, opts) {
@@ -2107,16 +2116,18 @@ function openRefundScreen(opts) {
     document.body.appendChild(el);
   }
   const { order, sale, item, pence } = opts;
-  const amount = poundsText(pence), cash = (sale.method || "card") === "cash";
+  const amount = poundsText(pence), cash = (sale.method || "card") === "cash", wrs = sale.method === "wrs";
   el.querySelector("#rfTitle").textContent = `Refund · ${orderLabel(order)}`;
   el.querySelector("#rfAmount").textContent = amount;
-  el.querySelector("#rfLines").innerHTML = `<div>${item.qty} × ${esc(item.name)}</div><div class="oc-muted">${esc(order.flagReason || "")}${order.flagReason ? " · " : ""}paid by ${cash ? "cash" : "card"}${pence < item.pence * item.qty ? ` · discount on the order taken off (full price ${poundsText(item.pence * item.qty)})` : ""}</div>`;
-  el.querySelector("#rfHowto").innerHTML = cash
+  el.querySelector("#rfLines").innerHTML = `<div>${item.qty} × ${esc(item.name)}</div><div class="oc-muted">${esc(order.flagReason || "")}${order.flagReason ? " · " : ""}paid by ${cash ? "cash" : wrs ? "transfer to WRS" : "card"}${pence < item.pence * item.qty ? ` · discount on the order taken off (full price ${poundsText(item.pence * item.qty)})` : ""}</div>`;
+  el.querySelector("#rfHowto").innerHTML = wrs
+    ? `This tab was transferred to WRS. Take <strong>${amount}</strong> off the customer's tab on the WRS till, then log it here.`
+    : cash
     ? `Give the customer <strong>${amount}</strong> back in cash from the till, then log the refund.`
     : `On the card machine choose <strong>Refund</strong>, key in <strong>${amount}</strong> and have the customer tap the same card. Once it's approved, log the refund.`;
   const err = el.querySelector("#rfError"); err.hidden = true;
   const confirm = el.querySelector("#rfConfirm");
-  confirm.textContent = cash ? `Cash given back, log ${amount} refund` : `Refund approved, log ${amount} refund`;
+  confirm.textContent = wrs ? `Taken off the WRS tab, log ${amount}` : cash ? `Cash given back, log ${amount} refund` : `Refund approved, log ${amount} refund`;
   confirm.disabled = false;
   el.hidden = false;
   el.querySelector("#rfCancel").focus();
