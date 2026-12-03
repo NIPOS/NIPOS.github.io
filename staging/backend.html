@@ -718,7 +718,7 @@ table.data-table tr:last-child td{border-bottom:0;}
   .kpi-row{grid-template-columns:1fr 1fr;}
 }
 </style>
-<link rel="stylesheet" href="nipos.css?v=20261203n">
+<link rel="stylesheet" href="nipos.css?v=20261203o">
 </head>
 <body>
 <div class="login-gate" id="loginGate">
@@ -1480,8 +1480,8 @@ table.data-table tr:last-child td{border-bottom:0;}
 </div>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.js"></script>
-<script src="db.js?v=20261203n"></script>
-<script src="nipos-app.js?v=20261203n"></script>
+<script src="db.js?v=20261203o"></script>
+<script src="nipos-app.js?v=20261203o"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.5.1/chart.umd.min.js"></script>
 <script>
 initTheme();
@@ -5858,7 +5858,7 @@ document.getElementById("venueModalSave").addEventListener("click", async () => 
 });
 async function deleteVenueFlow(venue) {
   if (!currentUser.perms.globalAdmin) { alert("Only a Global Admin can delete a venue."); return; }
-  if (!confirm(`Delete "${venue.name}"? This permanently erases its sales history, orders, products and Z reports for everyone. This can't be undone.`)) return;
+  if (!confirm(`Delete "${venue.name}"? Only a venue with no sales history can be deleted (a venue that has traded: switch it off with Venue Open instead). This erases its products and settings for everyone and can't be undone.`)) return;
   const typed = prompt(`Type the venue's name to confirm: ${venue.name}`);
   if (typed !== venue.name) { if (typed !== null) alert("Name didn't match, nothing was deleted."); return; }
   const res = await deleteVenue(venue.id);
