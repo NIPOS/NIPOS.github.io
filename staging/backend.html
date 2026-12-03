@@ -1292,7 +1292,7 @@ table.data-table tr:last-child td{border-bottom:0;}
     <div id="tabModalLines"></div>
     <div class="tab-limit-box" id="tabLimitBox"></div>
     <p class="note" id="tabModalMsg" role="status"></p>
-    <div class="modal-actions"><span style="flex:1"></span><button type="button" class="btn btn-accent" id="tabModalClose">Done</button></div>
+    <div class="modal-actions"><button type="button" class="btn btn-danger" id="tabCloseBtn" hidden>Close this tab</button><span style="flex:1"></span><button type="button" class="btn btn-accent" id="tabModalClose">Done</button></div>
   </div>
 </div>
 <div class="modal-overlay" id="catModal" hidden>
@@ -1787,7 +1787,7 @@ function productExtrasText(it){
 }
 function productExtrasEditorHTML(it, cat){
   let h = "";
-  if (featureOn("stockCounts")) {
+  if (featureOn("stockCounts") && hasGrant("setStockLeft")) {
     const n = stockFor(it.name);
     h += `<label class="field">Stock left <span class="note">(empty = not counted; at 0 it goes on stop)</span></label><input type="number" class="edit-stock" aria-label="Stock left" min="0" step="1" value="${n === null || n === "varies" ? "" : n}" placeholder="${n === "varies" ? "Differs by venue" : "Not counted"}" style="max-width:160px;">`;
   }
@@ -1795,7 +1795,7 @@ function productExtrasEditorHTML(it, cat){
     const mine = new Set(it.tags || []);
     h += `<span class="field">Tags</span><div class="feature-people">${dietTagList().map(t => `<label><input type="checkbox" class="edit-tag" value="${esc(t.code)}" ${mine.has(t.code) ? "checked" : ""}>${esc(t.code)} · ${esc(t.name)}</label>`).join("")}</div>`;
   }
-  if (featureOn("scheduledPrices")) {
+  if (featureOn("scheduledPrices") && hasGrant("schedulePrices")) {
     const pc = it.priceChange || {};
     const sizes = it.sizes && it.sizes.length ? it.sizes : null;
     const box = (cls, label, pence, extra) => `<div class="size-edit-row"><label>${label}</label><input type="number" step="0.01" class="${cls}" aria-label="New ${esc(label)}" ${extra || ""} value="${pence != null ? fmtPoundsFromPence(pence) : ""}"></div>`;
@@ -2490,9 +2490,9 @@ const FEATURE_EDITORS = {
       const kinds = [["orders", "New orders"], ["refunds", "Refunds"], ["stops", "Stops"], ["zreads", "Z Reads"], ["wrs", "Tabs transferred to WRS"]];
       const hooks = [["order", "Orders and refunds"], ["zread", "Z Reads"], ["stop", "Stops"], ["wrs", "Tabs to WRS"]];
       return `<span class="field">Send these to the webhooks</span><div class="feature-people">${kinds.map(([k, l]) => `<label><input type="checkbox" data-dc-ev="${k}" ${ev[k] !== false ? "checked" : ""}>${l}</label>`).join("")}</div>
-        <span class="field">Test each venue's webhooks</span>
-        <table class="feature-table"><tbody>${(venues.length ? venues : myVenues).map(v => `<tr><th scope="row">${esc(v.name)}</th><td>${hooks.map(([h, l]) => v.discordWebhooks && v.discordWebhooks[h] ? `<button type="button" class="btn btn-ghost btn-sm" data-act="dc-test" data-venue="${esc(v.id)}" data-hook="${h}">Test ${esc(l)}</button>` : `<span class="note">${esc(l)}: not set</span>`).join(" ")}</td></tr>`).join("")}</tbody></table>
-        <div class="feature-actions"><button type="button" class="btn btn-solid" data-act="save-editor" data-key="discordSettings">Save</button></div>`;
+        <span class="field">${hasGrant("testWebhooks") ? "Test each venue's webhooks" : "Each venue's webhooks"}</span>
+        <table class="feature-table"><tbody>${(venues.length ? venues : myVenues).map(v => `<tr><th scope="row">${esc(v.name)}</th><td>${hooks.map(([h, l]) => v.discordWebhooks && v.discordWebhooks[h] ? !hasGrant("testWebhooks") ? `<span class="note">${esc(l)}: set</span>` : `<button type="button" class="btn btn-ghost btn-sm" data-act="dc-test" data-venue="${esc(v.id)}" data-hook="${h}">Test ${esc(l)}</button>` : `<span class="note">${esc(l)}: not set</span>`).join(" ")}</td></tr>`).join("")}</tbody></table>
+        ${hasGrant("discordSettings") ? `<div class="feature-actions"><button type="button" class="btn btn-solid" data-act="save-editor" data-key="discordSettings">Save</button></div>` : ""}`;
     },
     read(){ const events = {}; F("[data-dc-ev]").forEach(c => { events[c.dataset.dcEv] = c.checked; }); return { events }; }
   },
@@ -3028,7 +3028,7 @@ function renderFeatures(){
   const q = document.getElementById("featureSearch").value.trim().toLowerCase();
   const cat = FEATURE_CATS.find(c => c.id === featureCat);
   const shown = (q ? FEATURES.filter(f => (f.name + " " + f.about).toLowerCase().includes(q))
-    : cat ? cat.keys.map(k => FEATURES.find(f => f.key === k)).filter(Boolean) : []).filter(f => hasGrant(f.key));
+    : cat ? cat.keys.map(k => FEATURES.find(f => f.key === k)).filter(Boolean) : []).filter(f => hasGrant(f.key) || (f.key === "discordSettings" && hasGrant("testWebhooks")));
   document.getElementById("featureBackBtn").hidden = !cat || settingsFromMenu;
   document.getElementById("featureTitle").textContent = cat ? cat.name : "Features";
   document.getElementById("featureTitle").hidden = settingsFromMenu;
@@ -4683,6 +4683,7 @@ function renderTabModal(){
   document.getElementById("tabModalTitle").textContent = `${t.name}'s tab`;
   document.getElementById("tabModalSub").textContent = `${venueName(t.__venue)}${t.table ? " · Table " + t.table : ""} · opened ${fmtTime(t.ts)}${t.openedBy ? " by " + t.openedBy : ""}`;
   document.getElementById("tabModalLines").innerHTML = `<div class="tab-lines">${(t.lines || []).map(l => `<div class="tl"><span>${l.qty}× ${esc(l.name)}</span><span>${fmt(l.pence * l.qty)}</span></div>`).join("")}<div class="tl total"><span>On the tab</span><span>${fmt(total)}</span></div></div>`;
+  document.getElementById("tabCloseBtn").hidden = !hasGrant("closeTabs");
   const box = document.getElementById("tabLimitBox");
   if (document.activeElement && box.contains(document.activeElement)) return; // don't redraw under someone typing
   box.innerHTML = canChangeTabLimits()
@@ -4709,6 +4710,28 @@ function renderTabModal(){
   });
 }
 document.getElementById("tabModalClose").addEventListener("click", () => { document.getElementById("tabModal").hidden = true; tabModalId = null; });
+// Close a tab nobody is going to pay (given by $YSTEM): it's kept as an abandoned order, like
+// "Customer left without paying" on the till, so it shows in reports but not in takings.
+document.getElementById("tabCloseBtn").addEventListener("click", async () => {
+  const t = backendTabs.find(x => x.id === tabModalId); if (!t || !hasGrant("closeTabs")) return;
+  const total = tabLinesTotal(t);
+  if (!confirm(`Close ${t.name}'s tab (${fmt(total)}) without it being paid? It's kept as an abandoned order and doesn't count in takings.`)) return;
+  const btn = document.getElementById("tabCloseBtn"); btn.disabled = true;
+  try {
+    const { data } = await supabaseClient.from("tabs").select("data").eq("id", t.id).maybeSingle();
+    if (!data) { document.getElementById("tabModalMsg").textContent = "This tab has just been paid or closed."; btn.disabled = false; loadTabsPage(); return; }
+    const lines = data.data.lines || [], sum = lines.reduce((n, l) => n + l.pence * l.qty, 0), now = Date.now();
+    const row = { id: "a" + now + Math.random().toString(36).slice(2, 6), ts: now, items: lines.map(l => ({ name: l.name, pence: l.pence, qty: l.qty })), base: sum, discountAmount: 0, discountLabel: null, happyHour: false, total: sum, table: data.data.table || null, notes: `Tab "${data.data.name}" closed from the Backend by ${currentUser.name}`, tabName: data.data.name, closedBy: currentUser.name };
+    const { error: e1 } = await supabaseClient.from("abandoned").insert({ id: row.id, ts: now, venue_id: t.__venue, data: row });
+    if (e1) throw e1;
+    const { error: e2 } = await supabaseClient.from("tabs").delete().eq("id", t.id);
+    if (e2) throw e2;
+    logActivity("Closed a tab from the Backend", `${data.data.name}: ${fmt(sum)}, ${lines.reduce((n, l) => n + l.qty, 0)} items, kept as an abandoned order`, t.__venue);
+    document.getElementById("tabModal").hidden = true; tabModalId = null;
+  } catch (e) { document.getElementById("tabModalMsg").textContent = "Couldn't close the tab. Try again."; }
+  btn.disabled = false;
+  loadTabsPage();
+});
 document.getElementById("navTabs").addEventListener("click", () => {
   loadTabsPage();
   clearInterval(tabsTimer);
@@ -5192,12 +5215,21 @@ const PAGE_PERMS = [["dashboard", "Sales Dashboard"], ["realtime", "Real-time Sa
 const MASTER_EXTRAS = [["masterTheme", "Master theme"], ["tillLayout", "Till layout"], ["paymentColours", "Payment badge colours"], ["siteName", "Name for all venues"]];
 // Switching a feature on or off is always $YSTEM's. What $YSTEM gives out is "Edit <setting>": its
 // options, without the switch. Settings that are only a switch (or $YSTEM's alone) aren't given out.
-const MASTER_ONLY = ["backup", "staffTakings", "reportHeader"];
+const MASTER_ONLY = ["backup", "staffTakings", "reportHeader", "scheduledPrices", "favourites", "tabs", "clockInOut"];
+// Permissions $YSTEM gives that aren't a setting's options: things done elsewhere (e.g. in the product
+// editor), by section. And settings whose permission is an action rather than "Edit …".
+const MASTER_ACTIONS = {
+  stock: [["setStockLeft", "Set stock left on products"], ["schedulePrices", "Schedule price changes"]],
+  customers: [["closeTabs", "Close a tab from the Backend"]],
+  webhooks: [["testWebhooks", "Test webhooks"]]
+};
+const MASTER_LABELS = { copyVenue: "Copy a venue's setup" };
 function grantableMaster(){
-  return FEATURE_CATS.map(c => ({ cat: c.name, keys: c.keys.filter(k => !MASTER_ONLY.includes(k)).map(k => [k, "Edit " + lowerFirst((FEATURES.find(f => f.key === k) || {}).name || k)]).concat(c.id === "looks" ? MASTER_EXTRAS.map(([k, n]) => [k, "Edit " + lowerFirst(n)]) : []) })).filter(g => g.keys.length);
+  return FEATURE_CATS.map(c => ({ cat: c.name, keys: c.keys.filter(k => !MASTER_ONLY.includes(k)).map(k => [k, MASTER_LABELS[k] || "Edit " + lowerFirst((FEATURES.find(f => f.key === k) || {}).name || k)])
+    .concat(c.id === "looks" ? MASTER_EXTRAS.map(([k, n]) => [k, "Edit " + lowerFirst(n)]) : []).concat(MASTER_ACTIONS[c.id] || []) })).filter(g => g.keys.length);
 }
 function lowerFirst(t){ return /^[A-Z][a-z]/.test(t) ? t[0].toLowerCase() + t.slice(1) : t; }
-function masterSettingName(k){ const f = FEATURES.find(x => x.key === k) || MASTER_EXTRAS.map(([key, name]) => ({ key, name })).find(x => x.key === k); return f ? f.name : k; }
+function masterSettingName(k){ const all = grantableMaster().flatMap(g => g.keys); const hit = all.find(x => x[0] === k); return hit ? hit[1] : k; }
 function masterGrantsOf(uid){ const g = (systemSettings.masterGrants || {})[uid]; return Array.isArray(g) ? g : []; }
 function isMaster(){ return !!(currentUser && currentUser.system && systemPassword); }
 function hasGrant(key){ return isMaster() || (!MASTER_ONLY.includes(key) && !!currentUser && !currentUser.system && !!currentUser.perms.backendAccess && masterGrantsOf(currentUserId).includes(key)); }
@@ -5207,7 +5239,7 @@ function navMsAllowed(el){
   if (isMaster()) return true;
   if (!currentUser || currentUser.system || el.dataset.nav === "wipe") return false;
   const cat = FEATURE_CATS.find(c => c.id === el.dataset.fcat);
-  return [...(cat ? cat.keys : []), ...(el.dataset.nav === "looks" ? MASTER_EXTRAS.map(x => x[0]) : [])].some(hasGrant);
+  return [...(cat ? cat.keys : []), ...(el.dataset.nav === "looks" ? MASTER_EXTRAS.map(x => x[0]) : []), ...(el.dataset.nav === "webhooks" ? ["testWebhooks"] : [])].some(hasGrant);
 }
 function applyPagePerms(){
   document.querySelectorAll(".nav-ms").forEach(el => { el.hidden = !navMsAllowed(el); });
