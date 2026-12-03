@@ -203,6 +203,9 @@ input[type="text"],input[type="password"],input[type="number"],select{width:100%
 /* Rail: a dark strip of section icons; the open section's pages sit beside it. */
 @media (min-width:901px){
   html[data-be-layout="rail"] .sidebar{width:300px;background:var(--surface);}
+  /* No section open: just the strip, and the page gets the rest of the width. */
+  html[data-be-layout="rail"] .sidebar:not(:has(.nav-sec-head[aria-expanded="true"])){width:76px;}
+  html[data-be-layout="rail"] .sidebar:not(:has(.nav-sec-head[aria-expanded="true"])) .sidebar-nav{grid-template-columns:76px 0;}
   html[data-be-layout="rail"] .sidebar-nav{display:grid;grid-template-columns:76px 1fr;grid-template-rows:repeat(11, auto) 1fr;align-content:start;padding:0;height:100%;background:linear-gradient(to right, #0E2233 76px, transparent 76px);}
   html[data-be-layout="rail"] .nav-sec{display:contents;}
   html[data-be-layout="rail"] .nav-home,html[data-be-layout="rail"] .nav-sec-head{grid-column:1;flex-direction:column;justify-content:center;gap:4px;width:64px;min-height:62px;margin:4px 6px 0;padding:6px 0;color:#C9D7E3;font-size:11px;font-weight:700;text-align:center;border-radius:12px;background:none;}
@@ -336,6 +339,30 @@ input[type="text"],input[type="password"],input[type="number"],select{width:100%
 .staff-filters input[type="search"]{width:100%;padding:10px 12px;border-radius:9px;border:1px solid var(--border);background:var(--surface-2);color:var(--text);font-size:14px;}
 .sm-select{display:flex;gap:8px;margin-top:6px;}
 .sm-actions{align-items:center;}
+
+/* ---------- Stock › Products and stops: venue first, then a compact category list ---------- */
+#page-products .page-header .tab-row,#page-products [data-page-venue-wrap]{display:none !important;}
+#page-products #tab-catalogue,#page-products #tab-categories{display:block;}
+#page-products #tab-catalogue > .toolbar,#page-products #productsList,#page-products #tab-categories > .toolbar,#page-products #categoriesList{display:none;}
+.stock-pick h2{font-size:20px;margin:0 0 4px;}
+.venue-cards{display:grid;grid-template-columns:repeat(auto-fill, minmax(240px, 1fr));gap:12px;margin-top:12px;}
+.venue-card{display:flex;align-items:center;gap:14px;min-height:76px;padding:14px 18px;background:var(--surface);border:1px solid var(--border);border-left:8px solid var(--vc);border-radius:var(--radius, 12px);font:inherit;font-weight:800;font-size:17px;color:var(--text);text-align:left;cursor:pointer;}
+.venue-card:hover{box-shadow:var(--shadow);}
+.venue-card small{display:block;font-weight:600;font-size:13px;color:var(--text-muted);}
+.stock-band{display:flex;align-items:center;gap:14px;padding:12px 16px;background:var(--surface);border:1px solid var(--border);border-left:8px solid var(--venue, var(--accent));border-radius:var(--radius, 12px);margin-bottom:12px;}
+.stock-band .sb-dot{width:16px;height:16px;border-radius:50%;background:var(--venue, var(--accent));flex:0 0 auto;}
+.stock-band .sb-text{flex:1;display:flex;flex-direction:column;}
+.stock-band small{font-size:12.5px;color:var(--text-muted);font-weight:600;}
+.stock-band strong{font-size:19px;font-family:var(--font-display);}
+.stock-tools{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:12px;}
+.stock-tools input{flex:1;min-width:220px;padding:10px 12px;border-radius:9px;border:1px solid var(--border);background:var(--surface-2);color:var(--text);font-size:14px;}
+.stock-table .st-stop{font-weight:800;color:var(--danger);}
+.stock-table .st-order{color:var(--text-muted);width:40px;}
+#catModal{z-index:55;}
+.cat-head{display:flex;gap:10px;flex-wrap:wrap;align-items:flex-end;margin-bottom:12px;padding-bottom:12px;border-bottom:1px solid var(--border);}
+.cat-head label{display:flex;flex-direction:column;flex:1;min-width:220px;}
+.cat-head .field{margin-top:0;}
+#catModalItems .product-row:first-child{padding-top:4px;}
 .qa-edit{display:grid;gap:4px;max-height:60vh;overflow-y:auto;}
 .qa-edit label{display:flex;align-items:center;gap:10px;min-height:44px;font-size:14.5px;}
 .qa-edit label input{width:22px;height:22px;}
@@ -366,7 +393,7 @@ input[type="text"],input[type="password"],input[type="number"],select{width:100%
 .icon-btn{background:var(--surface-2);border:1px solid var(--border);color:var(--text);border-radius:10px;cursor:pointer;font-size:14px;flex:0 0 auto;}
 .sidebar-backdrop{display:none;}
 
-.main-content{flex:1;min-width:0;padding:16px 20px 60px;max-width:1400px;}
+.main-content{flex:1;min-width:0;padding:16px 20px 60px;max-width:1400px;overflow-x:auto;}
 .status{font-size:14px;font-weight:700;margin-bottom:16px;padding:10px 12px;border-radius:10px;color:var(--text);background:var(--danger-soft);border:1px solid var(--danger);}
 
 .page{display:none;}
@@ -629,7 +656,7 @@ table.data-table tr:last-child td{border-bottom:0;}
   .kpi-row{grid-template-columns:1fr 1fr;}
 }
 </style>
-<link rel="stylesheet" href="nipos.css?v=20261203d">
+<link rel="stylesheet" href="nipos.css?v=20261203e">
 </head>
 <body>
 <div class="login-gate" id="loginGate">
@@ -717,7 +744,6 @@ table.data-table tr:last-child td{border-bottom:0;}
         <button class="nav-sec-head" type="button" aria-expanded="false"><span data-icon="box"></span><span class="nsh-name" data-short="Stock">Stock</span><span class="nsh-chev" data-icon="chev"></span></button>
         <div class="nav-sec-body">
           <button class="nav-item" data-page="products" data-nav="products" data-tab="catalogue">Products and stops</button>
-          <button class="nav-item" data-page="products" data-nav="categories" data-tab="categories">Categories</button>
           <button class="nav-item" data-page="discounts" data-nav="discounts">Deals and offers</button>
           <button class="nav-item nav-ms" data-page="themes" data-nav="stock-settings" data-fcat="stock" hidden>Stock settings</button>
         </div>
@@ -858,6 +884,21 @@ table.data-table tr:last-child td{border-bottom:0;}
           <button class="tab-btn active" data-tab="catalogue">Catalogue</button>
           <button class="tab-btn" data-tab="categories">Categories</button>
         </div>
+      </div>
+      <!-- First, which venue: nothing here can change another venue's menu by mistake. -->
+      <div id="stockPick" class="stock-pick" hidden>
+        <h2>Which venue's menu?</h2>
+        <p class="note">Everything you change here is for the venue you pick, and only that venue.</p>
+        <div class="venue-cards" id="stockVenueCards"></div>
+      </div>
+      <div id="stockMain" hidden>
+        <div class="stock-band"><span class="sb-dot" aria-hidden="true"></span><div class="sb-text"><small>Changing the menu for</small><strong id="stockVenueName"></strong></div><button type="button" class="btn btn-ghost btn-sm" id="stockChangeVenue">Change venue</button></div>
+        <div class="stock-tools">
+          <input type="search" id="stockSearch" placeholder="Find a category or product" aria-label="Find a category or product" autocomplete="off">
+          <button type="button" class="btn btn-ghost" id="stockAddCat">+ Add category</button>
+          <button type="button" class="btn btn-accent" id="stockAddProd">+ Add product</button>
+        </div>
+        <div class="card staff-card"><div class="table-scroll" id="stockTable"></div></div>
       </div>
 
       <div class="tab-panel active" id="tab-catalogue">
@@ -1183,6 +1224,20 @@ table.data-table tr:last-child td{border-bottom:0;}
   </main>
 </div>
 
+<div class="modal-overlay" id="catModal" hidden>
+  <div class="modal-card staff-modal" role="dialog" aria-modal="true" aria-labelledby="catModalTitle">
+    <h3 id="catModalTitle">Category</h3>
+    <p class="note" id="catModalVenue"></p>
+    <div id="catModalHead"></div>
+    <div id="catModalItems"></div>
+    <div class="modal-actions sm-actions">
+      <button type="button" class="btn btn-danger" id="catModalDelete">Delete category</button>
+      <span style="flex:1"></span>
+      <button type="button" class="btn btn-ghost" id="catModalAddProd">+ Add a product here</button>
+      <button type="button" class="btn btn-accent" id="catModalClose">Done</button>
+    </div>
+  </div>
+</div>
 <div class="modal-overlay" id="productModal" hidden>
   <div class="modal-card" role="dialog" aria-modal="true" aria-labelledby="productModalTitle" style="max-width:560px;">
     <h3 id="productModalTitle">Edit product</h3>
@@ -1323,8 +1378,8 @@ table.data-table tr:last-child td{border-bottom:0;}
 </div>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.js"></script>
-<script src="db.js?v=20261203d"></script>
-<script src="nipos-app.js?v=20261203d"></script>
+<script src="db.js?v=20261203e"></script>
+<script src="nipos-app.js?v=20261203e"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.5.1/chart.umd.min.js"></script>
 <script>
 initTheme();
@@ -3250,6 +3305,7 @@ function showPage(page){
   markNav(page);
   closeSidebar();
   if (page === "home") renderHome();
+  if (page === "products" && from !== "products") { stockVenueChosen = myVenues.length === 1; renderStock(); }
 }
 document.querySelectorAll(".sidebar .nav-item[data-page]").forEach(el => el.addEventListener("click", () => openNav(el)));
 
@@ -3384,6 +3440,8 @@ function markNav(page){
 }
 function openNav(el){
   currentNav = el.dataset.nav;
+  // Rail: Home folds the open section away, so Home gets the full width.
+  if (el.dataset.nav === "home" && railMode()) document.querySelectorAll(".nav-sec-head").forEach(h => h.setAttribute("aria-expanded", "false"));
   if (el.dataset.page === "themes") showSettingsView(el);
   showPage(el.dataset.page);
   if (el.dataset.page === "products" && el.dataset.tab) { const t = document.querySelector(`#page-products .tab-btn[data-tab="${el.dataset.tab}"]`); if (t) t.click(); }
@@ -3492,7 +3550,6 @@ function applyBackendLayout(){
   if (railMode()) {
     const open = [...document.querySelectorAll(".nav-sec")].filter(x => x.querySelector('.nav-sec-head[aria-expanded="true"]'));
     open.slice(1).forEach(x => x.querySelector(".nav-sec-head").setAttribute("aria-expanded", "false"));
-    if (!open.length) { const q = document.getElementById("quickSec"); q.querySelector(".nav-sec-head").setAttribute("aria-expanded", "true"); }
   }
   renderTopMenu();
   if (currentPage === "home") renderHome();
@@ -3951,13 +4008,18 @@ document.getElementById("openAddCategoryBtn").addEventListener("click", () => { 
 document.getElementById("addCategoryCancel").addEventListener("click", () => { document.getElementById("addCategoryModal").hidden = true; });
 document.getElementById("productModalClose").addEventListener("click", () => { document.getElementById("productModal").hidden = true; });
 // Escape closes the Products pop-ups without saving.
-document.addEventListener("keydown", e => { if (e.key === "Escape") ["addProductCard", "addCategoryModal", "productModal"].forEach(id => { document.getElementById(id).hidden = true; }); });
+document.addEventListener("keydown", e => {
+  if (e.key !== "Escape") return;
+  const top = ["addProductCard", "addCategoryModal", "productModal"].find(id => !document.getElementById(id).hidden);
+  if (top) document.getElementById(top).hidden = true; else if (!document.getElementById("catModal").hidden) closeCatModal();
+});
 document.getElementById("productSearch").addEventListener("input", renderProductsList);
 document.getElementById("productCategoryFilter").addEventListener("change", renderProductsList);
 
 function renderProductsList(){
+  if (catModalId && !document.getElementById("catModal").hidden) setTimeout(renderCatModal, 0);
   const wrap = document.getElementById("productsList");
-  if (!realCategories.length) { renderEmptyCatalogueBanner(wrap); return; }
+  if (!realCategories.length) { wrap.innerHTML = ""; return; } // the page's own list shows how to start a menu
   const q = document.getElementById("productSearch").value.trim().toLowerCase();
   const filterCat = document.getElementById("productCategoryFilter").value;
   wrap.innerHTML = "";
@@ -4331,56 +4393,103 @@ document.getElementById("addCategoryBtn").addEventListener("click", async () => 
   document.getElementById("addCategoryModal").hidden = true;
   renderCategoriesList(); renderCategoryFilterOptions(); renderNewProductCategoryOptions();
 });
-function renderCategoriesList(){
-  const wrap = document.getElementById("categoriesList");
-  wrap.innerHTML = "";
-  const cats = realCategories.slice().sort((a,b)=>a.order-b.order);
-  if (!cats.length) { wrap.innerHTML = `<div class="empty">None yet.</div>`; return; }
-  cats.forEach((cat, idx) => {
-    const catItems = realItems.filter(it => it.categoryId === cat.id);
-    const itemCount = catItems.length;
-    const allStopped = itemCount > 0 && catItems.every(it => stops.has(it.name));
-    const someStopped = catItems.filter(it => stops.has(it.name)).length;
-    const row = document.createElement("div");
-    row.className = "row";
-    row.innerHTML = `
-      <div class="info">
-        <div class="name"><input type="text" class="cat-name-input" aria-label="Category name" value="${cat.name.replace(/"/g,"&quot;")}" style="width:auto;display:inline-block;padding:4px 8px;font-size:13.5px;font-weight:600;"></div>
-        <div class="sub">${itemCount} item${itemCount===1?"":"s"} · ${cat.mode === "food" ? "Food" : "Drinks"}${cat.isSpirit ? " · Spirit" : ""}${cat.isBeer ? " · Draught" : ""}${allStopped ? ` <span class="stop-tag">On stop</span>` : someStopped ? ` · ${someStopped} on stop` : ""}</div>
-      </div>
-      ${itemCount ? `<button type="button" class="stop-btn cat-stop-btn${allStopped ? " on" : ""}" aria-label="${allStopped ? "Put all of " + esc(cat.name) + " back on sale" : "Put all of " + esc(cat.name) + " on stop"}">${allStopped ? "Back on sale" : "Stop all"}</button>` : ""}
-      ${cat.__copies ? `<span class="note" style="margin:0;">Pick one venue to re-order or delete</span>` : `<button type="button" class="btn btn-ghost btn-sm move-up-btn" aria-label="Move ${esc(cat.name)} up" ${idx===0?"disabled":""}>${icon("up")}</button>
-      <button type="button" class="btn btn-ghost btn-sm move-down-btn" aria-label="Move ${esc(cat.name)} down" ${idx===cats.length-1?"disabled":""}>${icon("down")}</button>
-      <button type="button" class="btn btn-danger btn-sm del-cat-btn">Delete</button>`}`;
-    row.querySelector(".cat-name-input").addEventListener("change", async e => {
-      const newName = e.target.value.trim() || cat.name;
-      if (newName !== cat.name) logActivity("Renamed a category", `${cat.name} → ${newName}`, cat.__copies ? null : undefined);
-      if (cat.__copies) {
-        for (const c of cat.__copies) { c.cat.name = newName; await upsertFor("categories", c.venueId, c.cat); }
-        cat.name = newName;
-      } else { cat.name = newName; await categoriesStore.save(cat); }
-      renderCategoryFilterOptions(); renderNewProductCategoryOptions(); renderProductsList();
-    });
-    const catStop = row.querySelector(".cat-stop-btn");
-    if (catStop) catStop.addEventListener("click", async () => {
-      catStop.disabled = true;
-      await setStopsForNames(catItems.map(it => it.name), !allStopped);
-      renderCategoriesList(); renderProductsList();
-    });
-    if (cat.__copies) { wrap.appendChild(row); return; }
-    row.querySelector(".move-up-btn").addEventListener("click", async () => { await swapCategoryOrder(cats, idx, idx-1); });
-    row.querySelector(".move-down-btn").addEventListener("click", async () => { await swapCategoryOrder(cats, idx, idx+1); });
-    row.querySelector(".del-cat-btn").addEventListener("click", async () => {
-      if (itemCount > 0) { alert(`Move or delete the ${itemCount} product${itemCount===1?"":"s"} in "${cat.name}" first.`); return; }
-      if (!confirm(`Delete category "${cat.name}"?`)) return;
-      await categoriesStore.remove(cat.id);
-      logActivity("Deleted a category", cat.name);
-      realCategories = realCategories.filter(c => c.id !== cat.id);
-      renderCategoriesList(); renderCategoryFilterOptions(); renderNewProductCategoryOptions();
-    });
-    wrap.appendChild(row);
-  });
+/* ---------- Stock › Products and stops ----------
+   First you pick a venue (from a list, every time you open the page), so nothing here changes another
+   venue's menu by mistake. Then a compact list of that venue's categories; tap one to open it: rename,
+   stop or start the lot, move it, delete it, and every product in it with its own stop button and Edit. */
+let stockVenueChosen = false, catModalId = null;
+function stockVenues(){ return myVenues.slice(); }
+function renderStock(){
+  const pick = document.getElementById("stockPick"), main = document.getElementById("stockMain");
+  if (!pick) return;
+  const needPick = !stockVenueChosen || productsAllVenues || !currentVenue;
+  pick.hidden = !needPick; main.hidden = needPick;
+  if (needPick) {
+    document.getElementById("stockVenueCards").innerHTML = stockVenues().map(v => `<button type="button" class="venue-card" style="--vc:${VENUE_ACCENTS[venueAccentKey(v)].color}" data-stock-venue="${esc(v.id)}"><span>${esc(v.name)}<small>${v.active === false ? "Closed" : "Open"}${v.id === currentVenueId && !productsAllVenues ? " · last used" : ""}</small></span></button>`).join("") || `<div class="empty">You don't have any venues yet.</div>`;
+    document.querySelectorAll("[data-stock-venue]").forEach(b => b.addEventListener("click", async () => {
+      b.disabled = true;
+      productsAllVenues = false;
+      setCurrentVenueId(b.dataset.stockVenue);
+      stockVenueChosen = true;
+      await resolveVenueSelection();
+      refreshCornerIdentity();
+      renderStock();
+    }));
+    return;
+  }
+  document.getElementById("stockVenueName").textContent = currentVenue.name;
+  renderCategoriesList();
 }
+document.getElementById("stockChangeVenue").addEventListener("click", () => { stockVenueChosen = false; renderStock(); });
+document.getElementById("stockSearch").addEventListener("input", () => renderCategoriesList());
+document.getElementById("stockAddCat").addEventListener("click", () => document.getElementById("openAddCategoryBtn").click());
+document.getElementById("stockAddProd").addEventListener("click", () => document.getElementById("toggleAddProductBtn").click());
+function stockQuery(){ const el = document.getElementById("stockSearch"); return el ? el.value.trim().toLowerCase() : ""; }
+function renderCategoriesList(){
+  const wrap = document.getElementById("stockTable");
+  if (!wrap) return;
+  if (!realCategories.length) { renderEmptyCatalogueBanner(wrap); return; }
+  const q = stockQuery();
+  const cats = realCategories.slice().sort((a,b)=>a.order-b.order);
+  const rows = cats.map((cat, idx) => {
+    const items = realItems.filter(it => it.categoryId === cat.id);
+    if (q && !cat.name.toLowerCase().includes(q) && !items.some(it => it.name.toLowerCase().includes(q))) return "";
+    const stopped = items.filter(it => stops.has(it.name)).length;
+    const kind = [cat.mode === "food" ? "Food" : "Drinks", cat.isSpirit ? "Spirit" : "", cat.isBeer ? "Draught" : ""].filter(Boolean).join(" · ");
+    const hits = q ? items.filter(it => it.name.toLowerCase().includes(q)).map(it => it.name) : [];
+    return `<tr data-cat="${esc(cat.id)}"><td class="st-order">${idx + 1}</td><td><div class="st-name">${esc(cat.name)}</div>${hits.length ? `<div class="st-sub">${esc(hits.slice(0, 4).join(", "))}${hits.length > 4 ? "…" : ""}</div>` : ""}</td><td>${esc(kind)}</td><td>${items.length}</td><td class="${stopped ? "st-stop" : ""}">${!items.length ? "–" : stopped === items.length ? "All" : stopped || "–"}</td><td class="st-acts"><button type="button" class="btn btn-solid btn-sm">Open</button></td></tr>`;
+  }).join("");
+  wrap.innerHTML = rows ? `<table class="staff-table stock-table"><thead><tr><th>#</th><th>Category</th><th>Menu</th><th>Products</th><th>On stop</th><th><span class="sr-only">Open</span></th></tr></thead><tbody>${rows}</tbody></table>` : `<div class="empty" style="padding:16px;">Nothing called that.</div>`;
+  wrap.querySelectorAll("tr[data-cat]").forEach(tr => tr.addEventListener("click", () => openCatModal(tr.dataset.cat)));
+  if (catModalId && !document.getElementById("catModal").hidden) renderCatModal();
+}
+function openCatModal(id){ catModalId = id; renderCatModal(); document.getElementById("catModal").hidden = false; }
+function closeCatModal(){ document.getElementById("catModal").hidden = true; catModalId = null; }
+document.getElementById("catModalClose").addEventListener("click", closeCatModal);
+document.getElementById("catModalAddProd").addEventListener("click", () => {
+  document.getElementById("toggleAddProductBtn").click();
+  const sel = document.getElementById("newProductCategory"); if (sel && catModalId) { sel.value = catModalId; sel.dispatchEvent(new Event("change")); }
+});
+document.getElementById("catModalDelete").addEventListener("click", async () => {
+  const cat = realCategories.find(c => c.id === catModalId); if (!cat) return;
+  const n = realItems.filter(it => it.categoryId === cat.id).length;
+  if (n > 0) { alert(`Move or delete the ${n} product${n === 1 ? "" : "s"} in "${cat.name}" first.`); return; }
+  if (!confirm(`Delete the category "${cat.name}" at ${currentVenue.name}?`)) return;
+  await categoriesStore.remove(cat.id);
+  logActivity("Deleted a category", cat.name);
+  realCategories = realCategories.filter(c => c.id !== cat.id);
+  closeCatModal(); renderCategoriesList(); renderCategoryFilterOptions(); renderNewProductCategoryOptions();
+});
+function renderCatModal(){
+  const cats = realCategories.slice().sort((a,b)=>a.order-b.order), idx = cats.findIndex(c => c.id === catModalId), cat = cats[idx];
+  if (!cat) { closeCatModal(); return; }
+  const items = realItems.filter(it => it.categoryId === cat.id).sort((a,b)=>a.order-b.order);
+  const allStopped = items.length > 0 && items.every(it => stops.has(it.name));
+  document.getElementById("catModalTitle").textContent = cat.name;
+  document.getElementById("catModalVenue").textContent = `${currentVenue ? currentVenue.name : ""} only · ${items.length} product${items.length === 1 ? "" : "s"}`;
+  const head = document.getElementById("catModalHead");
+  head.innerHTML = `<div class="cat-head"><label><span class="field">Name</span><input type="text" id="catName" value="${esc(cat.name)}"></label>
+    ${items.length ? `<button type="button" class="stop-btn${allStopped ? " on" : ""}" id="catStopAll">${allStopped ? "All back on sale" : "Stop all"}</button>` : ""}
+    <button type="button" class="btn btn-ghost btn-sm" id="catUp" aria-label="Move ${esc(cat.name)} up the menu" ${idx === 0 ? "disabled" : ""}>${icon("up")} Up</button>
+    <button type="button" class="btn btn-ghost btn-sm" id="catDown" aria-label="Move ${esc(cat.name)} down the menu" ${idx === cats.length - 1 ? "disabled" : ""}>${icon("down")} Down</button></div>`;
+  head.querySelector("#catName").addEventListener("change", async e => {
+    const newName = e.target.value.trim() || cat.name;
+    if (newName === cat.name) return;
+    logActivity("Renamed a category", `${cat.name} → ${newName}`);
+    cat.name = newName; await categoriesStore.save(cat);
+    renderCategoryFilterOptions(); renderNewProductCategoryOptions(); renderCategoriesList();
+  });
+  const sa = head.querySelector("#catStopAll");
+  if (sa) sa.addEventListener("click", async () => { sa.disabled = true; await setStopsForNames(items.map(it => it.name), !allStopped); renderCategoriesList(); });
+  head.querySelector("#catUp").addEventListener("click", () => swapCategoryOrder(cats, idx, idx - 1));
+  head.querySelector("#catDown").addEventListener("click", () => swapCategoryOrder(cats, idx, idx + 1));
+  const list = document.getElementById("catModalItems"), q = stockQuery();
+  list.innerHTML = "";
+  const shown = q && !cat.name.toLowerCase().includes(q) ? items.filter(it => it.name.toLowerCase().includes(q)) : items;
+  if (!shown.length) list.innerHTML = `<div class="empty">No products in this category yet.</div>`;
+  shown.forEach(it => list.appendChild(renderProductRow(it, cat)));
+}
+
 async function swapCategoryOrder(cats, i, j){
   if (j < 0 || j >= cats.length) return;
   const a = cats[i], b = cats[j];
@@ -4751,7 +4860,7 @@ document.addEventListener("keydown", e => {
 const PERM_KEYS_ORDERED = Object.keys(PERM_LABELS).filter(k => k !== "globalAdmin" && k !== "active");
 // Backend pages anyone who edits staff can switch off for a person ("pg_<menu entry>"). Not set means
 // they see it as before, so nobody loses a page when this arrived.
-const PAGE_PERMS = [["dashboard", "Sales Dashboard"], ["reports", "Reports"], ["zreads", "X and Z Reads"], ["products", "Products and stops"], ["categories", "Categories"],
+const PAGE_PERMS = [["dashboard", "Sales Dashboard"], ["reports", "Reports"], ["zreads", "X and Z Reads"], ["products", "Products and stops"],
   ["discounts", "Deals and offers"], ["users", "Staff"], ["hours", "Hours"], ["venues", "Venues"], ["kitchens", "Kitchens"], ["settings", "Sign-out and sounds"],
   ["notifications", "Messages and pausing"], ["activity", "Activity log"]];
 // Master settings $YSTEM can give one at a time: every feature (not Backup), and the look settings.
