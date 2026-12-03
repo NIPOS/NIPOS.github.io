@@ -52,6 +52,18 @@ Deno.serve(async (req: Request) => {
 
     const safePerms = { ...(perms || {}) };
     if (!isGlobalAdmin) safePerms.globalAdmin = false; // only a global admin may grant global admin
+    // Safety net: nobody but $YSTEM gives a permission they don't hold themselves (see staff_permission_guard.sql).
+    // Page permissions (pg_…) are on unless set to No; a Global Admin holds the rest.
+    if (!callerRow?.data?.system) {
+      const held = (k: string) => k.startsWith("pg_") ? callerPerms[k] !== false : k === "globalAdmin" ? isGlobalAdmin : (isGlobalAdmin || !!callerPerms[k]);
+      for (const k of Object.keys(safePerms)) {
+        if (k === "active") continue;
+        if (k.startsWith("pg_")) { if (safePerms[k] !== false && !held(k)) safePerms[k] = false; }
+        else if (safePerms[k] && !held(k)) safePerms[k] = false;
+      }
+      // A page left unset counts as on, so set the pages the caller can't give to No.
+      for (const k of Object.keys(callerPerms)) if (k.startsWith("pg_") && callerPerms[k] === false) safePerms[k] = false;
+    }
 
     const { data: created, error: createErr } = await admin.auth.admin.createUser({
       email: emailFor(pin), password: pin, email_confirm: true

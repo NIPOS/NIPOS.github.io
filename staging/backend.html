@@ -329,6 +329,8 @@ input[type="text"],input[type="password"],input[type="number"],select{width:100%
 .yn span{min-width:52px;min-height:38px;display:inline-flex;align-items:center;justify-content:center;font-weight:800;font-size:13.5px;padding:0 12px;background:var(--surface-2);color:var(--text-muted);}
 .yn input:checked ~ .yn-y{background:var(--sel-bg);color:var(--sel-ink);}
 .yn input:not(:checked) ~ .yn-n{background:var(--text-muted);color:var(--surface);}
+.perm-item.locked .yn{opacity:.45;cursor:not-allowed;}
+.perm-lock{font-size:12px;font-weight:600;color:var(--text-muted);}
 .yn:has(input:focus-visible){outline:3px solid var(--focus, var(--accent));outline-offset:2px;}
 .perm-sec{margin:0 0 18px;}
 .perm-sec h4{margin:0 0 8px;font-size:15px;display:flex;align-items:center;gap:10px;flex-wrap:wrap;}
@@ -716,7 +718,7 @@ table.data-table tr:last-child td{border-bottom:0;}
   .kpi-row{grid-template-columns:1fr 1fr;}
 }
 </style>
-<link rel="stylesheet" href="nipos.css?v=20261203k">
+<link rel="stylesheet" href="nipos.css?v=20261203l">
 </head>
 <body>
 <div class="login-gate" id="loginGate">
@@ -1478,8 +1480,8 @@ table.data-table tr:last-child td{border-bottom:0;}
 </div>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.js"></script>
-<script src="db.js?v=20261203k"></script>
-<script src="nipos-app.js?v=20261203k"></script>
+<script src="db.js?v=20261203l"></script>
+<script src="nipos-app.js?v=20261203l"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.5.1/chart.umd.min.js"></script>
 <script>
 initTheme();
@@ -2894,7 +2896,7 @@ function renderRolePicker(){
 document.getElementById("umRole").addEventListener("change", e => {
   const t = (featureConfig("roleTemplates").templates || []).find(x => x.id === e.target.value);
   if (!t) return;
-  document.querySelectorAll("#umPerms [data-perm]").forEach(inp => { inp.checked = !!(t.perms && t.perms[inp.dataset.perm]); });
+  document.querySelectorAll("#umPerms [data-perm]:not(:disabled)").forEach(inp => { inp.checked = !!(t.perms && t.perms[inp.dataset.perm]); });
   document.getElementById("umRoleNote").textContent = `Permissions set to ${t.name}. Change any you need to.`;
 });
 
@@ -5428,16 +5430,22 @@ function smTab(name){
   document.querySelectorAll("#userModal .sm-panel").forEach(p => { p.hidden = p.dataset.smpanel !== name; });
 }
 document.querySelectorAll("#userModal .sm-tab").forEach(t => t.addEventListener("click", () => smTab(t.dataset.smtab)));
-function ynItem(key, label, on){ return `<div class="perm-item">${esc(label)}<label class="yn"><input type="checkbox" data-perm="${esc(key)}" ${on ? "checked" : ""} aria-label="${esc(label)}"><span class="yn-y">Yes</span><span class="yn-n">No</span></label></div>`; }
+// Safety net: only $YSTEM can give or take away a permission the person editing doesn't hold themselves
+// (the database refuses it too: staff_permission_guard.sql). Those show locked, as they are.
+function iHold(k){ return !!currentUser && (!!currentUser.system || permOn(currentUser.perms, k)); }
+function ynItem(key, label, on){
+  const locked = !iHold(key);
+  return `<div class="perm-item${locked ? " locked" : ""}">${esc(label)}<label class="yn"${locked ? ` title="You can't change this: you don't have it yourself"` : ""}><input type="checkbox" data-perm="${esc(key)}" ${on ? "checked" : ""} ${locked ? "disabled" : ""} aria-label="${esc(label)}"><span class="yn-y">Yes</span><span class="yn-n">No</span></label>${locked ? `<span class="perm-lock">You don't have this</span>` : ""}</div>`;
+}
 function renderPermTab(user){
-  const p = user ? user.perms : { placeOrders: true };
+  const p = user ? user.perms : { placeOrders: iHold("placeOrders"), ...Object.fromEntries(PAGE_PERMS.filter(([nav]) => !iHold("pg_" + nav)).map(([nav]) => ["pg_" + nav, false])) };
   const till = PERM_KEYS_ORDERED.filter(permVisible).filter(k => k !== "backendAccess" && !BACKEND_PERMS.includes(k));
   let html = `<section class="perm-sec"><h4>Tills and screens</h4><div class="perm-grid">${till.map(k => ynItem(k, PERM_LABELS[k], !!p[k])).join("")}</div></section>`;
   html += `<section class="perm-sec"><h4>Backend <small>Each page only matters if they have Backend Access</small></h4><div class="perm-grid">${ynItem("backendAccess", PERM_LABELS.backendAccess, !!p.backendAccess)}${PAGE_PERMS.map(([nav, label]) => ynItem("pg_" + nav, label, p["pg_" + nav] !== false)).join("")}${BACKEND_PERMS.map(k => ynItem(k, PERM_LABELS[k], !!p[k])).join("")}</div></section>`;
   document.getElementById("umPerms").innerHTML = html;
 }
-document.getElementById("umSelAll").addEventListener("click", () => document.querySelectorAll("#umPerms [data-perm]").forEach(i => { i.checked = true; }));
-document.getElementById("umSelNone").addEventListener("click", () => document.querySelectorAll("#umPerms [data-perm]").forEach(i => { i.checked = false; }));
+document.getElementById("umSelAll").addEventListener("click", () => document.querySelectorAll("#umPerms [data-perm]:not(:disabled)").forEach(i => { i.checked = true; }));
+document.getElementById("umSelNone").addEventListener("click", () => document.querySelectorAll("#umPerms [data-perm]:not(:disabled)").forEach(i => { i.checked = false; }));
 function openUserModal(mode, user){
   userModalMode = mode; editingUser = user || null;
   renderRolePicker(); document.getElementById("umRoleNote").textContent = "";
