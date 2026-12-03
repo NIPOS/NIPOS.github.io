@@ -1,22 +1,44 @@
--- Master settings given to staff ("Edit <setting>": its options, never its on/off switch), one setting at a time, by $YSTEM (Backend > Staff > Edit > Permissions >
--- Master settings, only shown to $YSTEM). Kept in system_theme.settings.masterGrants as
--- { "<staff user id>": ["kitchenScreen", "masterTheme", ...] }, which only $YSTEM can write (through
--- nipos_set_system_setting, with the password), so nobody can give themselves one by editing their own
--- staff record. Someone holding a grant changes just that setting with these functions, no password.
+-- Master settings (and actions inside Backend pages) that staff other than $YSTEM may change. Each one
+-- comes with a staff permission (Backend > Staff > Edit > Permissions), given by anyone with Manage Staff.
+-- Page permissions (pg_…) are on unless set to No; the others are off until ticked, and a Global Admin has
+-- them all. Switching a feature on or off stays $YSTEM's alone. Keep in step with GRANT_PERMS in
+-- backend.html. (The function keeps its old name, nipos_has_master_grant, so nothing calling it changes.)
 -- Safe to run more than once.
 
 create or replace function public.nipos_has_master_grant(p_key text) returns boolean
-language sql stable security definer set search_path = public as $$
-  select exists (
-    select 1 from public.system_theme t join public.staff_users u on u.id = auth.uid()::text
-    where t.id = 'current'
-      and coalesce((u.data->'perms'->>'active')::boolean, true)
-      and coalesce((u.data->'perms'->>'backendAccess')::boolean, false)
-      and coalesce(t.settings->'masterGrants'->(auth.uid()::text), '[]'::jsonb) ? p_key
-  );
-$$;
+language plpgsql stable security definer set search_path = public as $$
+declare p jsonb; ga boolean; needs text[];
+begin
+  select u.data->'perms' into p from public.staff_users u where u.id = auth.uid()::text;
+  if p is null or not coalesce((p->>'active')::boolean, true) or not coalesce((p->>'backendAccess')::boolean, false) then return false; end if;
+  ga := coalesce((p->>'globalAdmin')::boolean, false);
+  needs := case
+    when p_key = 'stopItems' then array['productsOnStop']
+    when p_key in ('editProducts', 'deleteProducts', 'manageCategories', 'dietTags', 'drinkOptions') then array['productConfig']
+    when p_key in ('editDeals', 'dealsNow', 'customOffers', 'dealOverlap', 'discounts') then array['pg_discounts']
+    when p_key in ('addStaff', 'editStaff', 'deleteStaff', 'staffSignoutGroups') then array['pg_users']
+    when p_key in ('zreadBackend', 'zReminder', 'dailySummary') then array['pg_zreads']
+    when p_key in ('pauseOrders', 'staffSounds', 'quickNotes', 'lateOrders', 'tableRules', 'managerApproval', 'reasons', 'remote') then array['pg_notifications']
+    when p_key in ('addDeleteVenues', 'copyVenue', 'discordSettings', 'openingHours', 'siteName') then array['pg_venues']
+    when p_key in ('scheduledStops', 'schedulePrices') then array['pg_products']
+    when p_key = 'setStockLeft' then array['pg_products', 'stocktaker']
+    when p_key = 'stockCounts' then array['stocktaker']
+    when p_key = 'closeTabs' then array['pg_tabs']
+    when p_key in ('testWebhooks', 'sessionTimeouts', 'cashButtons', 'bigText', 'deviceHealth', 'personal', 'alertSettings', 'serviceWording') then array['systemConfig']
+    when p_key = 'training' then array['trainingMode']
+    when p_key = 'roleTemplates' then array['globalAdmin']
+    when p_key = 'kitchenScreen' then array['editKitchenScreen']
+    when p_key = 'maintenance' then array['editMaintenance']
+    when p_key = 'announcements' then array['sendAnnouncements']
+    when p_key = 'takingsTarget' then array['pg_dashboard']
+    when p_key = 'exportData' then array['pg_reports']
+    when p_key = 'activityLog' then array['pg_activity']
+    else array[]::text[] end;
+  return exists (select 1 from unnest(needs) k where
+    case when k like 'pg\_%' then coalesce((p->>k)::boolean, true) else ga or coalesce((p->>k)::boolean, false) end);
+end $$;
 
--- One Master settings feature (or Payment badges / Name for all venues), for someone granted it.
+-- One Master settings feature's options (or Name for all venues), for someone whose permissions allow it.
 create or replace function public.nipos_staff_set_setting(p_key text, p_value jsonb) returns text
 language plpgsql volatile security definer set search_path = public as $$
 begin
@@ -31,7 +53,7 @@ begin
   return 'ok';
 end $$;
 
--- The master theme, for someone granted "masterTheme".
+-- The master theme: $YSTEM only now (no permission gives "masterTheme"), kept so older pages get a clear no.
 create or replace function public.nipos_staff_set_master_theme(p_theme text) returns text
 language plpgsql volatile security definer set search_path = public as $$
 begin
@@ -45,7 +67,7 @@ begin
   return 'ok';
 end $$;
 
--- The till layout, for someone granted "tillLayout".
+-- The till layout: $YSTEM only now (no permission gives "tillLayout"), kept so older pages get a clear no.
 create or replace function public.nipos_staff_set_pos_layout(p_layout text) returns text
 language plpgsql volatile security definer set search_path = public as $$
 begin
@@ -55,7 +77,7 @@ begin
   return 'ok';
 end $$;
 
--- Notify everyone, for someone given the card by $YSTEM (same as master_themes.sql, with that added).
+-- Notify everyone (same as master_themes.sql). Pop-ups need Notify Specific Users.
 create or replace function public.nipos_set_announcement(p_venue text, p_text text, p_style text) returns text
 language plpgsql volatile security definer set search_path = public as $$
 declare me jsonb; s jsonb; k text := coalesce(p_venue, '*'); st text := case when p_style = 'popup' then 'popup' else 'banner' end;
@@ -67,8 +89,7 @@ begin
   select settings into s from public.system_theme where id = 'current';
   if not coalesce((s->'announcements'->>'enabled')::boolean, false) then return 'off'; end if;
   if not public.is_system_user() then
-    -- Given the Notify everyone card by $YSTEM counts the same as Send Announcements plus pop-ups.
-    can_popup := coalesce((me->'perms'->>'notifySpecificUsers')::boolean, false) or public.nipos_has_master_grant('announcements');
+    can_popup := coalesce((me->'perms'->>'notifySpecificUsers')::boolean, false);
     can_banner := can_popup or coalesce((me->'perms'->>'sendAnnouncements')::boolean, false);
     if not can_banner or (st = 'popup' and not can_popup) then return 'no_permission'; end if;
     if p_venue is null and not coalesce((me->'perms'->>'globalAdmin')::boolean, false) then return 'no_permission'; end if;

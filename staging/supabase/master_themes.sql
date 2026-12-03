@@ -166,8 +166,7 @@ begin
   select settings into s from public.system_theme where id = 'current';
   if not coalesce((s->'announcements'->>'enabled')::boolean, false) then return 'off'; end if;
   if not public.is_system_user() then
-    -- Given the Notify everyone card by $YSTEM counts the same as Send Announcements plus pop-ups.
-    can_popup := coalesce((me->'perms'->>'notifySpecificUsers')::boolean, false) or public.nipos_has_master_grant('announcements');
+    can_popup := coalesce((me->'perms'->>'notifySpecificUsers')::boolean, false);
     can_banner := can_popup or coalesce((me->'perms'->>'sendAnnouncements')::boolean, false);
     if not can_banner or (st = 'popup' and not can_popup) then return 'no_permission'; end if;
     if p_venue is null and not coalesce((me->'perms'->>'globalAdmin')::boolean, false) then return 'no_permission'; end if;

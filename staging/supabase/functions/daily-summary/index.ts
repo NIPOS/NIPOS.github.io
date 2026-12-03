@@ -36,7 +36,7 @@ Deno.serve(async (req) => {
   const secrets: Record<string, string> = Object.fromEntries((secretRows || []).map((r: any) => [r.key, r.value]));
   const body = await req.json().catch(() => ({}));
 
-  // Who's asking: the hourly cron job, or $YSTEM (or someone $YSTEM gave "Edit daily summary") pressing "Send one now".
+  // Who's asking: the hourly cron job, or $YSTEM (or someone with Access Cash Office) pressing "Send one now".
   let test = false;
   const cron = req.headers.get("x-cron-secret");
   if (cron) {
@@ -46,12 +46,9 @@ Deno.serve(async (req) => {
     const { data: u } = await admin.auth.getUser(jwt);
     if (!u?.user) return json({ error: "forbidden" }, 403);
     const { data: row } = await admin.from("staff_users").select("data").eq("id", u.user.id).maybeSingle();
-    let allowed = !!row?.data?.system;
-    if (!allowed && row?.data?.perms?.active !== false && row?.data?.perms?.backendAccess) {
-      const { data: t } = await admin.from("system_theme").select("settings").eq("id", "current").maybeSingle();
-      const grants = t?.settings?.masterGrants?.[u.user.id];
-      allowed = Array.isArray(grants) && grants.includes("dailySummary");
-    }
+    // $YSTEM, or anyone with Access Cash Office (a page permission: on unless set to No).
+    const perms = row?.data?.perms || {};
+    const allowed = !!row?.data?.system || (perms.active !== false && !!perms.backendAccess && perms.pg_zreads !== false);
     if (!allowed) return json({ error: "forbidden" }, 403);
     test = !!body.test;
   }
