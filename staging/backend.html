@@ -4443,7 +4443,11 @@ function renderCategoriesList(){
   wrap.querySelectorAll("tr[data-cat]").forEach(tr => tr.addEventListener("click", () => openCatModal(tr.dataset.cat)));
   if (catModalId && !document.getElementById("catModal").hidden) renderCatModal();
 }
-function openCatModal(id){ catModalId = id; renderCatModal(); document.getElementById("catModal").hidden = false; }
+function openCatModal(id){
+  catModalId = id; renderCatModal(); document.getElementById("catModal").hidden = false;
+  // Always opens at the top, not wherever the last category was scrolled to.
+  const card = document.querySelector("#catModal .modal-card"); card.scrollTop = 0; document.getElementById("catModal").scrollTop = 0;
+}
 function closeCatModal(){ document.getElementById("catModal").hidden = true; catModalId = null; }
 document.getElementById("catModalClose").addEventListener("click", closeCatModal);
 document.getElementById("catModalAddProd").addEventListener("click", () => {
@@ -5054,6 +5058,7 @@ function openUserModal(mode, user){
   renderPermTab(user);
   smTab("general");
   document.getElementById("userModal").hidden = false;
+  document.querySelector("#userModal .modal-card").scrollTop = 0;
   document.getElementById("umName").focus();
 }
 document.getElementById("umPinChange").addEventListener("click", () => {
