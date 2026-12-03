@@ -351,9 +351,9 @@ main{padding:6px 14px 16px;max-width:640px;margin:0 auto;}
   .print-sheet.show .report-range,.print-sheet.show .section-title{color:#333;}
 }
 </style>
-<link rel="stylesheet" href="nipos.css?v=20261203g">
-<link rel="stylesheet" href="layouts.css?v=20261203g">
-<link rel="stylesheet" href="modern.css?v=20261203g">
+<link rel="stylesheet" href="nipos.css?v=20261203h">
+<link rel="stylesheet" href="layouts.css?v=20261203h">
+<link rel="stylesheet" href="modern.css?v=20261203h">
 </head>
 <body>
 
@@ -799,8 +799,8 @@ main{padding:6px 14px 16px;max-width:640px;margin:0 auto;}
 </div>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.js"></script>
-<script src="db.js?v=20261203g"></script>
-<script src="nipos-app.js?v=20261203g"></script>
+<script src="db.js?v=20261203h"></script>
+<script src="nipos-app.js?v=20261203h"></script>
 <script>
 initTheme();
 hydrateIcons();
@@ -2859,7 +2859,7 @@ async function renderReceipts(){
   list.querySelectorAll("[data-receipt]").forEach(b => b.addEventListener("click", () => showReceipt(shown.find(x => String(x.ts) === b.dataset.receipt))));
 }
 function receiptHTML(sale){
-  const h = featureOn("reportHeader") ? ((featureConfig("reportHeader").venues || {})[currentVenueId] || {}) : {};
+  const h = reportHeaderFor(currentVenueId) || {};
   return `<div class="receipt">
     <div class="r-head"><strong>${esc(h.name || (currentVenue ? currentVenue.name : ""))}</strong>${h.address ? `<div>${esc(h.address).replace(/\n/g, "<br>")}</div>` : ""}${h.phone ? `<div>${esc(h.phone)}</div>` : ""}</div>
     <div class="r-meta">${new Date(sale.ts).toLocaleDateString("en-GB")} ${fmtTime(sale.ts)}${sale.table ? " · Table " + esc(sale.table) : ""}</div>
