@@ -718,7 +718,7 @@ table.data-table tr:last-child td{border-bottom:0;}
   .kpi-row{grid-template-columns:1fr 1fr;}
 }
 </style>
-<link rel="stylesheet" href="nipos.css?v=20261203l">
+<link rel="stylesheet" href="nipos.css?v=20261203m">
 </head>
 <body>
 <div class="login-gate" id="loginGate">
@@ -1480,8 +1480,8 @@ table.data-table tr:last-child td{border-bottom:0;}
 </div>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.js"></script>
-<script src="db.js?v=20261203l"></script>
-<script src="nipos-app.js?v=20261203l"></script>
+<script src="db.js?v=20261203m"></script>
+<script src="nipos-app.js?v=20261203m"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.5.1/chart.umd.min.js"></script>
 <script>
 initTheme();
@@ -1604,10 +1604,11 @@ async function loadVenueData(){
   const isGlobalAdmin = !!(currentUser && currentUser.perms.globalAdmin);
   const backendUser = !!(currentUser && !(currentUser.system && !systemPassword));
   document.getElementById("navVenues").hidden = !backendUser; // Global Admins: every venue; everyone else: their own
-  document.getElementById("navSettings").hidden = !isGlobalAdmin;
+  document.getElementById("navSettings").hidden = !hasGrant("staffSignoutGroups"); // System Configuration
   document.getElementById("navNotifications").hidden = !currentUser || (currentUser.system && !systemPassword);
-  document.getElementById("navZReads").hidden = !(currentUser && currentUser.perms.xzRead);
-  if (currentUser && currentUser.perms.xzRead) await renderZReads();
+  // X and Z Reads: Access Cash Office (a manager); the till no longer does them.
+  document.getElementById("navZReads").hidden = !hasGrant("zreadBackend");
+  if (hasGrant("zreadBackend")) await renderZReads();
 
   hhOverride = await loadDoc(LS_HH_OVERRIDE, null);
   venueDeals = await loadDoc(LS_DEALS, null);
@@ -1643,6 +1644,7 @@ async function loadVenueData(){
     await loadAppSettings();
     await renderSoundsList();
   } else {
+    if (hasGrant("staffSounds")) renderSoundsList(); // System Configuration: the Sign-out and sounds page
     await loadAppSettings(); // the Notifications page shows (and pauses) orders at their venues
     const everyVenue = await fetchAllVisibleVenues();
     everyVenueName = new Map(everyVenue.map(v => [v.id, v.name]));
@@ -1667,8 +1669,8 @@ function applyLoginState(){
   document.getElementById("navActivity").hidden = !(canViewActivity(currentUser) && !(currentUser.system && !systemPassword));
   document.getElementById("navOpenOrders").hidden = !(currentUser && currentUser.system && systemPassword);
   document.getElementById("navKitchens").hidden = !(currentUser && featureOn("kitchenScreen") && !(currentUser.system && !systemPassword));
-  document.getElementById("navHours").hidden = !(currentUser && featureOn("clockInOut") && (currentUser.system ? !!systemPassword : currentUser.perms.backendAccess));
-  document.getElementById("navTabs").hidden = !(currentUser && featureOn("tabs") && (currentUser.system ? !!systemPassword : currentUser.perms.backendAccess));
+  document.getElementById("navHours").hidden = !(currentUser && featureOn("clockInOut") && (currentUser.system ? !!systemPassword : hasBackend(currentUser)));
+  document.getElementById("navTabs").hidden = !(currentUser && featureOn("tabs") && (currentUser.system ? !!systemPassword : hasBackend(currentUser)));
   if (needsPassword) {
     document.getElementById("loginGate").hidden = true;
     shell.hidden = true; hamburger.hidden = true;
@@ -1681,7 +1683,7 @@ function applyLoginState(){
   if (currentUser) { applyPagePerms(); applyBackendLayout(); }
   if (currentUser && !idleStarted) { idleStarted = true; startIdleWatch(() => currentUser, () => signOutBackend()); startDeviceReports(() => ({ venue: "NIPOS Backend" })); }
   if (currentUser && !currentUser.system) setTimeout(() => runRemoteCommands(currentVenueId), 0);
-  if (currentUser && currentUser.perms.backendAccess) {
+  if (currentUser && (currentUser.system || hasBackend(currentUser))) {
     document.getElementById("loginGate").hidden = true;
     shell.hidden = false; hamburger.hidden = false;
   } else {
@@ -5257,9 +5259,9 @@ const GRANT_PERMS = {
   stopItems: ["productsOnStop"],
   editProducts: ["productConfig"], deleteProducts: ["productConfig"], manageCategories: ["productConfig"], dietTags: ["productConfig"], drinkOptions: ["productConfig"],
   editDeals: ["pg_discounts"], dealsNow: ["pg_discounts"], customOffers: ["pg_discounts"], dealOverlap: ["pg_discounts"], discounts: ["pg_discounts"],
-  addStaff: ["pg_users"], editStaff: ["pg_users"], deleteStaff: ["pg_users"], staffSignoutGroups: ["pg_users"],
+  addStaff: ["pg_users"], editStaff: ["pg_users"], deleteStaff: ["pg_users"], staffSignoutGroups: ["systemConfig"],
   zreadBackend: ["pg_zreads"], zReminder: ["pg_zreads"], dailySummary: ["pg_zreads"],
-  pauseOrders: ["pg_notifications"], staffSounds: ["pg_notifications"], quickNotes: ["pg_notifications"], lateOrders: ["pg_notifications"], tableRules: ["pg_notifications"],
+  pauseOrders: ["pg_notifications"], staffSounds: ["systemConfig"], quickNotes: ["pg_notifications"], lateOrders: ["pg_notifications"], tableRules: ["pg_notifications"],
   managerApproval: ["pg_notifications"], reasons: ["pg_notifications"], remote: ["pg_notifications"],
   addDeleteVenues: ["pg_venues"], copyVenue: ["pg_venues"], discordSettings: ["pg_venues"], openingHours: ["pg_venues"], siteName: ["pg_venues"],
   scheduledStops: ["pg_products"], schedulePrices: ["pg_products"], setStockLeft: ["pg_products", "stocktaker"], stockCounts: ["stocktaker"],
@@ -5282,9 +5284,11 @@ function isMaster(){ return !!(currentUser && currentUser.system && systemPasswo
 // One staff permission: a page permission (pg_…) is on unless it was set to No; the rest are off until
 // ticked, and a Global Admin has them all.
 function permOn(perms, k){ const p = perms || {}; return k.startsWith("pg_") ? p[k] !== false : (!!p.globalAdmin || !!p[k]); }
+// Backend Access: ticked, or a Global Admin (who can always use the Backend), on an active account.
+function hasBackend(u){ return !!(u && u.perms && u.perms.active !== false && (u.perms.backendAccess || u.perms.globalAdmin)); }
 function hasGrant(key){
   if (isMaster()) return true;
-  if (MASTER_ONLY.includes(key) || !currentUser || currentUser.system || !currentUser.perms.backendAccess || currentUser.perms.active === false) return false;
+  if (MASTER_ONLY.includes(key) || !currentUser || currentUser.system || !hasBackend(currentUser)) return false;
   return (GRANT_PERMS[key] || []).some(k => permOn(currentUser.perms, k));
 }
 function anyGrant(){ return isMaster() || (!!currentUser && !currentUser.system && Object.keys(GRANT_PERMS).some(hasGrant)); }
@@ -5889,7 +5893,7 @@ async function renderZReads(){
   });
 }
 document.getElementById("backendZReadBtn").addEventListener("click", async () => {
-  if (!currentUser.perms.xzRead) { alert("You don't have permission to Z Read."); return; }
+  if (!hasGrant("zreadBackend")) { alert("You need Access Cash Office to do a Z Read."); return; }
   if (!currentVenue) return;
   const waiting = await salesWaitingAt(currentVenue.id);
   if (waiting.length && !confirm(`Sales still waiting to save at ${currentVenue.name}:\n${waiting.join("\n")}\n\nThey aren't in the database yet, so they'd be missing from this Z Read. Z Read anyway?`)) return;
@@ -5946,8 +5950,11 @@ document.getElementById("saveSessionSettingsBtn").addEventListener("click", asyn
   const enabled = document.getElementById("sessionTimeoutEnabled").checked;
   const minutes = parseInt(document.getElementById("sessionTimeoutMinutes").value, 10);
   if (enabled && (!minutes || minutes < 1)) { alert("Enter how many minutes."); return; }
-  const res = await saveAppSettings({ sessionTimeoutMinutes: enabled ? minutes : null });
-  if (res.error) { alert(res.error); return; }
+  // System Configuration: only this one value, through the database (the rest of app_settings stays Global Admin only).
+  const { data: out, error: rpcErr } = await supabaseClient.rpc("nipos_set_session_timeout", { p_minutes: enabled ? minutes : null });
+  if (rpcErr || out !== "ok") { alert(out === "no_permission" ? "You need System Configuration to change this." : (rpcErr ? rpcErr.message : "Couldn't save: " + out)); return; }
+  appSettings = { ...appSettings, sessionTimeoutMinutes: enabled ? minutes : null };
+  logActivity("Changed settings", `sessionTimeoutMinutes: ${enabled ? minutes : "off"}`, null);
   const btn = document.getElementById("saveSessionSettingsBtn");
   btn.textContent = "Saved"; setTimeout(() => { btn.textContent = "Save"; }, 1200);
 });

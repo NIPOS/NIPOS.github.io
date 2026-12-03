@@ -351,9 +351,9 @@ main{padding:6px 14px 16px;max-width:640px;margin:0 auto;}
   .print-sheet.show .report-range,.print-sheet.show .section-title{color:#333;}
 }
 </style>
-<link rel="stylesheet" href="nipos.css?v=20261203l">
-<link rel="stylesheet" href="layouts.css?v=20261203l">
-<link rel="stylesheet" href="modern.css?v=20261203l">
+<link rel="stylesheet" href="nipos.css?v=20261203m">
+<link rel="stylesheet" href="layouts.css?v=20261203m">
+<link rel="stylesheet" href="modern.css?v=20261203m">
 </head>
 <body>
 
@@ -689,7 +689,7 @@ main{padding:6px 14px 16px;max-width:640px;margin:0 auto;}
   </div>
   <div class="sheet-body">
     <div class="hist-actions">
-      <button class="btn btn-danger btn-block" id="zReadBtn">Z Reading (close till)</button>
+      <button class="btn btn-danger btn-block" id="zReadBtn" hidden>Z Reading (close till)</button>
     </div>
     <div class="hist-actions">
       <button class="btn btn-accent btn-block" id="reportBtn">Shift Report</button>
@@ -799,8 +799,8 @@ main{padding:6px 14px 16px;max-width:640px;margin:0 auto;}
 </div>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.js"></script>
-<script src="db.js?v=20261203l"></script>
-<script src="nipos-app.js?v=20261203l"></script>
+<script src="db.js?v=20261203m"></script>
+<script src="nipos-app.js?v=20261203m"></script>
 <script>
 initTheme();
 hydrateIcons();
@@ -2948,7 +2948,7 @@ async function afterSignInExtras(){
 // Z Read reminder (feature "zReminder"): at the set time, if this venue hasn't had a Z Read in the
 // last 20 hours, anyone here who can do one gets a pop-up (once per device per night).
 function checkZReminder(){
-  if (!featureOn("zReminder") || !currentUser || !currentVenue || !(currentUser.perms.xzRead || currentUser.perms.globalAdmin)) return;
+  return; // X and Z Reads are done by a manager in Backend › Cash Office now, so the till no longer reminds.
   const [h, m] = String(featureConfig("zReminder").time || "02:30").split(":").map(Number);
   const due = new Date(); due.setHours(h || 0, m || 0, 0, 0);
   if (due.getTime() > Date.now()) due.setDate(due.getDate() - 1);
@@ -3265,7 +3265,7 @@ function applyLoginState(){
   venuePicker.hidden = true;
   document.getElementById("loginGate").hidden = !!currentUser;
   if (!currentUser) { document.getElementById("lockedScreen").hidden = true; applyVenueIdentity(null); setTabTitle("pos", ""); return; }
-  const locked = !currentUser.perms.placeOrders;
+  const locked = !currentUser.perms.placeOrders && !currentUser.perms.globalAdmin; // a Global Admin can always use the till
   document.getElementById("lockedScreen").hidden = !locked;
   document.getElementById("lockedUserName").textContent = currentUser.name;
   document.getElementById("accountName").textContent = currentUser.name + (currentVenue ? " · " + currentVenue.name : "");
@@ -3277,7 +3277,7 @@ function applyLoginState(){
   document.getElementById("notifyVenuesRowSub").textContent = notifyCount ? `On for ${notifyCount} venue${notifyCount === 1 ? "" : "s"}` : "Off";
   document.getElementById("stoppedRow").hidden = !currentUser.perms.productsOnStop;
   document.getElementById("openOrdersRow").hidden = !currentUser.perms.viewOpenOrders;
-  document.getElementById("xReadRow").hidden = !currentUser.perms.xzRead;
+  document.getElementById("xReadRow").hidden = true; // X and Z Reads: Backend › Cash Office only
   document.getElementById("adminEndOfShiftRow").hidden = !currentUser.perms.endOfDay;
   document.getElementById("histClear").hidden = !currentUser.perms.clearHistory;
 }

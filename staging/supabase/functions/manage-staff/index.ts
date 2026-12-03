@@ -35,7 +35,7 @@ Deno.serve(async (req: Request) => {
   const callerPerms = callerRow?.data?.perms || {};
   const callerVenueIds: string[] = callerRow?.data?.venueIds || [];
   const isGlobalAdmin = !!callerPerms.globalAdmin;
-  const hasBackendAccess = !!callerPerms.backendAccess;
+  const hasBackendAccess = callerPerms.active !== false && (!!callerPerms.backendAccess || isGlobalAdmin); // a Global Admin can always use the Backend
 
   let body: any;
   try { body = await req.json(); } catch { return json({ error: "Invalid JSON body" }, 400); }

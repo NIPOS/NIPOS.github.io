@@ -78,7 +78,7 @@ input{width:100%;font:inherit;font-size:20px;letter-spacing:.2em;padding:12px 14
 .foot{margin-top:24px;text-align:center;font-size:14px;}
 .foot a{color:var(--text-muted);}
 </style>
-<link rel="stylesheet" href="nipos.css?v=20261203l">
+<link rel="stylesheet" href="nipos.css?v=20261203m">
 </head>
 <body>
 <div class="wrap">
@@ -105,14 +105,14 @@ input{width:100%;font:inherit;font-size:20px;letter-spacing:.2em;padding:12px 14
   <p class="foot"><a href="install.html">How to put NIPOS on your Home Screen</a></p>
 </div>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.js"></script>
-<script src="db.js?v=20261203l"></script>
-<script src="nipos-app.js?v=20261203l"></script>
+<script src="db.js?v=20261203m"></script>
+<script src="nipos-app.js?v=20261203m"></script>
 <script>
 // The NIPOS start screen: sign in once, then open whichever parts of NIPOS this person's permissions
 // allow. Each part uses the same sign-in, so it opens already signed in.
 initTheme();
 window.NIPOS_PAGE = "start";
-const TILL_PERMS = ["placeOrders", "productsOnStop", "xzRead", "endOfDay", "viewOpenOrders", "processRefunds"];
+const TILL_PERMS = ["placeOrders", "productsOnStop", "endOfDay", "viewOpenOrders", "processRefunds"];
 // ctx: { venues: this person's open venues, kitchenOpen: an open kitchen cooks for one of them }.
 // A closed venue (Backend > Venues > Venue Open) or a closed kitchen doesn't count, so with nothing
 // open the Till, Orders and Kitchen don't show.

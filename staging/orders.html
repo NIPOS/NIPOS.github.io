@@ -159,8 +159,8 @@ h1{font-family:'Plus Jakarta Sans',system-ui,sans-serif;font-size:19px;margin:0;
 .switch input:checked + .slider{background:var(--danger);border-color:var(--danger);}
 .switch input:checked + .slider::before{transform:translateX(18px);background:#fff;opacity:1;}
 </style>
-<link rel="stylesheet" href="nipos.css?v=20261203l">
-<link rel="stylesheet" href="modern.css?v=20261203l">
+<link rel="stylesheet" href="nipos.css?v=20261203m">
+<link rel="stylesheet" href="modern.css?v=20261203m">
 </head>
 <body>
 <div class="login-gate" id="loginGate">
@@ -291,8 +291,8 @@ h1{font-family:'Plus Jakarta Sans',system-ui,sans-serif;font-size:19px;margin:0;
 </div>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.js"></script>
-<script src="db.js?v=20261203l"></script>
-<script src="nipos-app.js?v=20261203l"></script>
+<script src="db.js?v=20261203m"></script>
+<script src="nipos-app.js?v=20261203m"></script>
 <script>
 initTheme();
 hydrateIcons();
@@ -336,7 +336,7 @@ function applyLoginState(){
   }
   venuePicker.hidden = true;
   const u = currentUser;
-  if (u && u.perms.orderScreen) {
+  if (u && (u.perms.orderScreen || u.perms.globalAdmin)) { // a Global Admin can always use the order screens
     document.getElementById("loginGate").hidden = true;
     document.getElementById("accountName").textContent = "Signed in as " + u.name + (currentVenue ? " · " + currentVenue.name : "");
     applyVenueIdentity(activeKitchen && currentVenue ? { ...currentVenue, name: activeKitchen.name } : currentVenue, u.name);

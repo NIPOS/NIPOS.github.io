@@ -15,7 +15,6 @@ const PERM_LABELS = {
   productsOnStop: "Products on Stop",
   callToService: "Call to Service",
   clearHistory: "Clear History on Orders",
-  xzRead: "X and Z Read",
   endOfDay: "Access End of Day",
   backendAccess: "Backend Access",
   orderScreen: "Order Screen",
@@ -1177,7 +1176,7 @@ const NIPOS_VERSION = "20261203h";
 // middle, a launch the first), and its build.
 const NIPOS_RELEASE = "0.48.6";
 // The build: when it was last updated, YYYYMMDD_HHMM (UK time). Set with every update.
-const NIPOS_BUILD = "20261203_2128";
+const NIPOS_BUILD = "20261203_2205";
 function niposBuild() { return NIPOS_BUILD; }
 function niposVersionText() { return `NIPOS - v${NIPOS_RELEASE} build ${niposBuild()}`; }
 function renderBuildLines() { document.querySelectorAll("[data-nipos-build]").forEach(el => { el.textContent = niposVersionText(); }); }

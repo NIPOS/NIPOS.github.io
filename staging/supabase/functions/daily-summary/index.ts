@@ -48,7 +48,7 @@ Deno.serve(async (req) => {
     const { data: row } = await admin.from("staff_users").select("data").eq("id", u.user.id).maybeSingle();
     // $YSTEM, or anyone with Access Cash Office (a page permission: on unless set to No).
     const perms = row?.data?.perms || {};
-    const allowed = !!row?.data?.system || (perms.active !== false && !!perms.backendAccess && perms.pg_zreads !== false);
+    const allowed = !!row?.data?.system || (perms.active !== false && (!!perms.backendAccess || !!perms.globalAdmin) && perms.pg_zreads !== false);
     if (!allowed) return json({ error: "forbidden" }, 403);
     test = !!body.test;
   }

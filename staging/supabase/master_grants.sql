@@ -10,15 +10,17 @@ language plpgsql stable security definer set search_path = public as $$
 declare p jsonb; ga boolean; needs text[];
 begin
   select u.data->'perms' into p from public.staff_users u where u.id = auth.uid()::text;
-  if p is null or not coalesce((p->>'active')::boolean, true) or not coalesce((p->>'backendAccess')::boolean, false) then return false; end if;
   ga := coalesce((p->>'globalAdmin')::boolean, false);
+  -- Backend Access: ticked, or a Global Admin (who can always use the Backend).
+  if p is null or not coalesce((p->>'active')::boolean, true) or not (ga or coalesce((p->>'backendAccess')::boolean, false)) then return false; end if;
   needs := case
     when p_key = 'stopItems' then array['productsOnStop']
     when p_key in ('editProducts', 'deleteProducts', 'manageCategories', 'dietTags', 'drinkOptions') then array['productConfig']
     when p_key in ('editDeals', 'dealsNow', 'customOffers', 'dealOverlap', 'discounts') then array['pg_discounts']
-    when p_key in ('addStaff', 'editStaff', 'deleteStaff', 'staffSignoutGroups') then array['pg_users']
+    when p_key in ('addStaff', 'editStaff', 'deleteStaff') then array['pg_users']
+    when p_key in ('staffSignoutGroups', 'staffSounds') then array['systemConfig']
     when p_key in ('zreadBackend', 'zReminder', 'dailySummary') then array['pg_zreads']
-    when p_key in ('pauseOrders', 'staffSounds', 'quickNotes', 'lateOrders', 'tableRules', 'managerApproval', 'reasons', 'remote') then array['pg_notifications']
+    when p_key in ('pauseOrders', 'quickNotes', 'lateOrders', 'tableRules', 'managerApproval', 'reasons', 'remote') then array['pg_notifications']
     when p_key in ('addDeleteVenues', 'copyVenue', 'discordSettings', 'openingHours', 'siteName') then array['pg_venues']
     when p_key in ('scheduledStops', 'schedulePrices') then array['pg_products']
     when p_key = 'setStockLeft' then array['pg_products', 'stocktaker']
