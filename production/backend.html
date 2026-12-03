@@ -342,7 +342,7 @@ input[type="text"],input[type="password"],input[type="number"],select{width:100%
 .cat-head .field{margin-top:0;}
 #catModalItems .product-row:first-child{padding-top:4px;}
 
-/* ---------- Customers › Tab Management ---------- */
+/* ---------- Customers › Tab Management (styles) ---------- */
 .tab-meter{display:inline-block;width:90px;height:8px;border-radius:4px;background:var(--surface-2);vertical-align:middle;margin-right:8px;overflow:hidden;}
 .tab-meter span{display:block;height:100%;background:var(--accent);}
 .tab-meter.full span{background:var(--danger);}
@@ -353,6 +353,54 @@ input[type="text"],input[type="password"],input[type="number"],select{width:100%
 .tab-limit-box label{display:flex;flex-direction:column;}
 .tab-limit-box .field{margin-top:0;}
 .tab-limit-box input{max-width:180px;}
+
+/* ---------- Sales › Real-time Sales ---------- */
+.rt-tools{display:flex;align-items:center;gap:8px;}
+.rt-live{font-size:13px;font-weight:700;color:var(--text-muted);display:inline-flex;align-items:center;gap:6px;}
+.rt-live::before{content:"";width:9px;height:9px;border-radius:50%;background:var(--success);}
+.rt-grid{display:grid;grid-template-columns:repeat(auto-fill, minmax(min(100%, 420px), 1fr));gap:14px;align-items:start;}
+.rt-panel{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius, 12px);overflow:hidden;display:flex;flex-direction:column;}
+.rt-head{display:flex;align-items:center;gap:10px;padding:8px 8px 8px 14px;background:var(--sel-bg);color:var(--sel-ink);}
+.rt-head h2{flex:1;margin:0;font-size:15px;text-align:center;}
+.rt-head .rt-venue{font-weight:600;opacity:.85;font-size:13px;}
+.rt-head button{background:rgba(255,255,255,.14);border:1px solid rgba(255,255,255,.3);color:inherit;min-width:40px;min-height:40px;border-radius:var(--radius, 8px);cursor:pointer;font-size:17px;}
+.rt-set{display:grid;grid-template-columns:1fr 1fr auto;gap:8px;align-items:end;padding:10px 14px;background:var(--surface-2);border-bottom:1px solid var(--border);}
+.rt-set label{display:flex;flex-direction:column;font-size:12.5px;font-weight:700;color:var(--text-muted);gap:4px;}
+.rt-body{padding:6px 14px 12px;max-height:420px;overflow-y:auto;}
+.rt-table{width:100%;border-collapse:collapse;font-size:14px;}
+.rt-table th{text-align:left;font-size:12px;text-transform:uppercase;letter-spacing:.03em;color:var(--text-muted);padding:8px 6px 6px;border-bottom:1px solid var(--border);position:sticky;top:0;background:var(--surface);}
+.rt-table td{padding:7px 6px;border-bottom:1px solid var(--border);vertical-align:top;}
+.rt-table td.num,.rt-table th.num{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap;}
+.rt-table tr.rt-new td{animation:rtflash 2.5s ease-out 1;}
+@keyframes rtflash{0%,30%{background:var(--accent-soft);}100%{background:transparent;}}
+@media (prefers-reduced-motion: reduce){.rt-table tr.rt-new td{animation:none;background:var(--accent-soft);}}
+.rt-items{font-size:12.5px;color:var(--text-muted);margin-top:2px;}
+.rt-big{display:grid;grid-template-columns:repeat(auto-fit, minmax(120px, 1fr));gap:10px;padding:6px 0;}
+.rt-big div{background:var(--surface-2);border-radius:var(--radius, 10px);padding:10px 12px;}
+.rt-big small{display:block;font-size:12.5px;font-weight:700;color:var(--text-muted);}
+.rt-big b{font-family:var(--font-display);font-size:22px;font-variant-numeric:tabular-nums;}
+.rt-bar{display:inline-block;height:8px;border-radius:4px;background:var(--accent);vertical-align:middle;margin-right:8px;}
+.rt-empty{color:var(--text-muted);font-size:14px;padding:14px 0;}
+.rt-refund td{color:var(--danger);}
+.feature-state{font-size:13px;font-weight:700;color:var(--text-muted);white-space:nowrap;}
+
+/* Page actions $YSTEM hasn't given this person: hidden (html.no-<action>, set by applyActionGrants). */
+.no-stopItems .stop-btn,.no-stopItems #catStopAll{display:none !important;}
+.no-editProducts #stockAddProd,.no-editProducts #catModalAddProd,.no-editProducts #toggleAddProductBtn,.no-editProducts .edit-product-btn{display:none !important;}
+.no-deleteProducts .delete-product-btn{display:none !important;}
+.no-manageCategories #stockAddCat,.no-manageCategories #openAddCategoryBtn,.no-manageCategories #catUp,.no-manageCategories #catDown,.no-manageCategories #catModalDelete{display:none !important;}
+.no-editDeals #dealAdd,.no-editDeals [data-deal-up],.no-editDeals [data-deal-down],.no-editDeals .switch:has([data-deal-toggle]),.no-editDeals [data-deal-edit]{display:none !important;}
+.no-customOffers #openAddOfferBtn,.no-customOffers #offerList .btn-danger{display:none !important;}
+.no-dealOverlap #dealRulesBtn{display:none !important;}
+.no-addStaff #openAddUserBtn{display:none !important;}
+.no-editStaff #userList [data-act="edit"]{display:none !important;}
+.no-editStaff #userList tbody tr{cursor:default;}
+.no-deleteStaff #userModalDelete{display:none !important;}
+.no-staffSignoutGroups #userList [data-act="signout"],.no-staffSignoutGroups #manageGroupsBtn{display:none !important;}
+.no-zreadBackend #backendZReadBtn{display:none !important;}
+.no-pauseOrders .g-pauseOrders{display:none !important;}
+.no-staffSounds .g-staffSounds{display:none !important;}
+.no-addDeleteVenues #openAddVenueBtn,.no-addDeleteVenues #venueModalDelete{display:none !important;}
 .qa-edit{display:grid;gap:4px;max-height:60vh;overflow-y:auto;}
 .qa-edit label{display:flex;align-items:center;gap:10px;min-height:44px;font-size:14.5px;}
 .qa-edit label input{width:22px;height:22px;}
@@ -646,7 +694,7 @@ table.data-table tr:last-child td{border-bottom:0;}
   .kpi-row{grid-template-columns:1fr 1fr;}
 }
 </style>
-<link rel="stylesheet" href="nipos.css?v=20261203f">
+<link rel="stylesheet" href="nipos.css?v=20261203i">
 </head>
 <body>
 <div class="login-gate" id="loginGate">
@@ -719,6 +767,7 @@ table.data-table tr:last-child td{border-bottom:0;}
         <button class="nav-sec-head" type="button" aria-expanded="false"><span data-icon="cart"></span><span class="nsh-name" data-short="Sales">Sales</span><span class="nsh-chev" data-icon="chev"></span></button>
         <div class="nav-sec-body">
           <button class="nav-item" data-page="dashboard" data-nav="dashboard">Sales Dashboard</button>
+          <button class="nav-item" data-page="realtime" data-nav="realtime" id="navRealtime">Real-time Sales</button>
           <button class="nav-item" data-page="reports" data-nav="reports" id="navReports">Reports</button>
           <button class="nav-item nav-ms" data-page="themes" data-nav="sales-settings" data-fcat="sales" hidden>Sales settings</button>
         </div>
@@ -752,7 +801,7 @@ table.data-table tr:last-child td{border-bottom:0;}
           <button class="nav-item" data-page="hours" data-nav="hours" id="navHours" hidden>Hours</button>
           <button class="nav-item" data-page="venues" data-nav="venues" id="navVenues" hidden>Venues</button>
           <button class="nav-item" data-page="kitchens" data-nav="kitchens" id="navKitchens" hidden>Kitchens</button>
-          <button class="nav-item nav-ms" data-page="themes" data-nav="webhooks" data-fcat="webhooks" hidden>Webhook Configuration</button>
+          <button class="nav-item nav-ms" data-page="themes" data-nav="webhooks" data-fcat="webhooks" hidden>Webhook Settings</button>
           <button class="nav-item nav-ms" data-page="themes" data-nav="staff-settings" data-fcat="staff" hidden>Staff settings</button>
           <button class="nav-item" data-page="settings" data-nav="settings" id="navSettings" hidden>Sign-out and sounds</button>
         </div>
@@ -841,6 +890,15 @@ table.data-table tr:last-child td{border-bottom:0;}
         <div class="section-title">By venue</div>
         <div class="card"><table class="data-table" id="venueBreakdownTable"><thead><tr><th>Venue</th><th>Revenue</th><th>Orders</th></tr></thead><tbody></tbody></table></div>
       </div>
+    </section>
+
+    <section class="page" id="page-realtime">
+      <div class="page-header"><h1>Real-time Sales</h1>
+        <div class="rt-tools"><span class="rt-live" id="rtLive" aria-live="polite"></span>
+          <button type="button" class="btn btn-ghost btn-sm" id="rtRefresh">Refresh</button>
+          <button type="button" class="btn btn-accent btn-sm" id="rtAdd">+ Add a panel</button></div></div>
+      <p class="note">What's happening right now, updating every few seconds. Tonight counts from 6am, so sales after midnight stay with the night they belong to. Each panel's ⚙ picks its venue and what it shows. Your panels are your own.</p>
+      <div class="rt-grid" id="rtGrid"></div>
     </section>
 
     <section class="page" id="page-reports">
@@ -1020,7 +1078,7 @@ table.data-table tr:last-child td{border-bottom:0;}
         <h1>Venues</h1>
         <button class="btn btn-accent btn-sm" id="openAddVenueBtn">+ Add venue</button>
       </div>
-      <p class="note" id="venuesNote">Edit your venues: name, colour, food, Discord and staff. Only a Global Admin can add or delete a venue.</p>
+      <p class="note" id="venuesNote">Edit your venues: name, colour, food, webhooks and staff. Only a Global Admin can add or delete a venue.</p>
       <div class="card" id="venueList"><div class="empty">Loading…</div></div>
     </section>
 
@@ -1057,7 +1115,7 @@ table.data-table tr:last-child td{border-bottom:0;}
 
     <section class="page" id="page-testdata">
       <div class="page-header"><h1>Test Data</h1></div>
-      <p class="note">Only visible while Maintenance Mode is on (a database-only switch - see Backend's own setup notes). Anything logged while it's on is tagged, kept out of Z Reads and the Dashboard, and skips Discord webhooks entirely.</p>
+      <p class="note">Only visible while Maintenance Mode is on (a database-only switch - see Backend's own setup notes). Anything logged while it's on is tagged, kept out of Z Reads and the Dashboard, and skips the webhooks entirely.</p>
       <div class="card">
         <p class="note" id="testDataSummary">Loading…</p>
         <button class="btn btn-danger btn-sm" id="clearTestDataBtn">Clear test data</button>
@@ -1075,7 +1133,7 @@ table.data-table tr:last-child td{border-bottom:0;}
         </div>
         <p class="note" id="ntSendNote" role="status" style="margin-top:10px;"></p>
       </div>
-      <div class="section-title">Pause orders</div>
+      <div class="g-pauseOrders"><div class="section-title">Pause orders</div>
       <div class="card">
         <p class="note">Stops the tills taking new orders until you turn it back off. You pick which of your venues each time.</p>
         <div style="display:flex;gap:10px;flex-wrap:wrap;">
@@ -1083,11 +1141,11 @@ table.data-table tr:last-child td{border-bottom:0;}
           <button class="btn btn-ghost" id="ntBreakBtn">Service Break</button>
         </div>
         <p class="note" id="ntLockStatus" role="status" style="margin-top:10px;"></p>
-      </div>
-      <div class="section-title">Staff notification sounds</div>
+      </div></div>
+      <div class="g-staffSounds"><div class="section-title">Staff notification sounds</div>
       <p class="note">Leave a person on <b>Let them choose</b> to let them pick their own sounds on their till or order screen. Pick a sound and press Save to lock them to it on every screen; set it back to Let them choose to give them their own pick again. A sound set for an alert in Master settings › Alert settings still plays for that alert.</p>
       <p class="note" id="ntSoundMsg" role="status"></p>
-      <div class="card" id="ntSoundList"><div class="empty">Loading…</div></div>
+      <div class="card" id="ntSoundList"><div class="empty">Loading…</div></div></div>
       <div class="modal-overlay" id="ntSoundModal" hidden>
         <div class="modal-card" role="dialog" aria-modal="true" aria-labelledby="ntSoundTitle">
           <h3 id="ntSoundTitle">Notification sound</h3>
@@ -1230,7 +1288,7 @@ table.data-table tr:last-child td{border-bottom:0;}
     <div id="tabModalLines"></div>
     <div class="tab-limit-box" id="tabLimitBox"></div>
     <p class="note" id="tabModalMsg" role="status"></p>
-    <div class="modal-actions"><span style="flex:1"></span><button type="button" class="btn btn-accent" id="tabModalClose">Done</button></div>
+    <div class="modal-actions"><button type="button" class="btn btn-danger" id="tabCloseBtn" hidden>Close this tab</button><span style="flex:1"></span><button type="button" class="btn btn-accent" id="tabModalClose">Done</button></div>
   </div>
 </div>
 <div class="modal-overlay" id="catModal" hidden>
@@ -1365,15 +1423,26 @@ table.data-table tr:last-child td{border-bottom:0;}
     </label>
     <label class="field">Assigned staff</label>
     <div class="check-list" id="vmStaff"></div>
+    <details class="mini-menu" id="vmReportWrap">
+      <summary>Report header details</summary>
+      <div class="mini-menu-body">
+        <p class="note">On this venue's Z Reads, shift reports and receipts. $YSTEM switches report headers on.</p>
+        <label class="field" for="vmRhName">Name on reports</label><input type="text" id="vmRhName">
+        <label class="field" for="vmRhAddress">Address</label><textarea id="vmRhAddress" rows="2"></textarea>
+        <label class="field" for="vmRhPhone">Phone</label><input type="text" id="vmRhPhone">
+        <label class="field" for="vmRhEmail">Email</label><input type="text" id="vmRhEmail">
+        <label class="field" for="vmRhFooter">Footer line</label><input type="text" id="vmRhFooter" placeholder="e.g. Thank you, see you again soon">
+      </div>
+    </details>
     <details class="mini-menu">
-      <summary>Discord webhooks</summary>
+      <summary>Webhooks</summary>
       <div class="mini-menu-body">
         <label class="field">New orders</label>
-        <input type="text" id="vmWebhookOrder" placeholder="https://discord.com/api/webhooks/...">
+        <input type="text" id="vmWebhookOrder" placeholder="Webhook link, https://…">
         <label class="field">Z-reads</label>
-        <input type="text" id="vmWebhookZread" placeholder="https://discord.com/api/webhooks/...">
+        <input type="text" id="vmWebhookZread" placeholder="Webhook link, https://…">
         <label class="field">Stop list</label>
-        <input type="text" id="vmWebhookStop" placeholder="https://discord.com/api/webhooks/...">
+        <input type="text" id="vmWebhookStop" placeholder="Webhook link, https://…">
         <label class="field">Tabs transferred to WRS</label>
         <input type="text" id="vmWebhookWrs" placeholder="Empty: posts to the new orders channel">
       </div>
@@ -1387,8 +1456,8 @@ table.data-table tr:last-child td{border-bottom:0;}
 </div>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.js"></script>
-<script src="db.js?v=20261203f"></script>
-<script src="nipos-app.js?v=20261203f"></script>
+<script src="db.js?v=20261203i"></script>
+<script src="nipos-app.js?v=20261203i"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.5.1/chart.umd.min.js"></script>
 <script>
 initTheme();
@@ -1714,7 +1783,7 @@ function productExtrasText(it){
 }
 function productExtrasEditorHTML(it, cat){
   let h = "";
-  if (featureOn("stockCounts")) {
+  if (featureOn("stockCounts") && hasGrant("setStockLeft")) {
     const n = stockFor(it.name);
     h += `<label class="field">Stock left <span class="note">(empty = not counted; at 0 it goes on stop)</span></label><input type="number" class="edit-stock" aria-label="Stock left" min="0" step="1" value="${n === null || n === "varies" ? "" : n}" placeholder="${n === "varies" ? "Differs by venue" : "Not counted"}" style="max-width:160px;">`;
   }
@@ -1722,7 +1791,7 @@ function productExtrasEditorHTML(it, cat){
     const mine = new Set(it.tags || []);
     h += `<span class="field">Tags</span><div class="feature-people">${dietTagList().map(t => `<label><input type="checkbox" class="edit-tag" value="${esc(t.code)}" ${mine.has(t.code) ? "checked" : ""}>${esc(t.code)} · ${esc(t.name)}</label>`).join("")}</div>`;
   }
-  if (featureOn("scheduledPrices")) {
+  if (featureOn("scheduledPrices") && hasGrant("schedulePrices")) {
     const pc = it.priceChange || {};
     const sizes = it.sizes && it.sizes.length ? it.sizes : null;
     const box = (cls, label, pence, extra) => `<div class="size-edit-row"><label>${label}</label><input type="number" step="0.01" class="${cls}" aria-label="New ${esc(label)}" ${extra || ""} value="${pence != null ? fmtPoundsFromPence(pence) : ""}"></div>`;
@@ -1763,7 +1832,9 @@ async function loadDevices(){
   if (!featureOn("deviceHealth")) { el.innerHTML = `<p class="note">Switch it on to start collecting. Devices report in every 15 seconds while someone's signed in.</p>`; return; }
   try { const { data, error } = await supabaseClient.from("devices").select("id,ts,venue_id,data").order("ts", { ascending: false }).limit(200); if (!error) deviceRows = data || []; } catch (e) {}
   if (el.contains(document.activeElement) && document.activeElement.tagName === "BUTTON" && el.dataset.drawn) { refreshDeviceAges(); return; }
-  const rows = deviceRows, canRemove = !!(currentUser && (currentUser.system || currentUser.perms.globalAdmin));
+  // Someone given "View device health" sees only devices at their own venues.
+  const everywhere = isMaster() || !!(currentUser && currentUser.perms.globalAdmin), mine = new Set(myVenues.map(v => v.id));
+  const rows = deviceRows.filter(r => everywhere || (r.venue_id && mine.has(r.venue_id))), canRemove = !!(currentUser && (currentUser.system || currentUser.perms.globalAdmin));
   const offline = rows.filter(r => Date.now() - r.ts >= 45000);
   el.dataset.drawn = "1";
   el.innerHTML = rows.length ? `<div class="table-scroll"><table class="feature-table device-table"><thead><tr><th scope="col">Status</th><th scope="col">Screen</th><th scope="col">Venue</th><th scope="col">Signed in</th><th scope="col">Device</th><th scope="col">Version</th><th scope="col">Waiting to save</th><th scope="col">Last checked in</th><th scope="col"><span class="visually-hidden">Actions</span></th></tr></thead><tbody>${rows.map(r => {
@@ -2150,7 +2221,7 @@ function renderThemes(){
    Each feature is one key in system_theme.settings ({ enabled, ...its own configuration }), saved
    through nipos_set_system_setting, which checks the $YSTEM password every time. All start off. */
 const FEATURES = [
-  { key: "maintenance", name: "Maintenance Mode", about: "Only the people you pick can use the app; everyone else sees a locked screen. A MAINTENANCE MODE - TESTING watermark runs across every screen, and every sale is a test sale (kept out of Takings and Discord, cleared from Test Data)." },
+  { key: "maintenance", name: "Maintenance Mode", about: "Only the people you pick can use the app; everyone else sees a locked screen. A MAINTENANCE MODE - TESTING watermark runs across every screen, and every sale is a test sale (kept out of Takings and the webhooks, cleared from Test Data)." },
   { key: "announcements", name: "Notify everyone", about: "A banner at the top of every till, order screen and Backend, or an urgent pop-up that beeps on every screen. Staff with Send Announcements can put up banners; staff with Notify Specific Users can also send pop-ups. They use the Notify button on the till menu, the order screen and the Backend menu." },
   { key: "privateMessages", name: "Notify someone", about: "Message one person. It beeps and pops up on their screen. Sent from Notify (\"Someone\") on the till menu, the order screen and the Backend menu by staff with Notify Specific Users, or from the Users page." },
   { key: "remote", name: "Refresh or sign out tills", about: "Reload every till and order screen (to pick up an update) or sign everyone out, for one venue or everywhere." },
@@ -2188,7 +2259,7 @@ const FEATURES = [
   { key: "staffTakings", name: "Takings per person", about: "Sales, tips and refunds by staff member, on the Takings page. Counts from when it's switched on." },
   { key: "zReminder", name: "Z Read reminder", about: "If nobody has done the Z Read by a set time, the tills of people who can do it pop up a reminder." },
   { key: "dailySummary", name: "Daily summary by email", about: "Each night's takings for every venue, emailed to the people you choose at a set time. Needs a Resend email key in Supabase (see below)." },
-  { key: "discordSettings", name: "Discord settings", about: "Choose which events go to Discord (orders, refunds, stops, Z Reads), and test each venue's webhooks." },
+  { key: "discordSettings", name: "Webhook settings", about: "Choose which events are sent to each venue's webhooks (orders, refunds, stops, Z Reads, tabs to WRS), and test them." },
   { key: "clockInOut", name: "Clock in and out", about: "Staff clock on and off on the till (Settings › Clock in), with an Hours page in Backend." },
   { key: "training", name: "Training mode for one person", about: "Like Maintenance Mode, but only for the people you pick: their sales are practice (kept out of takings) and their screens say TRAINING MODE, while everyone else works normally." },
   { key: "alertSettings", name: "Alert settings", about: "Which events alert whom, and with which sound: new orders, problems, service calls and refunds." },
@@ -2416,10 +2487,10 @@ const FEATURE_EDITORS = {
       const ev = cfg.events || {};
       const kinds = [["orders", "New orders"], ["refunds", "Refunds"], ["stops", "Stops"], ["zreads", "Z Reads"], ["wrs", "Tabs transferred to WRS"]];
       const hooks = [["order", "Orders and refunds"], ["zread", "Z Reads"], ["stop", "Stops"], ["wrs", "Tabs to WRS"]];
-      return `<span class="field">Send these to Discord</span><div class="feature-people">${kinds.map(([k, l]) => `<label><input type="checkbox" data-dc-ev="${k}" ${ev[k] !== false ? "checked" : ""}>${l}</label>`).join("")}</div>
-        <span class="field">Test each venue's webhooks</span>
-        <table class="feature-table"><tbody>${(venues.length ? venues : myVenues).map(v => `<tr><th scope="row">${esc(v.name)}</th><td>${hooks.map(([h, l]) => v.discordWebhooks && v.discordWebhooks[h] ? `<button type="button" class="btn btn-ghost btn-sm" data-act="dc-test" data-venue="${esc(v.id)}" data-hook="${h}">Test ${esc(l)}</button>` : `<span class="note">${esc(l)}: not set</span>`).join(" ")}</td></tr>`).join("")}</tbody></table>
-        <div class="feature-actions"><button type="button" class="btn btn-solid" data-act="save-editor" data-key="discordSettings">Save</button></div>`;
+      return `<span class="field">Send these to the webhooks</span><div class="feature-people">${kinds.map(([k, l]) => `<label><input type="checkbox" data-dc-ev="${k}" ${ev[k] !== false ? "checked" : ""}>${l}</label>`).join("")}</div>
+        <span class="field">${hasGrant("testWebhooks") ? "Test each venue's webhooks" : "Each venue's webhooks"}</span>
+        <table class="feature-table"><tbody>${(venues.length ? venues : myVenues).map(v => `<tr><th scope="row">${esc(v.name)}</th><td>${hooks.map(([h, l]) => v.discordWebhooks && v.discordWebhooks[h] ? !hasGrant("testWebhooks") ? `<span class="note">${esc(l)}: set</span>` : `<button type="button" class="btn btn-ghost btn-sm" data-act="dc-test" data-venue="${esc(v.id)}" data-hook="${h}">Test ${esc(l)}</button>` : `<span class="note">${esc(l)}: not set</span>`).join(" ")}</td></tr>`).join("")}</tbody></table>
+        ${hasGrant("discordSettings") ? `<div class="feature-actions"><button type="button" class="btn btn-solid" data-act="save-editor" data-key="discordSettings">Save</button></div>` : ""}`;
     },
     read(){ const events = {}; F("[data-dc-ev]").forEach(c => { events[c.dataset.dcEv] = c.checked; }); return { events }; }
   },
@@ -2550,7 +2621,10 @@ const FEATURE_EDITORS = {
     read(){ return { scale: Number(document.getElementById("btScale").value) || 1.2, venueIds: F("[data-bt-venue]").filter(x => x.checked).map(x => x.dataset.btVenue), userIds: F("[data-bt-user]").filter(x => x.checked).map(x => x.dataset.btUser) }; }
   },
   reportHeader: {
-    render(cfg){
+    // Each venue's details are now set on the venue itself (Venues > Edit). This only switches them on.
+    render(){ return `<p class="note">Each venue's name, address, phone, email and footer line are set on the venue: Maintenance › Venues › Edit › Report header details.</p>`; },
+    read(){ return {}; },
+    oldRender(cfg){
       const v = cfg.venues || {};
       return myVenues.map(ven => { const h = v[ven.id] || {}; return `<div class="colour-row" data-rh="${esc(ven.id)}"><strong>${esc(ven.name)}</strong>
         <label class="field">Name on reports <input type="text" data-rh-name value="${esc(h.name || "")}" placeholder="${esc(ven.name)}"></label>
@@ -2559,7 +2633,7 @@ const FEATURE_EDITORS = {
         <label class="field">Footer line <input type="text" data-rh-footer value="${esc(h.footer || "")}" placeholder="e.g. Thank you, see you again soon"></label></div>`; }).join("") +
         `<div class="feature-actions"><button type="button" class="btn btn-solid" data-act="save-editor" data-key="reportHeader">Save report details</button></div>`;
     },
-    read(){ const venues = {}; F("[data-rh]").forEach(r => { const g = s => r.querySelector(s).value.trim(); venues[r.dataset.rh] = { name: g("[data-rh-name]"), address: g("[data-rh-address]"), phone: g("[data-rh-phone]"), email: g("[data-rh-email]"), footer: g("[data-rh-footer]") }; }); return { venues }; }
+    oldRead(){ const venues = {}; F("[data-rh]").forEach(r => { const g = s => r.querySelector(s).value.trim(); venues[r.dataset.rh] = { name: g("[data-rh-name]"), address: g("[data-rh-address]"), phone: g("[data-rh-phone]"), email: g("[data-rh-email]"), footer: g("[data-rh-footer]") }; }); return { venues }; }
   }
 };
 /* Batch 3: activity log viewer, export data, staff role templates. */
@@ -2839,6 +2913,7 @@ async function saveFeature(key, value, okText){
   let result = "error";
   try {
     // $YSTEM with the password; anyone else only for a setting $YSTEM has given them.
+    if (!isMaster() && value && typeof value === "object" && FEATURES.some(f => f.key === key)) value = { ...value, enabled: !!featureConfig(key).enabled };
     const res = isMaster() ? await supabaseClient.rpc("nipos_set_system_setting", { p_password: systemPassword, p_key: key, p_value: value })
       : await supabaseClient.rpc("nipos_staff_set_setting", { p_key: key, p_value: value });
     if (!res.error) result = res.data;
@@ -2881,7 +2956,8 @@ function featureBody(key, cfg){
   if (key === "privateMessages") return `<p class="note">When it's on, a Message button appears next to each person on the Users page, and staff with Notify Specific Users get "Someone" in the Notify pop-up on the till menu, the order screen and the Backend menu.</p>`;
   if (key === "remote") {
     const recent = (cfg.commands || []).slice(-5).reverse().map(c => `<li>${c.action === "refresh" ? "Refresh" : "Sign out"} · ${c.venueId ? esc(venueName(c.venueId)) : "every venue"} · ${fmtDayTime(c.ts)}</li>`).join("");
-    return `<label class="field" for="fRemoteVenue">Which tills</label><select id="fRemoteVenue">${venueOptions(true)}</select>
+    // Everywhere is for $YSTEM and Global Admins; anyone else given this only reaches their own venues.
+    return `<label class="field" for="fRemoteVenue">Which tills</label><select id="fRemoteVenue">${venueOptions(isMaster() || !!(currentUser && currentUser.perms.globalAdmin))}</select>
       <div class="feature-actions"><button type="button" class="btn btn-solid" data-act="remote-refresh">Refresh them</button><button type="button" class="btn btn-danger" data-act="remote-signout">Sign everyone out</button></div>
       <p class="note">Open tills, order screens and Backend act on it within about 15 seconds. A sign-out also catches any device that was closed or asleep, the moment it's opened again. $YSTEM is never signed out.</p>
       ${recent ? `<span class="field">Recently sent</span><ul style="margin:0 0 0 18px;">${recent}</ul>` : ""}`;
@@ -2909,11 +2985,11 @@ function featureBody(key, cfg){
 /* Master settings is a menu of categories; each one opens just its own features. Search looks
    through all of them. Every feature key must be in exactly one category (others land in System). */
 const FEATURE_CATS = [
-  { id: "sales", name: "Sales settings", about: "Takings target, takings per person, report header, exports.", keys: ["takingsTarget", "staffTakings", "reportHeader", "exportData"] },
+  { id: "sales", name: "Sales settings", about: "Takings target, takings per person, report header switch, exports.", keys: ["takingsTarget", "staffTakings", "reportHeader", "exportData"] },
   { id: "cash", name: "Cash office settings", about: "Z Read reminder and the nightly summary email.", keys: ["zReminder", "dailySummary"] },
   { id: "stock", name: "Stock settings", about: "Stops, stock counts, price changes, tags, notes, favourites, drink options, copying a venue.", keys: ["scheduledStops", "stockCounts", "scheduledPrices", "dietTags", "quickNotes", "favourites", "drinkOptions", "copyVenue"] },
   { id: "customers", name: "Tab settings", about: "Tabs for customers paying at the end.", keys: ["tabs"] },
-  { id: "webhooks", name: "Webhook Configuration", about: "Which posts go to each venue's Discord channels.", keys: ["discordSettings"] },
+  { id: "webhooks", name: "Webhook Settings", about: "Which logs are sent to each venue's webhooks, and testing them.", keys: ["discordSettings"] },
   { id: "staff", name: "Staff settings", about: "Clock in and out, training mode, timeouts, role templates.", keys: ["clockInOut", "training", "sessionTimeouts", "roleTemplates"] },
   { id: "orderscreens", name: "Order Screens", about: "Kitchen screen, late-order warning, resending to the bar.", keys: ["kitchenScreen", "lateOrders", "resendOrder"] },
   { id: "till", name: "Till and payments", about: "Discount buttons, cash buttons, tables, splitting, approvals, reasons, opening hours.", keys: ["discounts", "cashButtons", "tableRules", "splitBill", "managerApproval", "reasons", "openingHours"] },
@@ -2951,7 +3027,7 @@ function renderFeatures(){
   const q = document.getElementById("featureSearch").value.trim().toLowerCase();
   const cat = FEATURE_CATS.find(c => c.id === featureCat);
   const shown = (q ? FEATURES.filter(f => (f.name + " " + f.about).toLowerCase().includes(q))
-    : cat ? cat.keys.map(k => FEATURES.find(f => f.key === k)).filter(Boolean) : []).filter(f => hasGrant(f.key));
+    : cat ? cat.keys.map(k => FEATURES.find(f => f.key === k)).filter(Boolean) : []).filter(f => hasGrant(f.key) || (f.key === "discordSettings" && hasGrant("testWebhooks")));
   document.getElementById("featureBackBtn").hidden = !cat || settingsFromMenu;
   document.getElementById("featureTitle").textContent = cat ? cat.name : "Features";
   document.getElementById("featureTitle").hidden = settingsFromMenu;
@@ -2970,7 +3046,7 @@ function renderFeatures(){
     const cfg = featureView(f.key);
     return `<div class="feature${cfg.enabled ? " on" : ""}" data-feature="${f.key}">
       <div class="feature-head"><div class="info">${q ? `<p class="feature-cat-label">${esc(featureCatOf(f.key).name)}</p>` : ""}<h3>${esc(f.name)}</h3><p>${esc(f.about)}</p></div>
-        <label class="feature-toggle"><span>${cfg.enabled ? "On" : "Off"}</span><span class="switch"><input type="checkbox" data-feature-toggle="${f.key}" aria-label="${esc(f.name)}" ${cfg.enabled ? "checked" : ""}><span class="slider"></span></span></label></div>
+        ${isMaster() ? `<label class="feature-toggle"><span>${cfg.enabled ? "On" : "Off"}</span><span class="switch"><input type="checkbox" data-feature-toggle="${f.key}" aria-label="${esc(f.name)}" ${cfg.enabled ? "checked" : ""}><span class="slider"></span></span></label>` : `<span class="feature-state">${cfg.enabled ? "On" : "Off · $YSTEM switches it on"}</span>`}</div>
       <div class="feature-body">${featureBody(f.key, cfg)}</div></div>`;
   }).join("");
   wrap.querySelectorAll("[data-feature-toggle]").forEach(inp => inp.addEventListener("change", e => {
@@ -2999,7 +3075,15 @@ function readColourRows(){
 }
 async function runFeatureAction(act, btn){
   if (act === "ps-open") return openPersonSounds(document.getElementById("psWho").value);
-  if (act === "save-editor") { const key = btn.dataset.key, name = FEATURES.find(f => f.key === key).name; return saveFeature(key, { ...featureView(key), ...FEATURE_EDITORS[key].read() }, `${name} saved.`); }
+  if (act === "save-editor") {
+    const key = btn.dataset.key, name = FEATURES.find(f => f.key === key).name, before = featureView(key), edited = FEATURE_EDITORS[key].read();
+    // Per-venue settings (opening hours, takings targets): venues this person can't see keep what they had.
+    if (edited.venues && before.venues && typeof before.venues === "object") {
+      const mine = new Set(myVenues.map(v => v.id));
+      edited.venues = { ...Object.fromEntries(Object.entries(before.venues).filter(([id]) => !mine.has(id))), ...edited.venues };
+    }
+    return saveFeature(key, { ...before, ...edited }, `${name} saved.`);
+  }
   const removeAt = i => list => list.filter((_, j) => j !== Number(i));
   if (act === "export-run") return runExport();
   if (act === "tt-reset") { document.querySelectorAll("#featureList [data-tt]").forEach(i => { i.value = ""; }); featureDirty.add("tabTitles"); document.getElementById("featureMsg").textContent = "Cleared. Press Save to go back to the standard names."; return; }
@@ -3016,9 +3100,9 @@ async function runFeatureAction(act, btn){
     const v = (venues.length ? venues : myVenues).find(x => x.id === btn.dataset.venue), url = v && v.discordWebhooks && v.discordWebhooks[btn.dataset.hook];
     if (!url) return;
     try { const r = await fetch(url, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ embeds: [{ title: "NIPOS test message", description: `Testing the ${btn.dataset.hook} webhook for ${v.name}. If you can read this, it works.`, color: 0x3cc0c8, timestamp: new Date().toISOString() }] }) });
-      document.getElementById("featureMsg").textContent = r.ok ? `Sent. Check the Discord channel for ${v.name}.` : `Discord said no (${r.status}). Check the webhook link.`; }
-    catch (e) { document.getElementById("featureMsg").textContent = "Couldn't reach Discord. Check the webhook link."; }
-    logActivity("Tested a Discord webhook", `${v.name}: ${btn.dataset.hook}`, null);
+      document.getElementById("featureMsg").textContent = r.ok ? `Sent. Check where ${v.name}'s webhook posts to.` : `The webhook said no (${r.status}). Check the webhook link.`; }
+    catch (e) { document.getElementById("featureMsg").textContent = "Couldn't reach the webhook. Check the webhook link."; }
+    logActivity("Tested a webhook", `${v.name}: ${btn.dataset.hook}`, null);
     return;
   }
   if (act === "ds-test") {
@@ -3142,7 +3226,7 @@ function renderWipeVenues(){
 const RESET_PARTS = [
   { id: "sales", on: true, label: "Sales and takings", hint: "Sales, refunds, tips, abandoned orders, tabs and Z Reads. Takings and Past Orders start from nothing.", rows: [["sales", "Sales"], ["refunds", "Refunds"], ["gratuities", "Tips"], ["abandoned", "Abandoned orders"], ["tabs", "Tabs"], ["z_reports", "Z Reads"]] },
   { id: "orders", on: true, label: "Open orders", hint: "Orders still on the order screens and the tills' Open orders.", rows: [["open_orders", "Open orders"]] },
-  { id: "logs", on: true, label: "Logs", hint: "The activity log, and (for every venue) the record of messages already posted to Discord.", rows: [["activity_log", "Activity log entries"], ["discord_queue", "Discord post records"]] },
+  { id: "logs", on: true, label: "Logs", hint: "The activity log, and (for every venue) the record of messages already sent to the webhooks.", rows: [["activity_log", "Activity log entries"], ["discord_queue", "Webhook post records"]] },
   { id: "notifications", on: true, label: "Notifications", hint: "Messages, service calls and order-ready notices, announcements, and any Suspend Orders or Service Break is lifted.", rows: [["notifications", "Notifications"], ["device_commands", "Old screen commands"]] },
   { id: "screens", on: true, label: "Screens", hint: "Customer displays, orders left half rung up, open items, who's online, and Deals right now goes back to automatic.", rows: [["displays", "Customer display screens"], ["presence", "Online screens"]] },
   { id: "stops", on: false, label: "Products on stop", hint: "Puts everything back on sale.", rows: [["stops", "Products on stop"]] },
@@ -3326,6 +3410,7 @@ document.querySelectorAll(".sidebar .nav-item[data-page]").forEach(el => el.addE
 const FIND_INDEX = [
   ["Home", "home start tiles", "home"],
   ["Sales Dashboard", "takings today sales money charts top sellers cash card target", "dashboard"],
+  ["Real-time Sales", "live realtime now orders as they happen cash card wrs feed panels", "realtime"],
   ["KPI report", "kpi headline numbers average order spend per head compare report", "reports", { report: "kpi" }],
   ["Full sales breakdown", "report category product hour day staff payment venue discounts refunds breakdown", "reports", { report: "breakdown" }],
   ["Product performance", "report best sellers worst sellers slow items product mix", "reports", { report: "products" }],
@@ -3357,7 +3442,7 @@ const FIND_INDEX = [
   ["Tab Management", "tabs open tab limit customer owed raise limit", "tabs"],
   ["Venues", "venue site bar colour open closed", "venues"],
   ["Add a venue", "new venue site", "venues", { press: "#openAddVenueBtn" }],
-  ["Webhook Configuration", "discord webhook channel posts", "venues", { nav: "webhooks" }],
+  ["Webhook Settings", "discord webhook webhooks channel posts logs", "venues", { nav: "webhooks" }],
   ["Kitchens", "kitchen screen food cooks", "kitchens"],
   ["Session timeout", "idle sign out minutes session", "settings", { target: "#sessionTimeoutEnabled" }],
   ["Upload a sound", "sound upload mp3 notification tone", "settings", { target: "#soundUploadInput" }],
@@ -3488,7 +3573,15 @@ document.querySelectorAll(".nav-sec").forEach(sec => {
   let open = [];
   try { open = JSON.parse(localStorage.getItem(LS_NAV_OPEN) || "[]"); } catch (e) {}
   sec.querySelector(".nav-sec-head").setAttribute("aria-expanded", String(open.includes(sec.dataset.sec)));
-  sec.querySelector(".nav-sec-head").addEventListener("click", () => setNavSecOpen(sec, sec.querySelector(".nav-sec-head").getAttribute("aria-expanded") !== "true"));
+  sec.querySelector(".nav-sec-head").addEventListener("click", () => {
+    const opening = sec.querySelector(".nav-sec-head").getAttribute("aria-expanded") !== "true";
+    // Icon rail: an icon goes straight to that section's first page (unless you're already in it).
+    if (railMode() && !sec.querySelector(".nav-item.active")) {
+      const first = [...sec.querySelectorAll(".nav-item")].find(el => !el.hidden && (el.dataset.nav || el.dataset.qa));
+      if (first) { first.click(); setNavSecOpen(sec, true); return; }
+    }
+    setNavSecOpen(sec, opening);
+  });
 });
 
 /* ---------- Quick Access: each person's own shortcuts, at the top of the menu and on Home ---------- */
@@ -4406,6 +4499,157 @@ document.getElementById("addCategoryBtn").addEventListener("click", async () => 
   renderCategoriesList(); renderCategoryFilterOptions(); renderNewProductCategoryOptions();
 });
 
+
+/* ---------- Sales › Real-time Sales ----------
+   Panels each person sets up for themselves (kept per person on this device): which venue, and what the
+   panel shows. Everything comes from tonight's sales, refunds, open orders and tabs, read every 5 seconds
+   while the page is open. Tonight starts at 6am, so after-midnight sales stay with their night. */
+const RT_DISPLAYS = [
+  ["feed", "Live sales", "Every sale and tab order as it happens: time, table, how it was paid, who, and what."],
+  ["financials", "Financials", "Takings, sales, average, cash, card, WRS, refunds, discounts and tabs."],
+  ["hourly", "Hourly sales", "Each hour: how many sales and the takings."],
+  ["last", "Last transaction", "The most recent sale in full."],
+  ["orders", "Order screens now", "What's new, being made and ready to take out."],
+  ["payments", "Payment methods", "Cash, card, WRS and tabs side by side."],
+  ["staff", "Takings by person", "Who has sold what tonight."],
+  ["items", "Top 10 items", "Tonight's best sellers."],
+  ["tabs", "Open tabs", "Every tab still open, with its limit."]
+];
+let rtData = null, rtTimer = null, rtSeen = new Set(), rtFirstLoad = true, rtEditing = null;
+function rtKey(){ return "nipos.rtPanels." + (currentUserId || "none"); }
+function rtPanels(){
+  let p = null; try { p = JSON.parse(localStorage.getItem(rtKey()) || "null"); } catch (e) {}
+  return Array.isArray(p) ? p : [{ id: "a", venue: "", show: "feed" }, { id: "b", venue: "", show: "financials" }, { id: "c", venue: "", show: "orders" }, { id: "d", venue: "", show: "hourly" }];
+}
+function rtSave(list){ try { localStorage.setItem(rtKey(), JSON.stringify(list)); } catch (e) {} }
+function tradingDayStart(){ const d = new Date(); if (d.getHours() < 6) d.setDate(d.getDate() - 1); d.setHours(6, 0, 0, 0); return d.getTime(); }
+async function loadRealtime(){
+  if (!currentUser || !myVenues.length) return;
+  const ids = myVenues.map(v => v.id), start = tradingDayStart(), now = Date.now();
+  try {
+    const [sales, refunds, orders, tabs] = await Promise.all([
+      fetchSalesInRange(start, now + 60000, ids), fetchRefundsInRange(start, now + 60000, ids),
+      supabaseClient.from("open_orders").select("venue_id,data").in("venue_id", ids).then(r => (r.data || []).map(x => ({ ...x.data, venueId: x.venue_id })).filter(o => !o.isTest)),
+      supabaseClient.from("tabs").select("venue_id,data").in("venue_id", ids).then(r => (r.data || []).map(x => ({ ...x.data, venueId: x.venue_id })).filter(t => !t.isTest))
+    ]);
+    rtData = { sales, refunds, orders, tabs, at: Date.now() };
+    document.getElementById("rtLive").textContent = "Live · " + fmtClock(Date.now());
+  } catch (e) { document.getElementById("rtLive").textContent = "Can't reach the database. Trying again…"; }
+  renderRealtime();
+}
+function rtVenueName(id){ return id ? venueName(id) : (myVenues.length > 1 ? "All venues" : (myVenues[0] || {}).name || ""); }
+function rtFor(p){
+  const d = rtData || { sales: [], refunds: [], orders: [], tabs: [] }, inV = x => !p.venue || x.venueId === p.venue;
+  return { sales: d.sales.filter(inV), refunds: d.refunds.filter(inV), orders: d.orders.filter(inV), tabs: d.tabs.filter(inV) };
+}
+function rtItemsText(items){ return (items || []).map(i => `${i.qty}× ${i.name}`).join(", "); }
+function rtTabOwed(t){ return (t.lines || []).reduce((m, l) => m + l.pence * l.qty, 0); }
+function rtBody(p){
+  if (!rtData) return `<p class="rt-empty">Loading…</p>`;
+  const d = rtFor(p), many = !p.venue && myVenues.length > 1, noW = l => l.filter(x => x.method !== "wrs");
+  const where = id => many ? `<div class="rt-items">${esc(venueName(id))}</div>` : "";
+  if (p.show === "feed") {
+    const rows = [
+      ...d.sales.map(x => ({ ts: x.ts, key: "s" + x.id, table: x.table, method: x.method, by: x.by, total: x.total, items: x.items, venueId: x.venueId, note: [x.discountLabel, x.method === "wrs" ? x.wrsRef : ""].filter(Boolean).join(" · ") })),
+      ...d.orders.filter(o => o.method === "tab").map(o => ({ ts: o.ts, key: "t" + o.id, table: o.table, method: "tab", by: o.placedBy, total: null, items: o.items, venueId: o.venueId, note: (o.notes || "").split(" · ")[0] })),
+      ...d.refunds.map(r => ({ ts: r.ts, key: "r" + (r.id || r.ts), table: null, method: "refund", by: r.by || r.byName, total: -(r.pence || 0), items: [{ qty: r.qty || 1, name: r.itemName }], venueId: r.venueId, note: r.reason || "" }))
+    ].sort((a, b) => b.ts - a.ts).slice(0, 60);
+    if (!rows.length) return `<p class="rt-empty">Nothing yet tonight.</p>`;
+    return `<table class="rt-table"><thead><tr><th>Time</th><th>Table</th><th>Paid</th><th>Who</th><th class="num">Value</th></tr></thead><tbody>${rows.map(r => {
+      const fresh = !rtFirstLoad && !rtSeen.has(r.key); rtSeen.add(r.key);
+      const cls = (fresh ? "rt-new" : "") + (r.method === "refund" ? " rt-refund" : "");
+      return `<tr class="${cls}"><td>${fmtClock(r.ts)}${where(r.venueId)}</td><td>${r.table ? esc(r.table) : "–"}</td><td>${r.method === "refund" ? `<span class="tag">Refund</span>` : r.method === "wrs" ? `<span class="tag">WRS</span>` : payBadgeHTML(r.method)}</td><td>${esc(r.by || "")}</td><td class="num">${r.total == null ? "On tab" : fmt(r.total)}</td></tr>
+        <tr class="${cls}"><td colspan="5" style="padding-top:0;"><div class="rt-items">${esc(rtItemsText(r.items))}${r.note ? ` · ${esc(r.note)}` : ""}</div></td></tr>`;
+    }).join("")}</tbody></table>`;
+  }
+  if (p.show === "financials") {
+    const sum = computeSalesSummary(d.sales, d.refunds), disc = d.sales.reduce((n, x) => n + (x.discountAmount || 0), 0);
+    const owed = d.tabs.reduce((n, t) => n + rtTabOwed(t), 0);
+    const tile = (l, v) => `<div><small>${l}</small><b>${v}</b></div>`;
+    return `<div class="rt-big">${tile("Takings", fmt(sum.grandTotal))}${tile("Sales", sum.txCount)}${tile("Average", fmt(sum.avgOrderPence))}${tile("Cash", fmt(sum.cashTotal || 0))}${tile("Card", fmt(sum.cardTotal || 0))}${tile("To WRS", fmt(sum.wrsTotal || 0))}${tile("Refunds", fmt(d.refunds.reduce((n, r) => n + (r.pence || 0), 0)))}${tile("Discounts given", fmt(disc))}${tile(`Tabs open · ${fmt(owed)} owed`, d.tabs.length)}</div>`;
+  }
+  if (p.show === "hourly") {
+    const hrs = new Map();
+    noW(d.sales).forEach(x => { const h = new Date(x.ts).getHours(), e = hrs.get(h) || { n: 0, v: 0 }; e.n++; e.v += x.total || 0; hrs.set(h, e); });
+    noW(d.refunds).forEach(r => { const h = new Date(r.ts).getHours(), e = hrs.get(h) || { n: 0, v: 0 }; e.v -= r.pence || 0; hrs.set(h, e); });
+    const order = [...hrs.keys()].sort((a, b) => ((a + 18) % 24) - ((b + 18) % 24)), max = Math.max(1, ...[...hrs.values()].map(e => e.v));
+    if (!order.length) return `<p class="rt-empty">No sales yet tonight.</p>`;
+    const hh = h => String(h).padStart(2, "0");
+    return `<table class="rt-table"><thead><tr><th>Hour</th><th class="num">Sales</th><th>Takings</th></tr></thead><tbody>${order.map(h => { const e = hrs.get(h); return `<tr><td>${hh(h)}:00 – ${hh(h)}:59</td><td class="num">${e.n}</td><td><span class="rt-bar" style="width:${Math.max(2, Math.round(Math.max(0, e.v) / max * 120))}px"></span>${fmt(e.v)}</td></tr>`; }).join("")}</tbody></table>`;
+  }
+  if (p.show === "last") {
+    const x = d.sales.slice().sort((a, b) => b.ts - a.ts)[0];
+    if (!x) return `<p class="rt-empty">No sales yet tonight.</p>`;
+    return `<table class="rt-table"><tbody><tr><td>When</td><td class="num">${fmtClock(x.ts)} · ${minutesAgo(x.ts)}</td></tr>${many ? `<tr><td>Venue</td><td class="num">${esc(venueName(x.venueId))}</td></tr>` : ""}<tr><td>Table</td><td class="num">${esc(x.table || "–")}</td></tr><tr><td>Paid</td><td class="num">${x.method === "wrs" ? `<span class="tag">WRS</span> ${esc(x.wrsRef || "")}` : payBadgeHTML(x.method)}</td></tr><tr><td>By</td><td class="num">${esc(x.by || "")}</td></tr>
+      ${(x.items || []).map(i => `<tr><td>${i.qty}× ${esc(i.name)}</td><td class="num">${fmt(i.pence * i.qty)}</td></tr>`).join("")}
+      ${x.discountAmount ? `<tr><td>${esc(x.discountLabel || "Discount")}</td><td class="num">−${fmt(x.discountAmount)}</td></tr>` : ""}<tr><td><b>Total</b></td><td class="num"><b>${fmt(x.total)}</b></td></tr>${x.method === "cash" && x.cashGiven ? `<tr><td>Cash given · change</td><td class="num">${fmt(x.cashGiven)} · ${fmt(x.change || 0)}</td></tr>` : ""}</tbody></table>`;
+  }
+  if (p.show === "orders") {
+    const open = d.orders.filter(o => !o.delivered), st = o => orderStage(o), count = k => open.filter(o => st(o) === k).length;
+    const words = { new: "New", progress: "Being made", ready: "Ready", problem: "Problem", refund: "Needs refund", refunding: "Refunding" };
+    const list = sortOrdersByPriority(open).slice(0, 30);
+    return `<div class="rt-big"><div><small>New</small><b>${count("new")}</b></div><div><small>Being made</small><b>${count("progress")}</b></div><div><small>Ready to take out</small><b>${count("ready")}</b></div><div><small>Problems</small><b>${open.filter(o => o.flagged).length}</b></div></div>
+      ${list.length ? `<table class="rt-table"><tbody>${list.map(o => `<tr><td>${esc(orderLabel(o))}${where(o.venueId)}</td><td>${words[st(o)] || ""}</td><td>${payBadgeHTML(o.method)}</td><td class="num">${minutesAgo(o.ts)}</td></tr><tr><td colspan="4" style="padding-top:0;"><div class="rt-items">${esc(rtItemsText(o.items))}</div></td></tr>`).join("")}</tbody></table>` : `<p class="rt-empty">Nothing on the order screens.</p>`}`;
+  }
+  if (p.show === "payments") {
+    const by = { cash: 0, card: 0, wrs: 0 }, n = { cash: 0, card: 0, wrs: 0 };
+    d.sales.forEach(x => { const m = x.method === "cash" ? "cash" : x.method === "wrs" ? "wrs" : "card"; by[m] += x.total || 0; n[m]++; });
+    const rows = [["Cash", by.cash, n.cash], ["Card", by.card, n.card], ["Transferred to WRS", by.wrs, n.wrs], ["Still on tabs", d.tabs.reduce((t, x) => t + rtTabOwed(x), 0), d.tabs.length]], max = Math.max(1, ...rows.map(r => r[1]));
+    return `<table class="rt-table"><thead><tr><th>Method</th><th class="num">How many</th><th>Value</th></tr></thead><tbody>${rows.map(([l, v, c]) => `<tr><td>${l}</td><td class="num">${c}</td><td><span class="rt-bar" style="width:${Math.max(2, Math.round(v / max * 120))}px"></span>${fmt(v)}</td></tr>`).join("")}</tbody></table>`;
+  }
+  if (p.show === "staff") {
+    const m = new Map();
+    noW(d.sales).forEach(x => { const k = x.by || "Not recorded", e = m.get(k) || { n: 0, v: 0 }; e.n++; e.v += x.total || 0; m.set(k, e); });
+    const rows = [...m].sort((a, b) => b[1].v - a[1].v);
+    return rows.length ? `<table class="rt-table"><thead><tr><th>Person</th><th class="num">Sales</th><th class="num">Takings</th></tr></thead><tbody>${rows.map(([k, e]) => `<tr><td>${esc(k)}</td><td class="num">${e.n}</td><td class="num">${fmt(e.v)}</td></tr>`).join("")}</tbody></table>` : `<p class="rt-empty">No sales yet tonight.</p>`;
+  }
+  if (p.show === "items") {
+    const best = computeBestSellers(noW(d.sales), 10, noW(d.refunds));
+    return best.length ? `<table class="rt-table"><thead><tr><th>Item</th><th class="num">Sold</th><th class="num">Value</th></tr></thead><tbody>${best.map(b => `<tr><td>${esc(b.name)}</td><td class="num">${b.qty}</td><td class="num">${fmt(b.revenue)}</td></tr>`).join("")}</tbody></table>` : `<p class="rt-empty">No sales yet tonight.</p>`;
+  }
+  if (p.show === "tabs") {
+    return d.tabs.length ? `<table class="rt-table"><thead><tr><th>Tab</th><th class="num">On it</th><th class="num">Limit</th></tr></thead><tbody>${d.tabs.slice().sort((a, b) => a.ts - b.ts).map(t => `<tr><td>${esc(t.name)}${where(t.venueId)}</td><td class="num">${fmt(rtTabOwed(t))}</td><td class="num">${t.limitPence ? fmt(t.limitPence) : "–"}</td></tr>`).join("")}</tbody></table>` : `<p class="rt-empty">No tabs open.</p>`;
+  }
+  return "";
+}
+function renderRealtime(){
+  const grid = document.getElementById("rtGrid");
+  if (!grid || currentPage !== "realtime") return;
+  // Don't redraw while someone is choosing in a panel's settings.
+  if (grid.contains(document.activeElement) && document.activeElement.tagName === "SELECT") return;
+  const scroll = new Map([...grid.querySelectorAll(".rt-panel")].map(el => [el.dataset.id, el.querySelector(".rt-body").scrollTop]));
+  const panels = rtPanels();
+  grid.innerHTML = panels.map(p => {
+    const d = RT_DISPLAYS.find(x => x[0] === p.show) || RT_DISPLAYS[0];
+    return `<section class="rt-panel" data-id="${esc(p.id)}" aria-label="${esc(d[1])}, ${esc(rtVenueName(p.venue))}">
+      <div class="rt-head"><h2>${esc(d[1])} <span class="rt-venue">· ${esc(rtVenueName(p.venue))}</span></h2><button type="button" data-rt-gear aria-label="Settings for this panel" aria-expanded="${rtEditing === p.id}">⚙</button></div>
+      ${rtEditing === p.id ? `<div class="rt-set"><label>Venue<select data-rt-venue>${myVenues.length > 1 ? `<option value="">All venues</option>` : ""}${myVenues.map(v => `<option value="${esc(v.id)}" ${v.id === p.venue ? "selected" : ""}>${esc(v.name)}</option>`).join("")}</select></label>
+        <label>Display<select data-rt-show>${RT_DISPLAYS.map(([k, l]) => `<option value="${k}" ${k === p.show ? "selected" : ""}>${esc(l)}</option>`).join("")}</select></label>
+        <button type="button" class="btn btn-danger btn-sm" data-rt-remove>Remove</button><p class="note" style="grid-column:1/-1;margin:0;">${esc(d[2])}</p></div>` : ""}
+      <div class="rt-body">${rtBody(p)}</div></section>`;
+  }).join("") || `<div class="empty">No panels. Press + Add a panel.</div>`;
+  if (rtData) rtFirstLoad = false;
+  grid.querySelectorAll(".rt-panel").forEach(el => {
+    const id = el.dataset.id, body = el.querySelector(".rt-body");
+    if (scroll.has(id)) body.scrollTop = scroll.get(id);
+    el.querySelector("[data-rt-gear]").addEventListener("click", () => { rtEditing = rtEditing === id ? null : id; renderRealtime(); });
+    const upd = patch => { rtSave(rtPanels().map(p => p.id === id ? { ...p, ...patch } : p)); renderRealtime(); };
+    const v = el.querySelector("[data-rt-venue]"); if (v) v.addEventListener("change", e => { e.target.blur(); upd({ venue: e.target.value }); });
+    const sh = el.querySelector("[data-rt-show]"); if (sh) sh.addEventListener("change", e => { e.target.blur(); upd({ show: e.target.value }); });
+    const rm = el.querySelector("[data-rt-remove]"); if (rm) rm.addEventListener("click", () => { rtEditing = null; rtSave(rtPanels().filter(p => p.id !== id)); renderRealtime(); });
+  });
+}
+document.getElementById("rtAdd").addEventListener("click", () => {
+  const id = "p" + Date.now().toString(36);
+  rtSave([...rtPanels(), { id, venue: "", show: "financials" }]); rtEditing = id; renderRealtime();
+});
+document.getElementById("rtRefresh").addEventListener("click", loadRealtime);
+document.getElementById("navRealtime").addEventListener("click", () => {
+  rtFirstLoad = true; rtSeen = new Set();
+  renderRealtime(); loadRealtime();
+  clearInterval(rtTimer);
+  rtTimer = setInterval(() => { if (currentPage !== "realtime") { clearInterval(rtTimer); return; } if (document.visibilityState === "visible") loadRealtime(); }, 5000);
+});
 /* ---------- Customers › Tab Management ----------
    Every open tab at this person's venues, refreshed every 15 seconds while the page is open. A tab can
    have a limit (set when it's opened on the till); the till won't put a round on that would go over it.
@@ -4446,6 +4690,7 @@ function renderTabModal(){
   document.getElementById("tabModalTitle").textContent = `${t.name}'s tab`;
   document.getElementById("tabModalSub").textContent = `${venueName(t.__venue)}${t.table ? " · Table " + t.table : ""} · opened ${fmtTime(t.ts)}${t.openedBy ? " by " + t.openedBy : ""}`;
   document.getElementById("tabModalLines").innerHTML = `<div class="tab-lines">${(t.lines || []).map(l => `<div class="tl"><span>${l.qty}× ${esc(l.name)}</span><span>${fmt(l.pence * l.qty)}</span></div>`).join("")}<div class="tl total"><span>On the tab</span><span>${fmt(total)}</span></div></div>`;
+  document.getElementById("tabCloseBtn").hidden = !hasGrant("closeTabs");
   const box = document.getElementById("tabLimitBox");
   if (document.activeElement && box.contains(document.activeElement)) return; // don't redraw under someone typing
   box.innerHTML = canChangeTabLimits()
@@ -4472,6 +4717,28 @@ function renderTabModal(){
   });
 }
 document.getElementById("tabModalClose").addEventListener("click", () => { document.getElementById("tabModal").hidden = true; tabModalId = null; });
+// Close a tab nobody is going to pay (given by $YSTEM): it's kept as an abandoned order, like
+// "Customer left without paying" on the till, so it shows in reports but not in takings.
+document.getElementById("tabCloseBtn").addEventListener("click", async () => {
+  const t = backendTabs.find(x => x.id === tabModalId); if (!t || !hasGrant("closeTabs")) return;
+  const total = tabLinesTotal(t);
+  if (!confirm(`Close ${t.name}'s tab (${fmt(total)}) without it being paid? It's kept as an abandoned order and doesn't count in takings.`)) return;
+  const btn = document.getElementById("tabCloseBtn"); btn.disabled = true;
+  try {
+    const { data } = await supabaseClient.from("tabs").select("data").eq("id", t.id).maybeSingle();
+    if (!data) { document.getElementById("tabModalMsg").textContent = "This tab has just been paid or closed."; btn.disabled = false; loadTabsPage(); return; }
+    const lines = data.data.lines || [], sum = lines.reduce((n, l) => n + l.pence * l.qty, 0), now = Date.now();
+    const row = { id: "a" + now + Math.random().toString(36).slice(2, 6), ts: now, items: lines.map(l => ({ name: l.name, pence: l.pence, qty: l.qty })), base: sum, discountAmount: 0, discountLabel: null, happyHour: false, total: sum, table: data.data.table || null, notes: `Tab "${data.data.name}" closed from the Backend by ${currentUser.name}`, tabName: data.data.name, closedBy: currentUser.name };
+    const { error: e1 } = await supabaseClient.from("abandoned").insert({ id: row.id, ts: now, venue_id: t.__venue, data: row });
+    if (e1) throw e1;
+    const { error: e2 } = await supabaseClient.from("tabs").delete().eq("id", t.id);
+    if (e2) throw e2;
+    logActivity("Closed a tab from the Backend", `${data.data.name}: ${fmt(sum)}, ${lines.reduce((n, l) => n + l.qty, 0)} items, kept as an abandoned order`, t.__venue);
+    document.getElementById("tabModal").hidden = true; tabModalId = null;
+  } catch (e) { document.getElementById("tabModalMsg").textContent = "Couldn't close the tab. Try again."; }
+  btn.disabled = false;
+  loadTabsPage();
+});
 document.getElementById("navTabs").addEventListener("click", () => {
   loadTabsPage();
   clearInterval(tabsTimer);
@@ -4556,7 +4823,7 @@ function renderCatModal(){
   document.getElementById("catModalTitle").textContent = cat.name;
   document.getElementById("catModalVenue").textContent = `${currentVenue ? currentVenue.name : ""} only · ${items.length} product${items.length === 1 ? "" : "s"}`;
   const head = document.getElementById("catModalHead");
-  head.innerHTML = `<div class="cat-head"><label><span class="field">Name</span><input type="text" id="catName" value="${esc(cat.name)}"></label>
+  head.innerHTML = `<div class="cat-head"><label><span class="field">Name</span><input type="text" id="catName" value="${esc(cat.name)}" ${hasGrant("manageCategories") ? "" : "readonly"}></label>
     ${items.length ? `<button type="button" class="stop-btn${allStopped ? " on" : ""}" id="catStopAll">${allStopped ? "All back on sale" : "Stop all"}</button>` : ""}
     <button type="button" class="btn btn-ghost btn-sm" id="catUp" aria-label="Move ${esc(cat.name)} up the menu" ${idx === 0 ? "disabled" : ""}>${icon("up")} Up</button>
     <button type="button" class="btn btn-ghost btn-sm" id="catDown" aria-label="Move ${esc(cat.name)} down the menu" ${idx === cats.length - 1 ? "disabled" : ""}>${icon("down")} Down</button></div>`;
@@ -4948,25 +5215,57 @@ document.addEventListener("keydown", e => {
 const PERM_KEYS_ORDERED = Object.keys(PERM_LABELS).filter(k => k !== "globalAdmin" && k !== "active");
 // Backend pages anyone who edits staff can switch off for a person ("pg_<menu entry>"). Not set means
 // they see it as before, so nobody loses a page when this arrived.
-const PAGE_PERMS = [["dashboard", "Sales Dashboard"], ["reports", "Reports"], ["zreads", "X and Z Reads"], ["products", "Products and stops"],
-  ["discounts", "Deals and offers"], ["users", "Staff"], ["hours", "Hours"], ["venues", "Venues"], ["kitchens", "Kitchens"], ["settings", "Sign-out and sounds"],
+const PAGE_PERMS = [["dashboard", "Sales Dashboard"], ["realtime", "Real-time Sales"], ["reports", "Reports"], ["zreads", "X and Z Reads"], ["products", "Products and stops"],
+  ["discounts", "Deals and offers"], ["users", "Staff"], ["hours", "Hours"], ["venues", "Configure Venues"], ["kitchens", "Kitchens"], ["settings", "Sign-out and sounds"],
   ["notifications", "Messages and pausing"], ["activity", "Activity log"], ["tabs", "Tab Management"]];
 // Master settings $YSTEM can give one at a time: every feature (not Backup), and the look settings.
 const MASTER_EXTRAS = [["masterTheme", "Master theme"], ["tillLayout", "Till layout"], ["paymentColours", "Payment badge colours"], ["siteName", "Name for all venues"]];
-function grantableMaster(){
-  return FEATURE_CATS.map(c => ({ cat: c.name, keys: c.keys.filter(k => k !== "backup").map(k => [k, (FEATURES.find(f => f.key === k) || {}).name || k]).concat(c.id === "looks" ? MASTER_EXTRAS : []) })).filter(g => g.keys.length);
+// Switching a feature on or off is always $YSTEM's. What $YSTEM gives out is "Edit <setting>": its
+// options, without the switch. Settings that are only a switch (or $YSTEM's alone) aren't given out.
+const MASTER_ONLY = ["backup", "staffTakings", "reportHeader", "scheduledPrices", "favourites", "tabs", "clockInOut", "resendOrder", "splitBill", "customerDisplay", "receipts",
+  "venueColours", "layoutGroups", "loginBranding", "tabTitles", "formats", "masterTheme", "tillLayout", "paymentColours", "privateMessages", "pushChoice"];
+// Permissions $YSTEM gives that aren't a setting's options: things done elsewhere (e.g. in the product
+// editor), by section. And settings whose permission is an action rather than "Edit …".
+const MASTER_ACTIONS = {
+  stock: [["setStockLeft", "Set stock left on products"], ["schedulePrices", "Schedule price changes"]],
+  customers: [["closeTabs", "Close a tab from the Backend"]],
+  webhooks: [["testWebhooks", "Test webhooks"]]
+};
+const MASTER_LABELS = { copyVenue: "Copy a venue's setup", remote: "Refresh or sign out tills", deviceHealth: "View device health", announcements: "Use the Notify everyone card",
+  training: "Edit training mode", sessionTimeouts: "Edit session timeouts", roleTemplates: "Edit role templates", reasons: "Edit reasons", maintenance: "Edit Maintenance Mode",
+  discordSettings: "Edit webhook settings", dailySummary: "Edit daily summary" };
+// Actions inside Backend pages, each given by $YSTEM (nobody has them until then; $YSTEM always does).
+const PAGE_ACTION_GRANTS = [
+  { cat: "Products and stops", keys: [["stopItems", "Put items on stop and back on sale"], ["editProducts", "Add and edit products"], ["deleteProducts", "Delete products"], ["manageCategories", "Manage categories"]] },
+  { cat: "Deals and offers", keys: [["editDeals", "Add and edit deals"], ["dealsNow", "Deals right now (force on or off)"], ["customOffers", "Add and remove custom offers"], ["dealOverlap", "Choose when deals overlap"]] },
+  { cat: "Staff", keys: [["addStaff", "Add staff"], ["editStaff", "Edit staff"], ["deleteStaff", "Delete staff"], ["staffSignoutGroups", "Sign staff out and manage groups"]] },
+  { cat: "Other pages", keys: [["zreadBackend", "Z Read from the Backend"], ["pauseOrders", "Pause orders (Suspend Orders, Service Break)"], ["staffSounds", "Lock staff notification sounds"], ["addDeleteVenues", "Add and delete venues (Global Admins only)"]] }
+];
+const PAGE_ACTION_KEYS = PAGE_ACTION_GRANTS.flatMap(g => g.keys.map(k => k[0]));
+function applyActionGrants(){
+  const html = document.documentElement;
+  PAGE_ACTION_KEYS.forEach(k => html.classList.toggle("no-" + k, !hasGrant(k)));
+  const hh = document.getElementById("hhMode"); if (hh) hh.disabled = !hasGrant("dealsNow");
 }
-function masterSettingName(k){ const f = FEATURES.find(x => x.key === k) || MASTER_EXTRAS.map(([key, name]) => ({ key, name })).find(x => x.key === k); return f ? f.name : k; }
+function grantableMaster(){
+  return PAGE_ACTION_GRANTS.concat(grantableSettings());
+}
+function grantableSettings(){
+  return FEATURE_CATS.map(c => ({ cat: c.name, keys: c.keys.filter(k => !MASTER_ONLY.includes(k)).map(k => [k, MASTER_LABELS[k] || "Edit " + lowerFirst((FEATURES.find(f => f.key === k) || {}).name || k)])
+    .concat(c.id === "looks" ? MASTER_EXTRAS.filter(([k]) => !MASTER_ONLY.includes(k)).map(([k, n]) => [k, "Edit " + lowerFirst(n)]) : []).concat(MASTER_ACTIONS[c.id] || []) })).filter(g => g.keys.length);
+}
+function lowerFirst(t){ return /^[A-Z][a-z]/.test(t) ? t[0].toLowerCase() + t.slice(1) : t; }
+function masterSettingName(k){ const all = grantableMaster().flatMap(g => g.keys); const hit = all.find(x => x[0] === k); return hit ? hit[1] : k; }
 function masterGrantsOf(uid){ const g = (systemSettings.masterGrants || {})[uid]; return Array.isArray(g) ? g : []; }
 function isMaster(){ return !!(currentUser && currentUser.system && systemPassword); }
-function hasGrant(key){ return isMaster() || (!!currentUser && !currentUser.system && !!currentUser.perms.backendAccess && masterGrantsOf(currentUserId).includes(key)); }
+function hasGrant(key){ return isMaster() || (!MASTER_ONLY.includes(key) && !!currentUser && !currentUser.system && !!currentUser.perms.backendAccess && masterGrantsOf(currentUserId).includes(key)); }
 function anyGrant(){ return isMaster() || (!!currentUser && !currentUser.system && masterGrantsOf(currentUserId).length > 0); }
 // A settings entry in the menu shows if they hold any setting on it.
 function navMsAllowed(el){
   if (isMaster()) return true;
   if (!currentUser || currentUser.system || el.dataset.nav === "wipe") return false;
   const cat = FEATURE_CATS.find(c => c.id === el.dataset.fcat);
-  return [...(cat ? cat.keys : []), ...(el.dataset.nav === "looks" ? MASTER_EXTRAS.map(x => x[0]) : [])].some(hasGrant);
+  return [...(cat ? cat.keys : []), ...(el.dataset.nav === "looks" ? MASTER_EXTRAS.map(x => x[0]) : []), ...(el.dataset.nav === "webhooks" ? ["testWebhooks"] : [])].some(hasGrant);
 }
 function applyPagePerms(){
   document.querySelectorAll(".nav-ms").forEach(el => { el.hidden = !navMsAllowed(el); });
@@ -4978,6 +5277,7 @@ function applyPagePerms(){
   }
   // On a page they can't open any more: back to Home.
   if (currentPage !== "home" && !document.querySelector(`.sidebar .nav-item[data-page="${currentPage}"]:not([hidden])`)) openNav(navEntry("home"));
+  applyActionGrants();
   if (typeof renderQuickAccess === "function") { renderQuickAccess(); renderTopMenu(); }
 }
 // Permissions that belong to a Master settings feature only show once that feature is switched on.
@@ -5063,6 +5363,7 @@ function renderUserList(){
         alert(ok ? `${u.name} will be signed out everywhere within about 5 seconds.` : "Couldn't send that. The database may need the latest security SQL.");
         return;
       }
+      if (!hasGrant("editStaff")) return;
       openUserModal("edit", u);
     });
   });
@@ -5110,7 +5411,7 @@ function renderPermTab(user){
   html += `<section class="perm-sec"><h4>Backend <small>Each page only matters if they have Backend Access</small></h4><div class="perm-grid">${ynItem("backendAccess", PERM_LABELS.backendAccess, !!p.backendAccess)}${PAGE_PERMS.map(([nav, label]) => ynItem("pg_" + nav, label, p["pg_" + nav] !== false)).join("")}</div></section>`;
   if (isMaster()) {
     const mine = user ? masterGrantsOf(user.id) : [];
-    html += grantableMaster().map(g => `<section class="perm-sec master"><h4>Master settings · ${esc(g.cat)} <small>Only $YSTEM sees these</small></h4><div class="perm-grid">${g.keys.map(([k, label]) => ynItem("ms:" + k, label, mine.includes(k))).join("")}</div></section>`).join("");
+    html += grantableMaster().map(g => `<section class="perm-sec master"><h4>${esc(g.cat)} <small>Given by $YSTEM · only $YSTEM sees these</small></h4><div class="perm-grid">${g.keys.map(([k, label]) => ynItem("ms:" + k, label, mine.includes(k))).join("")}</div></section>`).join("");
   }
   document.getElementById("umPerms").innerHTML = html;
 }
@@ -5411,7 +5712,7 @@ document.getElementById("addKitchenBtn").addEventListener("click", async () => {
 document.getElementById("navKitchens").addEventListener("click", loadKitchens);
 
 /* ---------- Venues ---------- */
-function canManageAllVenues(){ return !!(currentUser && (currentUser.perms.globalAdmin || currentUser.system)); }
+function canManageAllVenues(){ return !!(currentUser && (isMaster() || (currentUser.perms.globalAdmin && hasGrant("addDeleteVenues")))); }
 function renderVenues(){
   const wrap = document.getElementById("venueList");
   document.getElementById("openAddVenueBtn").hidden = !canManageAllVenues();
@@ -5461,6 +5762,8 @@ function openVenueModal(mode, venue){
   document.getElementById("vmWebhookZread").value = venue && venue.discordWebhooks ? (venue.discordWebhooks.zread || "") : "";
   document.getElementById("vmWebhookStop").value = venue && venue.discordWebhooks ? (venue.discordWebhooks.stop || "") : "";
   document.getElementById("vmWebhookWrs").value = venue && venue.discordWebhooks ? (venue.discordWebhooks.wrs || "") : "";
+  const rh = (venue && venue.reportHeader) || (venue && (featureConfig("reportHeader").venues || {})[venue.id]) || {};
+  [["vmRhName", "name"], ["vmRhAddress", "address"], ["vmRhPhone", "phone"], ["vmRhEmail", "email"], ["vmRhFooter", "footer"]].forEach(([id, k]) => { document.getElementById(id).value = rh[k] || ""; });
   document.getElementById("vmStaff").innerHTML = users.map(u => `
     <label class="row" style="border:0;padding:8px 0;"><span class="info"><span class="name">${u.name}</span></span><span class="switch"><input type="checkbox" data-staff="${u.id}" ${venue && (u.venueIds||[]).includes(venue.id) ? "checked" : ""}><span class="slider"></span></span></label>`).join("") || `<div class="empty">No staff yet, add some from Users first.</div>`;
   document.getElementById("venueModalDelete").hidden = mode !== "edit" || !canManageAllVenues();
@@ -5485,6 +5788,7 @@ document.getElementById("venueModalSave").addEventListener("click", async () => 
     stop: document.getElementById("vmWebhookStop").value.trim() || null,
     wrs: document.getElementById("vmWebhookWrs").value.trim() || null
   };
+  const reportHeader = {}; [["vmRhName", "name"], ["vmRhAddress", "address"], ["vmRhPhone", "phone"], ["vmRhEmail", "email"], ["vmRhFooter", "footer"]].forEach(([id, k]) => { reportHeader[k] = document.getElementById(id).value.trim(); });
   let venueId = editingVenue ? editingVenue.id : ("venue_" + Date.now());
   venueCreationOrder = null; // a new venue changes the automatic colours
   if (currentVenue && currentVenue.id === venueId) { currentVenue.accent = accent; currentVenue.name = name; }
@@ -5492,10 +5796,10 @@ document.getElementById("venueModalSave").addEventListener("click", async () => 
   if (editingVenue) {
     // Re-fetch right before writing so fields this form doesn't manage aren't clobbered by a stale copy.
     const { data: freshVenue } = await supabaseClient.from("venues").select("data").eq("id", venueId).maybeSingle();
-    const { error } = await supabaseClient.from("venues").update({ data: { ...(freshVenue ? freshVenue.data : editingVenue), name, active, discordWebhooks, accent, foodEnabled } }).eq("id", venueId);
+    const { error } = await supabaseClient.from("venues").update({ data: { ...(freshVenue ? freshVenue.data : editingVenue), name, active, discordWebhooks, accent, foodEnabled, reportHeader } }).eq("id", venueId);
     if (error) { alert(error.message); return; }
   } else {
-    const { error } = await supabaseClient.from("venues").insert({ id: venueId, ts: Date.now(), data: { name, discordWebhooks, active, accent, foodEnabled } });
+    const { error } = await supabaseClient.from("venues").insert({ id: venueId, ts: Date.now(), data: { name, discordWebhooks, active, accent, foodEnabled, reportHeader } });
     if (error) { alert(error.message); return; }
   }
   const venueWas = editingVenue ? { ...editingVenue } : null, staffAdded = [], staffRemoved = [];

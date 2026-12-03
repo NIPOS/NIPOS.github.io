@@ -1165,12 +1165,12 @@ function showOrderReady(n, sound) {
 }
 
 // Device health (feature "deviceHealth"): every page reports in once a minute.
-const NIPOS_VERSION = "20261203f";
+const NIPOS_VERSION = "20261203h";
 // The version people see (0.0.1 was 12 Sept 2026: small changes count up the last number, big ones the
 // middle, a launch the first), and its build.
 const NIPOS_RELEASE = "0.48.0";
 // The build: when it was last updated, YYYYMMDD_HHMM (UK time). Set with every update.
-const NIPOS_BUILD = "20261203_2004";
+const NIPOS_BUILD = "20261203_2051";
 function niposBuild() { return NIPOS_BUILD; }
 function niposVersionText() { return `NIPOS - v${NIPOS_RELEASE} build ${niposBuild()}`; }
 function renderBuildLines() { document.querySelectorAll("[data-nipos-build]").forEach(el => { el.textContent = niposVersionText(); }); }
@@ -1608,9 +1608,13 @@ async function postDiscordEmbed(webhook, embed, file, kind){
 // Printable Z Report / receipt HTML, shared by the till and Backend's Z Reads page.
 // Master settings > Report header details: venue name, address and contact details on Z Reads and
 // shift reports, and a footer line.
+// Each venue's details are set on the venue (Backend > Venues > Edit, "Configure Venues"); older ones
+// saved in Master settings still count until the venue has its own. $YSTEM switches the feature on.
 function reportHeaderFor(venueId) {
   if (!featureOn("reportHeader")) return null;
-  const h = (featureConfig("reportHeader").venues || {})[venueId];
+  const pools = [typeof currentVenue !== "undefined" ? [currentVenue] : [], typeof myVenues !== "undefined" ? myVenues : [], typeof venues !== "undefined" ? venues : []];
+  const v = pools.flat().find(x => x && x.id === venueId);
+  const own = v && v.reportHeader, h = own && Object.values(own).some(Boolean) ? own : (featureConfig("reportHeader").venues || {})[venueId];
   return h && (h.name || h.address || h.phone || h.email || h.footer) ? h : null;
 }
 function reportHeaderHTML(venueId) {
