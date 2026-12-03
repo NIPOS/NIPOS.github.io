@@ -20,7 +20,7 @@ $$;
 create or replace function public.nipos_staff_set_setting(p_key text, p_value jsonb) returns text
 language plpgsql volatile security definer set search_path = public as $$
 begin
-  if p_key is null or p_key !~ '^[a-zA-Z][a-zA-Z0-9]{1,40}$' or p_key in ('announcementPosts', 'masterGrants', 'backup', 'staffTakings', 'reportHeader', 'scheduledPrices', 'favourites', 'setStockLeft', 'schedulePrices', 'tabs', 'clockInOut', 'closeTabs', 'testWebhooks', 'resendOrder', 'splitBill', 'customerDisplay', 'receipts', 'venueColours', 'layoutGroups', 'loginBranding', 'tabTitles', 'formats', 'paymentColours', 'privateMessages', 'pushChoice') then return 'bad_key'; end if;
+  if p_key is null or p_key !~ '^[a-zA-Z][a-zA-Z0-9]{1,40}$' or p_key in ('announcementPosts', 'masterGrants', 'backup', 'staffTakings', 'reportHeader', 'scheduledPrices', 'favourites', 'setStockLeft', 'schedulePrices', 'tabs', 'clockInOut', 'closeTabs', 'testWebhooks', 'resendOrder', 'splitBill', 'customerDisplay', 'receipts', 'venueColours', 'layoutGroups', 'loginBranding', 'tabTitles', 'formats', 'paymentColours', 'privateMessages', 'pushChoice', 'stopItems', 'editProducts', 'deleteProducts', 'manageCategories', 'editDeals', 'dealsNow', 'customOffers', 'dealOverlap', 'addStaff', 'editStaff', 'deleteStaff', 'staffSignoutGroups', 'zreadBackend', 'pauseOrders', 'staffSounds', 'addDeleteVenues') then return 'bad_key'; end if;
   if not public.nipos_has_master_grant(p_key) then return 'no_permission'; end if;
   -- Switching a feature on or off is $YSTEM's alone: whatever is sent, it keeps its current switch.
   if jsonb_typeof(p_value) = 'object' then

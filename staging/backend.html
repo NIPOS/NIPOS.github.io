@@ -405,6 +405,24 @@ input[type="text"],input[type="password"],input[type="number"],select{width:100%
 .rt-empty{color:var(--text-muted);font-size:14px;padding:14px 0;}
 .rt-refund td{color:var(--danger);}
 .feature-state{font-size:13px;font-weight:700;color:var(--text-muted);white-space:nowrap;}
+
+/* Page actions $YSTEM hasn't given this person: hidden (html.no-<action>, set by applyActionGrants). */
+.no-stopItems .stop-btn,.no-stopItems #catStopAll{display:none !important;}
+.no-editProducts #stockAddProd,.no-editProducts #catModalAddProd,.no-editProducts #toggleAddProductBtn,.no-editProducts .edit-product-btn{display:none !important;}
+.no-deleteProducts .delete-product-btn{display:none !important;}
+.no-manageCategories #stockAddCat,.no-manageCategories #openAddCategoryBtn,.no-manageCategories #catUp,.no-manageCategories #catDown,.no-manageCategories #catModalDelete{display:none !important;}
+.no-editDeals #dealAdd,.no-editDeals [data-deal-up],.no-editDeals [data-deal-down],.no-editDeals .switch:has([data-deal-toggle]),.no-editDeals [data-deal-edit]{display:none !important;}
+.no-customOffers #openAddOfferBtn,.no-customOffers #offerList .btn-danger{display:none !important;}
+.no-dealOverlap #dealRulesBtn{display:none !important;}
+.no-addStaff #openAddUserBtn{display:none !important;}
+.no-editStaff #userList [data-act="edit"]{display:none !important;}
+.no-editStaff #userList tbody tr{cursor:default;}
+.no-deleteStaff #userModalDelete{display:none !important;}
+.no-staffSignoutGroups #userList [data-act="signout"],.no-staffSignoutGroups #manageGroupsBtn{display:none !important;}
+.no-zreadBackend #backendZReadBtn{display:none !important;}
+.no-pauseOrders .g-pauseOrders{display:none !important;}
+.no-staffSounds .g-staffSounds{display:none !important;}
+.no-addDeleteVenues #openAddVenueBtn,.no-addDeleteVenues #venueModalDelete{display:none !important;}
 .qa-edit{display:grid;gap:4px;max-height:60vh;overflow-y:auto;}
 .qa-edit label{display:flex;align-items:center;gap:10px;min-height:44px;font-size:14.5px;}
 .qa-edit label input{width:22px;height:22px;}
@@ -1137,7 +1155,7 @@ table.data-table tr:last-child td{border-bottom:0;}
         </div>
         <p class="note" id="ntSendNote" role="status" style="margin-top:10px;"></p>
       </div>
-      <div class="section-title">Pause orders</div>
+      <div class="g-pauseOrders"><div class="section-title">Pause orders</div>
       <div class="card">
         <p class="note">Stops the tills taking new orders until you turn it back off. You pick which of your venues each time.</p>
         <div style="display:flex;gap:10px;flex-wrap:wrap;">
@@ -1145,11 +1163,11 @@ table.data-table tr:last-child td{border-bottom:0;}
           <button class="btn btn-ghost" id="ntBreakBtn">Service Break</button>
         </div>
         <p class="note" id="ntLockStatus" role="status" style="margin-top:10px;"></p>
-      </div>
-      <div class="section-title">Staff notification sounds</div>
+      </div></div>
+      <div class="g-staffSounds"><div class="section-title">Staff notification sounds</div>
       <p class="note">Leave a person on <b>Let them choose</b> to let them pick their own sounds on their till or order screen. Pick a sound and press Save to lock them to it on every screen; set it back to Let them choose to give them their own pick again. A sound set for an alert in Master settings › Alert settings still plays for that alert.</p>
       <p class="note" id="ntSoundMsg" role="status"></p>
-      <div class="card" id="ntSoundList"><div class="empty">Loading…</div></div>
+      <div class="card" id="ntSoundList"><div class="empty">Loading…</div></div></div>
       <div class="modal-overlay" id="ntSoundModal" hidden>
         <div class="modal-card" role="dialog" aria-modal="true" aria-labelledby="ntSoundTitle">
           <h3 id="ntSoundTitle">Notification sound</h3>
@@ -4827,7 +4845,7 @@ function renderCatModal(){
   document.getElementById("catModalTitle").textContent = cat.name;
   document.getElementById("catModalVenue").textContent = `${currentVenue ? currentVenue.name : ""} only · ${items.length} product${items.length === 1 ? "" : "s"}`;
   const head = document.getElementById("catModalHead");
-  head.innerHTML = `<div class="cat-head"><label><span class="field">Name</span><input type="text" id="catName" value="${esc(cat.name)}"></label>
+  head.innerHTML = `<div class="cat-head"><label><span class="field">Name</span><input type="text" id="catName" value="${esc(cat.name)}" ${hasGrant("manageCategories") ? "" : "readonly"}></label>
     ${items.length ? `<button type="button" class="stop-btn${allStopped ? " on" : ""}" id="catStopAll">${allStopped ? "All back on sale" : "Stop all"}</button>` : ""}
     <button type="button" class="btn btn-ghost btn-sm" id="catUp" aria-label="Move ${esc(cat.name)} up the menu" ${idx === 0 ? "disabled" : ""}>${icon("up")} Up</button>
     <button type="button" class="btn btn-ghost btn-sm" id="catDown" aria-label="Move ${esc(cat.name)} down the menu" ${idx === cats.length - 1 ? "disabled" : ""}>${icon("down")} Down</button></div>`;
@@ -5238,7 +5256,23 @@ const MASTER_ACTIONS = {
 const MASTER_LABELS = { copyVenue: "Copy a venue's setup", remote: "Refresh or sign out tills", deviceHealth: "View device health", announcements: "Use the Notify everyone card",
   training: "Edit training mode", sessionTimeouts: "Edit session timeouts", roleTemplates: "Edit role templates", reasons: "Edit reasons", maintenance: "Edit Maintenance Mode",
   discordSettings: "Edit webhook settings", dailySummary: "Edit daily summary" };
+// Actions inside Backend pages, each given by $YSTEM (nobody has them until then; $YSTEM always does).
+const PAGE_ACTION_GRANTS = [
+  { cat: "Products and stops", keys: [["stopItems", "Put items on stop and back on sale"], ["editProducts", "Add and edit products"], ["deleteProducts", "Delete products"], ["manageCategories", "Manage categories"]] },
+  { cat: "Deals and offers", keys: [["editDeals", "Add and edit deals"], ["dealsNow", "Deals right now (force on or off)"], ["customOffers", "Add and remove custom offers"], ["dealOverlap", "Choose when deals overlap"]] },
+  { cat: "Staff", keys: [["addStaff", "Add staff"], ["editStaff", "Edit staff"], ["deleteStaff", "Delete staff"], ["staffSignoutGroups", "Sign staff out and manage groups"]] },
+  { cat: "Other pages", keys: [["zreadBackend", "Z Read from the Backend"], ["pauseOrders", "Pause orders (Suspend Orders, Service Break)"], ["staffSounds", "Lock staff notification sounds"], ["addDeleteVenues", "Add and delete venues (Global Admins only)"]] }
+];
+const PAGE_ACTION_KEYS = PAGE_ACTION_GRANTS.flatMap(g => g.keys.map(k => k[0]));
+function applyActionGrants(){
+  const html = document.documentElement;
+  PAGE_ACTION_KEYS.forEach(k => html.classList.toggle("no-" + k, !hasGrant(k)));
+  const hh = document.getElementById("hhMode"); if (hh) hh.disabled = !hasGrant("dealsNow");
+}
 function grantableMaster(){
+  return PAGE_ACTION_GRANTS.concat(grantableSettings());
+}
+function grantableSettings(){
   return FEATURE_CATS.map(c => ({ cat: c.name, keys: c.keys.filter(k => !MASTER_ONLY.includes(k)).map(k => [k, MASTER_LABELS[k] || "Edit " + lowerFirst((FEATURES.find(f => f.key === k) || {}).name || k)])
     .concat(c.id === "looks" ? MASTER_EXTRAS.filter(([k]) => !MASTER_ONLY.includes(k)).map(([k, n]) => [k, "Edit " + lowerFirst(n)]) : []).concat(MASTER_ACTIONS[c.id] || []) })).filter(g => g.keys.length);
 }
@@ -5265,6 +5299,7 @@ function applyPagePerms(){
   }
   // On a page they can't open any more: back to Home.
   if (currentPage !== "home" && !document.querySelector(`.sidebar .nav-item[data-page="${currentPage}"]:not([hidden])`)) openNav(navEntry("home"));
+  applyActionGrants();
   if (typeof renderQuickAccess === "function") { renderQuickAccess(); renderTopMenu(); }
 }
 // Permissions that belong to a Master settings feature only show once that feature is switched on.
@@ -5350,6 +5385,7 @@ function renderUserList(){
         alert(ok ? `${u.name} will be signed out everywhere within about 5 seconds.` : "Couldn't send that. The database may need the latest security SQL.");
         return;
       }
+      if (!hasGrant("editStaff")) return;
       openUserModal("edit", u);
     });
   });
@@ -5397,7 +5433,7 @@ function renderPermTab(user){
   html += `<section class="perm-sec"><h4>Backend <small>Each page only matters if they have Backend Access</small></h4><div class="perm-grid">${ynItem("backendAccess", PERM_LABELS.backendAccess, !!p.backendAccess)}${PAGE_PERMS.map(([nav, label]) => ynItem("pg_" + nav, label, p["pg_" + nav] !== false)).join("")}</div></section>`;
   if (isMaster()) {
     const mine = user ? masterGrantsOf(user.id) : [];
-    html += grantableMaster().map(g => `<section class="perm-sec master"><h4>Master settings · ${esc(g.cat)} <small>Only $YSTEM sees these</small></h4><div class="perm-grid">${g.keys.map(([k, label]) => ynItem("ms:" + k, label, mine.includes(k))).join("")}</div></section>`).join("");
+    html += grantableMaster().map(g => `<section class="perm-sec master"><h4>${esc(g.cat)} <small>Given by $YSTEM · only $YSTEM sees these</small></h4><div class="perm-grid">${g.keys.map(([k, label]) => ynItem("ms:" + k, label, mine.includes(k))).join("")}</div></section>`).join("");
   }
   document.getElementById("umPerms").innerHTML = html;
 }
@@ -5698,7 +5734,7 @@ document.getElementById("addKitchenBtn").addEventListener("click", async () => {
 document.getElementById("navKitchens").addEventListener("click", loadKitchens);
 
 /* ---------- Venues ---------- */
-function canManageAllVenues(){ return !!(currentUser && (currentUser.perms.globalAdmin || currentUser.system)); }
+function canManageAllVenues(){ return !!(currentUser && (isMaster() || (currentUser.perms.globalAdmin && hasGrant("addDeleteVenues")))); }
 function renderVenues(){
   const wrap = document.getElementById("venueList");
   document.getElementById("openAddVenueBtn").hidden = !canManageAllVenues();
