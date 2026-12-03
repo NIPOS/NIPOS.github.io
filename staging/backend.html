@@ -364,7 +364,7 @@ input[type="text"],input[type="password"],input[type="number"],select{width:100%
 .cat-head .field{margin-top:0;}
 #catModalItems .product-row:first-child{padding-top:4px;}
 
-/* ---------- Customers › Tab Management ---------- */
+/* ---------- Customers › Tab Management (styles) ---------- */
 .tab-meter{display:inline-block;width:90px;height:8px;border-radius:4px;background:var(--surface-2);vertical-align:middle;margin-right:8px;overflow:hidden;}
 .tab-meter span{display:block;height:100%;background:var(--accent);}
 .tab-meter.full span{background:var(--danger);}
@@ -375,6 +375,35 @@ input[type="text"],input[type="password"],input[type="number"],select{width:100%
 .tab-limit-box label{display:flex;flex-direction:column;}
 .tab-limit-box .field{margin-top:0;}
 .tab-limit-box input{max-width:180px;}
+
+/* ---------- Sales › Real-time Sales ---------- */
+.rt-tools{display:flex;align-items:center;gap:8px;}
+.rt-live{font-size:13px;font-weight:700;color:var(--text-muted);display:inline-flex;align-items:center;gap:6px;}
+.rt-live::before{content:"";width:9px;height:9px;border-radius:50%;background:var(--success);}
+.rt-grid{display:grid;grid-template-columns:repeat(auto-fill, minmax(min(100%, 420px), 1fr));gap:14px;align-items:start;}
+.rt-panel{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius, 12px);overflow:hidden;display:flex;flex-direction:column;}
+.rt-head{display:flex;align-items:center;gap:10px;padding:8px 8px 8px 14px;background:var(--sel-bg);color:var(--sel-ink);}
+.rt-head h2{flex:1;margin:0;font-size:15px;text-align:center;}
+.rt-head .rt-venue{font-weight:600;opacity:.85;font-size:13px;}
+.rt-head button{background:rgba(255,255,255,.14);border:1px solid rgba(255,255,255,.3);color:inherit;min-width:40px;min-height:40px;border-radius:var(--radius, 8px);cursor:pointer;font-size:17px;}
+.rt-set{display:grid;grid-template-columns:1fr 1fr auto;gap:8px;align-items:end;padding:10px 14px;background:var(--surface-2);border-bottom:1px solid var(--border);}
+.rt-set label{display:flex;flex-direction:column;font-size:12.5px;font-weight:700;color:var(--text-muted);gap:4px;}
+.rt-body{padding:6px 14px 12px;max-height:420px;overflow-y:auto;}
+.rt-table{width:100%;border-collapse:collapse;font-size:14px;}
+.rt-table th{text-align:left;font-size:12px;text-transform:uppercase;letter-spacing:.03em;color:var(--text-muted);padding:8px 6px 6px;border-bottom:1px solid var(--border);position:sticky;top:0;background:var(--surface);}
+.rt-table td{padding:7px 6px;border-bottom:1px solid var(--border);vertical-align:top;}
+.rt-table td.num,.rt-table th.num{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap;}
+.rt-table tr.rt-new td{animation:rtflash 2.5s ease-out 1;}
+@keyframes rtflash{0%,30%{background:var(--accent-soft);}100%{background:transparent;}}
+@media (prefers-reduced-motion: reduce){.rt-table tr.rt-new td{animation:none;background:var(--accent-soft);}}
+.rt-items{font-size:12.5px;color:var(--text-muted);margin-top:2px;}
+.rt-big{display:grid;grid-template-columns:repeat(auto-fit, minmax(120px, 1fr));gap:10px;padding:6px 0;}
+.rt-big div{background:var(--surface-2);border-radius:var(--radius, 10px);padding:10px 12px;}
+.rt-big small{display:block;font-size:12.5px;font-weight:700;color:var(--text-muted);}
+.rt-big b{font-family:var(--font-display);font-size:22px;font-variant-numeric:tabular-nums;}
+.rt-bar{display:inline-block;height:8px;border-radius:4px;background:var(--accent);vertical-align:middle;margin-right:8px;}
+.rt-empty{color:var(--text-muted);font-size:14px;padding:14px 0;}
+.rt-refund td{color:var(--danger);}
 .qa-edit{display:grid;gap:4px;max-height:60vh;overflow-y:auto;}
 .qa-edit label{display:flex;align-items:center;gap:10px;min-height:44px;font-size:14.5px;}
 .qa-edit label input{width:22px;height:22px;}
@@ -741,6 +770,7 @@ table.data-table tr:last-child td{border-bottom:0;}
         <button class="nav-sec-head" type="button" aria-expanded="false"><span data-icon="cart"></span><span class="nsh-name" data-short="Sales">Sales</span><span class="nsh-chev" data-icon="chev"></span></button>
         <div class="nav-sec-body">
           <button class="nav-item" data-page="dashboard" data-nav="dashboard">Sales Dashboard</button>
+          <button class="nav-item" data-page="realtime" data-nav="realtime" id="navRealtime">Real-time Sales</button>
           <button class="nav-item" data-page="reports" data-nav="reports" id="navReports">Reports</button>
           <button class="nav-item nav-ms" data-page="themes" data-nav="sales-settings" data-fcat="sales" hidden>Sales settings</button>
         </div>
@@ -863,6 +893,15 @@ table.data-table tr:last-child td{border-bottom:0;}
         <div class="section-title">By venue</div>
         <div class="card"><table class="data-table" id="venueBreakdownTable"><thead><tr><th>Venue</th><th>Revenue</th><th>Orders</th></tr></thead><tbody></tbody></table></div>
       </div>
+    </section>
+
+    <section class="page" id="page-realtime">
+      <div class="page-header"><h1>Real-time Sales</h1>
+        <div class="rt-tools"><span class="rt-live" id="rtLive" aria-live="polite"></span>
+          <button type="button" class="btn btn-ghost btn-sm" id="rtRefresh">Refresh</button>
+          <button type="button" class="btn btn-accent btn-sm" id="rtAdd">+ Add a panel</button></div></div>
+      <p class="note">What's happening right now, updating every few seconds. Tonight counts from 6am, so sales after midnight stay with the night they belong to. Each panel's ⚙ picks its venue and what it shows. Your panels are your own.</p>
+      <div class="rt-grid" id="rtGrid"></div>
     </section>
 
     <section class="page" id="page-reports">
@@ -3348,6 +3387,7 @@ document.querySelectorAll(".sidebar .nav-item[data-page]").forEach(el => el.addE
 const FIND_INDEX = [
   ["Home", "home start tiles", "home"],
   ["Sales Dashboard", "takings today sales money charts top sellers cash card target", "dashboard"],
+  ["Real-time Sales", "live realtime now orders as they happen cash card wrs feed panels", "realtime"],
   ["KPI report", "kpi headline numbers average order spend per head compare report", "reports", { report: "kpi" }],
   ["Full sales breakdown", "report category product hour day staff payment venue discounts refunds breakdown", "reports", { report: "breakdown" }],
   ["Product performance", "report best sellers worst sellers slow items product mix", "reports", { report: "products" }],
@@ -4436,6 +4476,157 @@ document.getElementById("addCategoryBtn").addEventListener("click", async () => 
   renderCategoriesList(); renderCategoryFilterOptions(); renderNewProductCategoryOptions();
 });
 
+
+/* ---------- Sales › Real-time Sales ----------
+   Panels each person sets up for themselves (kept per person on this device): which venue, and what the
+   panel shows. Everything comes from tonight's sales, refunds, open orders and tabs, read every 5 seconds
+   while the page is open. Tonight starts at 6am, so after-midnight sales stay with their night. */
+const RT_DISPLAYS = [
+  ["feed", "Live sales", "Every sale and tab order as it happens: time, table, how it was paid, who, and what."],
+  ["financials", "Financials", "Takings, sales, average, cash, card, WRS, refunds, discounts and tabs."],
+  ["hourly", "Hourly sales", "Each hour: how many sales and the takings."],
+  ["last", "Last transaction", "The most recent sale in full."],
+  ["orders", "Order screens now", "What's new, being made and ready to take out."],
+  ["payments", "Payment methods", "Cash, card, WRS and tabs side by side."],
+  ["staff", "Takings by person", "Who has sold what tonight."],
+  ["items", "Top 10 items", "Tonight's best sellers."],
+  ["tabs", "Open tabs", "Every tab still open, with its limit."]
+];
+let rtData = null, rtTimer = null, rtSeen = new Set(), rtFirstLoad = true, rtEditing = null;
+function rtKey(){ return "nipos.rtPanels." + (currentUserId || "none"); }
+function rtPanels(){
+  let p = null; try { p = JSON.parse(localStorage.getItem(rtKey()) || "null"); } catch (e) {}
+  return Array.isArray(p) ? p : [{ id: "a", venue: "", show: "feed" }, { id: "b", venue: "", show: "financials" }, { id: "c", venue: "", show: "orders" }, { id: "d", venue: "", show: "hourly" }];
+}
+function rtSave(list){ try { localStorage.setItem(rtKey(), JSON.stringify(list)); } catch (e) {} }
+function tradingDayStart(){ const d = new Date(); if (d.getHours() < 6) d.setDate(d.getDate() - 1); d.setHours(6, 0, 0, 0); return d.getTime(); }
+async function loadRealtime(){
+  if (!currentUser || !myVenues.length) return;
+  const ids = myVenues.map(v => v.id), start = tradingDayStart(), now = Date.now();
+  try {
+    const [sales, refunds, orders, tabs] = await Promise.all([
+      fetchSalesInRange(start, now + 60000, ids), fetchRefundsInRange(start, now + 60000, ids),
+      supabaseClient.from("open_orders").select("venue_id,data").in("venue_id", ids).then(r => (r.data || []).map(x => ({ ...x.data, venueId: x.venue_id })).filter(o => !o.isTest)),
+      supabaseClient.from("tabs").select("venue_id,data").in("venue_id", ids).then(r => (r.data || []).map(x => ({ ...x.data, venueId: x.venue_id })).filter(t => !t.isTest))
+    ]);
+    rtData = { sales, refunds, orders, tabs, at: Date.now() };
+    document.getElementById("rtLive").textContent = "Live · " + fmtClock(Date.now());
+  } catch (e) { document.getElementById("rtLive").textContent = "Can't reach the database. Trying again…"; }
+  renderRealtime();
+}
+function rtVenueName(id){ return id ? venueName(id) : (myVenues.length > 1 ? "All venues" : (myVenues[0] || {}).name || ""); }
+function rtFor(p){
+  const d = rtData || { sales: [], refunds: [], orders: [], tabs: [] }, inV = x => !p.venue || x.venueId === p.venue;
+  return { sales: d.sales.filter(inV), refunds: d.refunds.filter(inV), orders: d.orders.filter(inV), tabs: d.tabs.filter(inV) };
+}
+function rtItemsText(items){ return (items || []).map(i => `${i.qty}× ${i.name}`).join(", "); }
+function rtTabOwed(t){ return (t.lines || []).reduce((m, l) => m + l.pence * l.qty, 0); }
+function rtBody(p){
+  if (!rtData) return `<p class="rt-empty">Loading…</p>`;
+  const d = rtFor(p), many = !p.venue && myVenues.length > 1, noW = l => l.filter(x => x.method !== "wrs");
+  const where = id => many ? `<div class="rt-items">${esc(venueName(id))}</div>` : "";
+  if (p.show === "feed") {
+    const rows = [
+      ...d.sales.map(x => ({ ts: x.ts, key: "s" + x.id, table: x.table, method: x.method, by: x.by, total: x.total, items: x.items, venueId: x.venueId, note: [x.discountLabel, x.method === "wrs" ? x.wrsRef : ""].filter(Boolean).join(" · ") })),
+      ...d.orders.filter(o => o.method === "tab").map(o => ({ ts: o.ts, key: "t" + o.id, table: o.table, method: "tab", by: o.placedBy, total: null, items: o.items, venueId: o.venueId, note: (o.notes || "").split(" · ")[0] })),
+      ...d.refunds.map(r => ({ ts: r.ts, key: "r" + (r.id || r.ts), table: null, method: "refund", by: r.by || r.byName, total: -(r.pence || 0), items: [{ qty: r.qty || 1, name: r.itemName }], venueId: r.venueId, note: r.reason || "" }))
+    ].sort((a, b) => b.ts - a.ts).slice(0, 60);
+    if (!rows.length) return `<p class="rt-empty">Nothing yet tonight.</p>`;
+    return `<table class="rt-table"><thead><tr><th>Time</th><th>Table</th><th>Paid</th><th>Who</th><th class="num">Value</th></tr></thead><tbody>${rows.map(r => {
+      const fresh = !rtFirstLoad && !rtSeen.has(r.key); rtSeen.add(r.key);
+      const cls = (fresh ? "rt-new" : "") + (r.method === "refund" ? " rt-refund" : "");
+      return `<tr class="${cls}"><td>${fmtClock(r.ts)}${where(r.venueId)}</td><td>${r.table ? esc(r.table) : "–"}</td><td>${r.method === "refund" ? `<span class="tag">Refund</span>` : r.method === "wrs" ? `<span class="tag">WRS</span>` : payBadgeHTML(r.method)}</td><td>${esc(r.by || "")}</td><td class="num">${r.total == null ? "On tab" : fmt(r.total)}</td></tr>
+        <tr class="${cls}"><td colspan="5" style="padding-top:0;"><div class="rt-items">${esc(rtItemsText(r.items))}${r.note ? ` · ${esc(r.note)}` : ""}</div></td></tr>`;
+    }).join("")}</tbody></table>`;
+  }
+  if (p.show === "financials") {
+    const sum = computeSalesSummary(d.sales, d.refunds), disc = d.sales.reduce((n, x) => n + (x.discountAmount || 0), 0);
+    const owed = d.tabs.reduce((n, t) => n + rtTabOwed(t), 0);
+    const tile = (l, v) => `<div><small>${l}</small><b>${v}</b></div>`;
+    return `<div class="rt-big">${tile("Takings", fmt(sum.grandTotal))}${tile("Sales", sum.txCount)}${tile("Average", fmt(sum.avgOrderPence))}${tile("Cash", fmt(sum.cashTotal || 0))}${tile("Card", fmt(sum.cardTotal || 0))}${tile("To WRS", fmt(sum.wrsTotal || 0))}${tile("Refunds", fmt(d.refunds.reduce((n, r) => n + (r.pence || 0), 0)))}${tile("Discounts given", fmt(disc))}${tile(`Tabs open · ${fmt(owed)} owed`, d.tabs.length)}</div>`;
+  }
+  if (p.show === "hourly") {
+    const hrs = new Map();
+    noW(d.sales).forEach(x => { const h = new Date(x.ts).getHours(), e = hrs.get(h) || { n: 0, v: 0 }; e.n++; e.v += x.total || 0; hrs.set(h, e); });
+    noW(d.refunds).forEach(r => { const h = new Date(r.ts).getHours(), e = hrs.get(h) || { n: 0, v: 0 }; e.v -= r.pence || 0; hrs.set(h, e); });
+    const order = [...hrs.keys()].sort((a, b) => ((a + 18) % 24) - ((b + 18) % 24)), max = Math.max(1, ...[...hrs.values()].map(e => e.v));
+    if (!order.length) return `<p class="rt-empty">No sales yet tonight.</p>`;
+    const hh = h => String(h).padStart(2, "0");
+    return `<table class="rt-table"><thead><tr><th>Hour</th><th class="num">Sales</th><th>Takings</th></tr></thead><tbody>${order.map(h => { const e = hrs.get(h); return `<tr><td>${hh(h)}:00 – ${hh(h)}:59</td><td class="num">${e.n}</td><td><span class="rt-bar" style="width:${Math.max(2, Math.round(Math.max(0, e.v) / max * 120))}px"></span>${fmt(e.v)}</td></tr>`; }).join("")}</tbody></table>`;
+  }
+  if (p.show === "last") {
+    const x = d.sales.slice().sort((a, b) => b.ts - a.ts)[0];
+    if (!x) return `<p class="rt-empty">No sales yet tonight.</p>`;
+    return `<table class="rt-table"><tbody><tr><td>When</td><td class="num">${fmtClock(x.ts)} · ${minutesAgo(x.ts)}</td></tr>${many ? `<tr><td>Venue</td><td class="num">${esc(venueName(x.venueId))}</td></tr>` : ""}<tr><td>Table</td><td class="num">${esc(x.table || "–")}</td></tr><tr><td>Paid</td><td class="num">${x.method === "wrs" ? `<span class="tag">WRS</span> ${esc(x.wrsRef || "")}` : payBadgeHTML(x.method)}</td></tr><tr><td>By</td><td class="num">${esc(x.by || "")}</td></tr>
+      ${(x.items || []).map(i => `<tr><td>${i.qty}× ${esc(i.name)}</td><td class="num">${fmt(i.pence * i.qty)}</td></tr>`).join("")}
+      ${x.discountAmount ? `<tr><td>${esc(x.discountLabel || "Discount")}</td><td class="num">−${fmt(x.discountAmount)}</td></tr>` : ""}<tr><td><b>Total</b></td><td class="num"><b>${fmt(x.total)}</b></td></tr>${x.method === "cash" && x.cashGiven ? `<tr><td>Cash given · change</td><td class="num">${fmt(x.cashGiven)} · ${fmt(x.change || 0)}</td></tr>` : ""}</tbody></table>`;
+  }
+  if (p.show === "orders") {
+    const open = d.orders.filter(o => !o.delivered), st = o => orderStage(o), count = k => open.filter(o => st(o) === k).length;
+    const words = { new: "New", progress: "Being made", ready: "Ready", problem: "Problem", refund: "Needs refund", refunding: "Refunding" };
+    const list = sortOrdersByPriority(open).slice(0, 30);
+    return `<div class="rt-big"><div><small>New</small><b>${count("new")}</b></div><div><small>Being made</small><b>${count("progress")}</b></div><div><small>Ready to take out</small><b>${count("ready")}</b></div><div><small>Problems</small><b>${open.filter(o => o.flagged).length}</b></div></div>
+      ${list.length ? `<table class="rt-table"><tbody>${list.map(o => `<tr><td>${esc(orderLabel(o))}${where(o.venueId)}</td><td>${words[st(o)] || ""}</td><td>${payBadgeHTML(o.method)}</td><td class="num">${minutesAgo(o.ts)}</td></tr><tr><td colspan="4" style="padding-top:0;"><div class="rt-items">${esc(rtItemsText(o.items))}</div></td></tr>`).join("")}</tbody></table>` : `<p class="rt-empty">Nothing on the order screens.</p>`}`;
+  }
+  if (p.show === "payments") {
+    const by = { cash: 0, card: 0, wrs: 0 }, n = { cash: 0, card: 0, wrs: 0 };
+    d.sales.forEach(x => { const m = x.method === "cash" ? "cash" : x.method === "wrs" ? "wrs" : "card"; by[m] += x.total || 0; n[m]++; });
+    const rows = [["Cash", by.cash, n.cash], ["Card", by.card, n.card], ["Transferred to WRS", by.wrs, n.wrs], ["Still on tabs", d.tabs.reduce((t, x) => t + rtTabOwed(x), 0), d.tabs.length]], max = Math.max(1, ...rows.map(r => r[1]));
+    return `<table class="rt-table"><thead><tr><th>Method</th><th class="num">How many</th><th>Value</th></tr></thead><tbody>${rows.map(([l, v, c]) => `<tr><td>${l}</td><td class="num">${c}</td><td><span class="rt-bar" style="width:${Math.max(2, Math.round(v / max * 120))}px"></span>${fmt(v)}</td></tr>`).join("")}</tbody></table>`;
+  }
+  if (p.show === "staff") {
+    const m = new Map();
+    noW(d.sales).forEach(x => { const k = x.by || "Not recorded", e = m.get(k) || { n: 0, v: 0 }; e.n++; e.v += x.total || 0; m.set(k, e); });
+    const rows = [...m].sort((a, b) => b[1].v - a[1].v);
+    return rows.length ? `<table class="rt-table"><thead><tr><th>Person</th><th class="num">Sales</th><th class="num">Takings</th></tr></thead><tbody>${rows.map(([k, e]) => `<tr><td>${esc(k)}</td><td class="num">${e.n}</td><td class="num">${fmt(e.v)}</td></tr>`).join("")}</tbody></table>` : `<p class="rt-empty">No sales yet tonight.</p>`;
+  }
+  if (p.show === "items") {
+    const best = computeBestSellers(noW(d.sales), 10, noW(d.refunds));
+    return best.length ? `<table class="rt-table"><thead><tr><th>Item</th><th class="num">Sold</th><th class="num">Value</th></tr></thead><tbody>${best.map(b => `<tr><td>${esc(b.name)}</td><td class="num">${b.qty}</td><td class="num">${fmt(b.revenue)}</td></tr>`).join("")}</tbody></table>` : `<p class="rt-empty">No sales yet tonight.</p>`;
+  }
+  if (p.show === "tabs") {
+    return d.tabs.length ? `<table class="rt-table"><thead><tr><th>Tab</th><th class="num">On it</th><th class="num">Limit</th></tr></thead><tbody>${d.tabs.slice().sort((a, b) => a.ts - b.ts).map(t => `<tr><td>${esc(t.name)}${where(t.venueId)}</td><td class="num">${fmt(rtTabOwed(t))}</td><td class="num">${t.limitPence ? fmt(t.limitPence) : "–"}</td></tr>`).join("")}</tbody></table>` : `<p class="rt-empty">No tabs open.</p>`;
+  }
+  return "";
+}
+function renderRealtime(){
+  const grid = document.getElementById("rtGrid");
+  if (!grid || currentPage !== "realtime") return;
+  // Don't redraw while someone is choosing in a panel's settings.
+  if (grid.contains(document.activeElement) && document.activeElement.tagName === "SELECT") return;
+  const scroll = new Map([...grid.querySelectorAll(".rt-panel")].map(el => [el.dataset.id, el.querySelector(".rt-body").scrollTop]));
+  const panels = rtPanels();
+  grid.innerHTML = panels.map(p => {
+    const d = RT_DISPLAYS.find(x => x[0] === p.show) || RT_DISPLAYS[0];
+    return `<section class="rt-panel" data-id="${esc(p.id)}" aria-label="${esc(d[1])}, ${esc(rtVenueName(p.venue))}">
+      <div class="rt-head"><h2>${esc(d[1])} <span class="rt-venue">· ${esc(rtVenueName(p.venue))}</span></h2><button type="button" data-rt-gear aria-label="Settings for this panel" aria-expanded="${rtEditing === p.id}">⚙</button></div>
+      ${rtEditing === p.id ? `<div class="rt-set"><label>Venue<select data-rt-venue>${myVenues.length > 1 ? `<option value="">All venues</option>` : ""}${myVenues.map(v => `<option value="${esc(v.id)}" ${v.id === p.venue ? "selected" : ""}>${esc(v.name)}</option>`).join("")}</select></label>
+        <label>Display<select data-rt-show>${RT_DISPLAYS.map(([k, l]) => `<option value="${k}" ${k === p.show ? "selected" : ""}>${esc(l)}</option>`).join("")}</select></label>
+        <button type="button" class="btn btn-danger btn-sm" data-rt-remove>Remove</button><p class="note" style="grid-column:1/-1;margin:0;">${esc(d[2])}</p></div>` : ""}
+      <div class="rt-body">${rtBody(p)}</div></section>`;
+  }).join("") || `<div class="empty">No panels. Press + Add a panel.</div>`;
+  if (rtData) rtFirstLoad = false;
+  grid.querySelectorAll(".rt-panel").forEach(el => {
+    const id = el.dataset.id, body = el.querySelector(".rt-body");
+    if (scroll.has(id)) body.scrollTop = scroll.get(id);
+    el.querySelector("[data-rt-gear]").addEventListener("click", () => { rtEditing = rtEditing === id ? null : id; renderRealtime(); });
+    const upd = patch => { rtSave(rtPanels().map(p => p.id === id ? { ...p, ...patch } : p)); renderRealtime(); };
+    const v = el.querySelector("[data-rt-venue]"); if (v) v.addEventListener("change", e => { e.target.blur(); upd({ venue: e.target.value }); });
+    const sh = el.querySelector("[data-rt-show]"); if (sh) sh.addEventListener("change", e => { e.target.blur(); upd({ show: e.target.value }); });
+    const rm = el.querySelector("[data-rt-remove]"); if (rm) rm.addEventListener("click", () => { rtEditing = null; rtSave(rtPanels().filter(p => p.id !== id)); renderRealtime(); });
+  });
+}
+document.getElementById("rtAdd").addEventListener("click", () => {
+  const id = "p" + Date.now().toString(36);
+  rtSave([...rtPanels(), { id, venue: "", show: "financials" }]); rtEditing = id; renderRealtime();
+});
+document.getElementById("rtRefresh").addEventListener("click", loadRealtime);
+document.getElementById("navRealtime").addEventListener("click", () => {
+  rtFirstLoad = true; rtSeen = new Set();
+  renderRealtime(); loadRealtime();
+  clearInterval(rtTimer);
+  rtTimer = setInterval(() => { if (currentPage !== "realtime") { clearInterval(rtTimer); return; } if (document.visibilityState === "visible") loadRealtime(); }, 5000);
+});
 /* ---------- Customers › Tab Management ----------
    Every open tab at this person's venues, refreshed every 15 seconds while the page is open. A tab can
    have a limit (set when it's opened on the till); the till won't put a round on that would go over it.
@@ -4978,7 +5169,7 @@ document.addEventListener("keydown", e => {
 const PERM_KEYS_ORDERED = Object.keys(PERM_LABELS).filter(k => k !== "globalAdmin" && k !== "active");
 // Backend pages anyone who edits staff can switch off for a person ("pg_<menu entry>"). Not set means
 // they see it as before, so nobody loses a page when this arrived.
-const PAGE_PERMS = [["dashboard", "Sales Dashboard"], ["reports", "Reports"], ["zreads", "X and Z Reads"], ["products", "Products and stops"],
+const PAGE_PERMS = [["dashboard", "Sales Dashboard"], ["realtime", "Real-time Sales"], ["reports", "Reports"], ["zreads", "X and Z Reads"], ["products", "Products and stops"],
   ["discounts", "Deals and offers"], ["users", "Staff"], ["hours", "Hours"], ["venues", "Venues"], ["kitchens", "Kitchens"], ["settings", "Sign-out and sounds"],
   ["notifications", "Messages and pausing"], ["activity", "Activity log"], ["tabs", "Tab Management"]];
 // Master settings $YSTEM can give one at a time: every feature (not Backup), and the look settings.
