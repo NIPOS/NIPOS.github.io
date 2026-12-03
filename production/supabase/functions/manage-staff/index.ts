@@ -137,18 +137,26 @@ Deno.serve(async (req: Request) => {
   }
 
   if (action === "deleteVenue") {
-    // Global Admin only: wipes every row scoped to this venue across every table, then the venue itself,
-    // then strips the venue id out of every staff member's venueIds/notifyVenueIds so nothing dangles.
+    // Global Admin only, and only a venue that has never traded: removes its products, settings and other
+    // non-sales rows, then the venue, then strips its id from every staff member so nothing dangles.
     if (!isGlobalAdmin) return json({ error: "Only a Global Admin can delete a venue" }, 403);
     const { venueId } = body;
     if (typeof venueId !== "string" || !venueId) return json({ error: "venueId required" }, 400);
     const { data: venueRow } = await admin.from("venues").select("id").eq("id", venueId).maybeSingle();
     if (!venueRow) return json({ error: "Venue not found" }, 404);
 
+    // Sales are never deleted: a venue with any sales history (sales, refunds, tips, abandoned orders,
+    // Z Reads) can't be deleted at all. Switch it off instead (Backend > Venues > Venue Open).
+    for (const t of ["sales", "refunds", "gratuities", "abandoned", "z_reports"]) {
+      const { count, error } = await admin.from(t).select("id", { count: "exact", head: true }).eq("venue_id", venueId);
+      if (error || count === null) return json({ error: "Couldn't check this venue's sales history, so nothing was deleted. Try again." }, 500);
+      if (count) return json({ error: "This venue has sales history, so it can't be deleted. Switch it off instead (Venue Open)." }, 409);
+    }
+    // Even then, sales tables are never in this list.
     const venueTables = [
-      "sales", "abandoned", "gratuities", "refunds", "notifications", "open_orders",
+      "notifications", "open_orders",
       "stops", "mixer_overrides", "custom_discounts", "categories", "catalogue_items",
-      "z_reports", "presence", "push_subscriptions", "stock_counts", "tabs", "clock_events"
+      "presence", "push_subscriptions", "stock_counts", "tabs", "clock_events"
     ];
     for (const table of venueTables) {
       await admin.from(table).delete().eq("venue_id", venueId);
