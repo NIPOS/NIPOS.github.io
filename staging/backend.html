@@ -3510,7 +3510,15 @@ document.querySelectorAll(".nav-sec").forEach(sec => {
   let open = [];
   try { open = JSON.parse(localStorage.getItem(LS_NAV_OPEN) || "[]"); } catch (e) {}
   sec.querySelector(".nav-sec-head").setAttribute("aria-expanded", String(open.includes(sec.dataset.sec)));
-  sec.querySelector(".nav-sec-head").addEventListener("click", () => setNavSecOpen(sec, sec.querySelector(".nav-sec-head").getAttribute("aria-expanded") !== "true"));
+  sec.querySelector(".nav-sec-head").addEventListener("click", () => {
+    const opening = sec.querySelector(".nav-sec-head").getAttribute("aria-expanded") !== "true";
+    // Icon rail: an icon goes straight to that section's first page (unless you're already in it).
+    if (railMode() && !sec.querySelector(".nav-item.active")) {
+      const first = [...sec.querySelectorAll(".nav-item")].find(el => !el.hidden && (el.dataset.nav || el.dataset.qa));
+      if (first) { first.click(); setNavSecOpen(sec, true); return; }
+    }
+    setNavSecOpen(sec, opening);
+  });
 });
 
 /* ---------- Quick Access: each person's own shortcuts, at the top of the menu and on Home ---------- */
