@@ -696,7 +696,7 @@ table.data-table tr:last-child td{border-bottom:0;}
   .kpi-row{grid-template-columns:1fr 1fr;}
 }
 </style>
-<link rel="stylesheet" href="nipos.css?v=20261203o">
+<link rel="stylesheet" href="nipos.css?v=20261203p">
 </head>
 <body>
 <div class="login-gate" id="loginGate">
@@ -1458,8 +1458,8 @@ table.data-table tr:last-child td{border-bottom:0;}
 </div>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.js"></script>
-<script src="db.js?v=20261203o"></script>
-<script src="nipos-app.js?v=20261203o"></script>
+<script src="db.js?v=20261203p"></script>
+<script src="nipos-app.js?v=20261203p"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.5.1/chart.umd.min.js"></script>
 <script>
 initTheme();
@@ -1532,9 +1532,12 @@ async function fetchAllVisibleVenues(){
   try {
     const { data, error } = await supabaseClient.from("venues").select("id,data").order("ts", { ascending: true });
     if (error || !data) return [];
-    return data.map(r => ({ id: r.id, ...r.data }));
+    const all = data.map(r => ({ id: r.id, ...r.data }));
+    deletedVenues = all.filter(v => v.deleted); // kept for Reports › Deleted Venues: their sales and Z Reads stay
+    return all.filter(v => !v.deleted);
   } catch(e){ return []; }
 }
+let deletedVenues = [];
 
 /* ---------- auth / session / venue ---------- */
 async function init(){
@@ -5292,7 +5295,7 @@ function applyPagePerms(){
 }
 // Permissions that belong to a Master settings feature only show once that feature is switched on.
 function permVisible(k){ if (k === "changeTabLimits") return featureOn("tabs"); return k === "sendAnnouncements" ? featureOn("announcements") : k === "notifySpecificUsers" ? (featureOn("privateMessages") || featureOn("announcements")) : k === "viewActivityLogs" ? featureOn("activityLog") : k === "approveRequests" ? (featureOn("managerApproval") || featureOn("openingHours")) : true; }
-function venueName(id){ const v = myVenues.find(x => x.id === id) || venues.find(x => x.id === id); return v ? v.name : id; }
+function venueName(id){ const v = myVenues.find(x => x.id === id) || venues.find(x => x.id === id); if (v) return v.name; const d = deletedVenues.find(x => x.id === id); return d ? d.name + " (deleted)" : id; }
 // Activity log: what exactly changed, as "field: before → after" pieces.
 function shortValue(v){
   if (v === undefined || v === null || v === "") return "none";
@@ -5765,7 +5768,7 @@ function openVenueModal(mode, venue){
   [["vmRhName", "name"], ["vmRhAddress", "address"], ["vmRhPhone", "phone"], ["vmRhEmail", "email"], ["vmRhFooter", "footer"]].forEach(([id, k]) => { document.getElementById(id).value = rh[k] || ""; });
   document.getElementById("vmStaff").innerHTML = users.map(u => `
     <label class="row" style="border:0;padding:8px 0;"><span class="info"><span class="name">${u.name}</span></span><span class="switch"><input type="checkbox" data-staff="${u.id}" ${venue && (u.venueIds||[]).includes(venue.id) ? "checked" : ""}><span class="slider"></span></span></label>`).join("") || `<div class="empty">No staff yet, add some from Users first.</div>`;
-  document.getElementById("venueModalDelete").hidden = mode !== "edit" || !canManageAllVenues();
+  document.getElementById("venueModalDelete").hidden = mode !== "edit" || !isMaster(); // $YSTEM only
   document.getElementById("venueModal").hidden = false;
 }
 document.getElementById("venueModalDelete").addEventListener("click", () => {
@@ -5835,8 +5838,8 @@ document.getElementById("venueModalSave").addEventListener("click", async () => 
   renderVenues(); renderUserList(); renderVenueSwitcher();
 });
 async function deleteVenueFlow(venue) {
-  if (!currentUser.perms.globalAdmin) { alert("Only a Global Admin can delete a venue."); return; }
-  if (!confirm(`Delete "${venue.name}"? Only a venue with no sales history can be deleted (a venue that has traded: switch it off with Venue Open instead). This erases its products and settings for everyone and can't be undone.`)) return;
+  if (!isMaster()) { alert("Only $YSTEM can delete a venue."); return; }
+  if (!confirm(`Delete "${venue.name}"? It disappears from every till and staff list. Its sales, refunds, tips and Z Reads are all kept, under Reports › Deleted Venues.`)) return;
   const typed = prompt(`Type the venue's name to confirm: ${venue.name}`);
   if (typed !== venue.name) { if (typed !== null) alert("Name didn't match, nothing was deleted."); return; }
   const res = await deleteVenue(venue.id);
@@ -6185,7 +6188,9 @@ function renderReportControls(){
   document.getElementById("reportTypes").innerHTML = Object.entries(REPORT_TYPES).map(([k, t]) =>
     `<button type="button" role="radio" class="report-type${k === reportType ? " on" : ""}" aria-checked="${k === reportType}" data-report-type="${k}"><strong>${esc(t.name)}</strong><span>${esc(t.about)}</span></button>`).join("");
   const sel = document.getElementById("reportVenue"), was = sel.value;
-  sel.innerHTML = (myVenues.length > 1 ? `<option value="">All my venues</option>` : "") + myVenues.map(v => `<option value="${esc(v.id)}">${esc(v.name)}</option>`).join("");
+  const gone = (isMaster() || (currentUser && currentUser.perms.globalAdmin)) ? deletedVenues : []; // their sales stay reportable
+  sel.innerHTML = (myVenues.length > 1 ? `<option value="">All my venues</option>` : "") + myVenues.map(v => `<option value="${esc(v.id)}">${esc(v.name)}</option>`).join("")
+    + (gone.length ? `<optgroup label="Deleted Venues">${gone.map(v => `<option value="${esc(v.id)}">${esc(v.name)} (deleted)</option>`).join("")}</optgroup>` : "");
   if ([...sel.options].some(o => o.value === was)) sel.value = was;
 }
 document.getElementById("reportTypes").addEventListener("click", e => { const b = e.target.closest("[data-report-type]"); if (b) pickReport(b.dataset.reportType); });

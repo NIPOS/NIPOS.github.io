@@ -137,47 +137,27 @@ Deno.serve(async (req: Request) => {
   }
 
   if (action === "deleteVenue") {
-    // Global Admin only, and only a venue that has never traded: removes its products, settings and other
-    // non-sales rows, then the venue, then strips its id from every staff member so nothing dangles.
-    if (!isGlobalAdmin) return json({ error: "Only a Global Admin can delete a venue" }, 403);
+    // $YSTEM only. Nothing is wiped: the venue is marked deleted (hidden from every till, picker and staff
+    // list) and its sales, refunds, tips and Z Reads stay where they are, under Reports > Deleted Venues.
+    if (!callerRow?.data?.system) return json({ error: "Only $YSTEM can delete a venue" }, 403);
     const { venueId } = body;
     if (typeof venueId !== "string" || !venueId) return json({ error: "venueId required" }, 400);
-    const { data: venueRow } = await admin.from("venues").select("id").eq("id", venueId).maybeSingle();
+    const { data: venueRow } = await admin.from("venues").select("id,data").eq("id", venueId).maybeSingle();
     if (!venueRow) return json({ error: "Venue not found" }, 404);
-
-    // Sales are never deleted: a venue with any sales history (sales, refunds, tips, abandoned orders,
-    // Z Reads) can't be deleted at all. Switch it off instead (Backend > Venues > Venue Open).
-    for (const t of ["sales", "refunds", "gratuities", "abandoned", "z_reports"]) {
-      const { count, error } = await admin.from(t).select("id", { count: "exact", head: true }).eq("venue_id", venueId);
-      if (error || count === null) return json({ error: "Couldn't check this venue's sales history, so nothing was deleted. Try again." }, 500);
-      if (count) return json({ error: "This venue has sales history, so it can't be deleted. Switch it off instead (Venue Open)." }, 409);
-    }
-    // Even then, sales tables are never in this list.
-    const venueTables = [
-      "notifications", "open_orders",
-      "stops", "mixer_overrides", "custom_discounts", "categories", "catalogue_items",
-      "presence", "push_subscriptions", "stock_counts", "tabs", "clock_events"
-    ];
-    for (const table of venueTables) {
-      await admin.from(table).delete().eq("venue_id", venueId);
-    }
-    await admin.from("app_state").delete().like("key", `${venueId}:%`);
-
+    const { error: upErr } = await admin.from("venues").update({
+      ts: Date.now(),
+      data: { ...(venueRow.data || {}), deleted: true, active: false, deletedAt: Date.now(), deletedBy: callerRow?.data?.name || "$YSTEM" }
+    }).eq("id", venueId);
+    if (upErr) return json({ error: upErr.message }, 400);
     const { data: allStaff } = await admin.from("staff_users").select("id,data");
     for (const u of allStaff || []) {
       const venueIds: string[] = u.data?.venueIds || [];
       const notifyVenueIds: string[] = u.data?.notifyVenueIds || [];
       if (!venueIds.includes(venueId) && !notifyVenueIds.includes(venueId)) continue;
       await admin.from("staff_users").update({
-        data: {
-          ...u.data,
-          venueIds: venueIds.filter(v => v !== venueId),
-          notifyVenueIds: notifyVenueIds.filter(v => v !== venueId)
-        }
+        data: { ...u.data, venueIds: venueIds.filter(v => v !== venueId), notifyVenueIds: notifyVenueIds.filter(v => v !== venueId) }
       }).eq("id", u.id);
     }
-
-    await admin.from("venues").delete().eq("id", venueId);
     return json({ ok: true });
   }
 
