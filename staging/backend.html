@@ -436,7 +436,7 @@ table.data-table tr:last-child td{border-bottom:0;}
   .kpi-row{grid-template-columns:1fr 1fr;}
 }
 </style>
-<link rel="stylesheet" href="nipos.css?v=20261203a">
+<link rel="stylesheet" href="nipos.css?v=20261203b">
 </head>
 <body>
 <div class="login-gate" id="loginGate">
@@ -445,7 +445,7 @@ table.data-table tr:last-child td{border-bottom:0;}
     <p id="loginMessage">Enter your PIN for Backend Access.</p>
     <input type="password" inputmode="numeric" id="loginPinInput" placeholder="PIN" aria-label="PIN" autocomplete="off">
     <button class="btn btn-accent btn-block" id="loginSubmitBtn">Sign in</button>
-    <a class="start-link" href="app.html">Open the NIPOS start screen</a>
+    <a class="start-link" href="./">Open the NIPOS start screen</a>
   </div>
 </div>
 <div class="login-gate" id="systemGate" hidden>
@@ -522,7 +522,7 @@ table.data-table tr:last-child td{border-bottom:0;}
         <button class="icon-btn" id="themeToggleBtn" type="button" aria-label="Switch to light theme"></button>
       </div>
       <div style="display:flex;gap:8px;">
-        <a class="btn btn-ghost" href="app.html" data-app-home hidden style="text-decoration:none;flex:1;display:inline-flex;align-items:center;justify-content:center;">All apps</a>
+        <a class="btn btn-ghost" href="./" data-app-home hidden style="text-decoration:none;flex:1;display:inline-flex;align-items:center;justify-content:center;">All apps</a>
         <button class="btn btn-ghost" id="accountSignOutBtn" style="flex:1;">Sign out</button>
       </div>
     </div>
@@ -1065,8 +1065,8 @@ table.data-table tr:last-child td{border-bottom:0;}
 </div>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.js"></script>
-<script src="db.js?v=20261203a"></script>
-<script src="nipos-app.js?v=20261203a"></script>
+<script src="db.js?v=20261203b"></script>
+<script src="nipos-app.js?v=20261203b"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.5.1/chart.umd.min.js"></script>
 <script>
 initTheme();
@@ -2179,7 +2179,7 @@ const FEATURE_EDITORS = {
   tabTitles: {
     render(cfg){
       const t = cfg.titles || {};
-      const rows = [["pos", "Tills"], ["orders", "Order screens"], ["kitchen", "Kitchen screen"], ["display", "Customer display"], ["backend", "Backend"]];
+      const rows = [["pos", "Tills"], ["orders", "Order screens"], ["kitchen", "Kitchen screen"], ["runner", "Runner screen"], ["display", "Customer display"], ["backend", "Backend"]];
       return rows.map(([k, label]) => `<label class="field" for="tt-${k}">${label}</label><input type="text" id="tt-${k}" data-tt="${k}" maxlength="80" value="${esc(t[k] || "")}" placeholder="${esc(TAB_TITLES[k])}">`).join("")
         + `<p class="note" style="margin-top:8px;">Example: ${esc(tabTitle("pos", "Starlight Suite"))}</p>
         <div class="feature-actions"><button type="button" class="btn btn-ghost" data-act="tt-reset">Back to the standard names</button><button type="button" class="btn btn-solid" data-act="save-editor" data-key="tabTitles">Save</button></div>`;

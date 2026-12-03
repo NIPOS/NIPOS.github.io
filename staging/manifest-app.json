@@ -2,7 +2,7 @@
   "name": "STAGING NIPOS",
   "short_name": "STAGING NIPOS",
   "id": "./app.html",
-  "start_url": "./app.html",
+  "start_url": "./",
   "scope": "./",
   "display": "standalone",
   "background_color": "#0c1826",

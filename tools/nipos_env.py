@@ -64,7 +64,9 @@ def write_tree(d, files):
 
 def production_keys():
     """Production's own public anon key and push key, read from production as it stands."""
-    db = (PROD_DIR / "db.js").read_text(); idx = (PROD_DIR / "index.html").read_text()
+    # The till moved from index.html to till.html; whichever holds the push key is the till.
+    db = (PROD_DIR / "db.js").read_text()
+    idx = "".join((PROD_DIR / n).read_text() for n in ("till.html", "index.html") if (PROD_DIR / n).exists())
     a, v = ANON_RE.search(db), VAPID_RE.search(idx)
     if not a or not v or PROD_REF not in db: die("production/ doesn't have its database settings where expected")
     return a.group(1), v.group(1)

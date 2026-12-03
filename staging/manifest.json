@@ -1,7 +1,7 @@
 {
   "name": "STAGING NIPOS - Non Integrated POS",
   "short_name": "STAGING NIPOS",
-  "start_url": "./index.html",
+  "start_url": "./till.html",
   "display": "standalone",
   "background_color": "#0c1826",
   "theme_color": "#0c1826",

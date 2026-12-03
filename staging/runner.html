@@ -1,0 +1,362 @@
+<!doctype html>
+<html lang="en-GB">
+<head>
+<script>
+/* STAGING copy of NIPOS. Everything it saves in this browser is filed under "nipos-staging:", so it
+   stays apart from production, which shares this website. */
+(function () {
+  var P = "nipos-staging:", S = Storage.prototype, g = S.getItem, s = S.setItem, r = S.removeItem;
+  S.getItem = function (k) { return g.call(this, P + k); };
+  S.setItem = function (k, v) { return s.call(this, P + k, v); };
+  S.removeItem = function (k) { return r.call(this, P + k); };
+  // The pages rename their own tab (venue, screen); keep STAGING at the front of it.
+  function tag() { if (document.title.indexOf("STAGING") !== 0) document.title = "STAGING · " + document.title; }
+  new MutationObserver(tag).observe(document.documentElement, { subtree: true, childList: true, characterData: true });
+  document.addEventListener("DOMContentLoaded", function () {
+    tag();
+    var b = document.createElement("div");
+    b.textContent = "STAGING";
+    b.setAttribute("aria-hidden", "true");
+    b.style.cssText = "position:fixed;top:max(4px, env(safe-area-inset-top, 0px));left:50%;transform:translateX(-50%);z-index:2147483647;pointer-events:none;background:#e65100;color:#fff;font:800 11px/1 system-ui,sans-serif;letter-spacing:.14em;padding:4px 10px;border-radius:0 0 6px 6px;opacity:.92";
+    document.body.appendChild(b);
+  });
+})();
+</script>
+
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>STAGING · NIPOS Runner</title>
+<link rel="manifest" href="manifest-app.json">
+<meta name="theme-color" content="#0c1826">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="NIPOS">
+<link rel="icon" href="favicon.ico" sizes="any">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@500;600;700;800&family=Atkinson+Hyperlegible+Next:wght@400;500;600;700;800&display=swap">
+<style>
+:root{
+  --bg:#0c1826; --surface:#13212f; --surface-2:#1a2e3f; --border:#253d52;
+  --text:#eef4f8; --text-muted:#8fa5b8;
+  --accent:#f0a13a; --accent-ink:#2b1a02; --accent-soft:rgba(240,161,58,.16);
+  --success:#49c98d; --success-ink:#052018; --success-soft:rgba(73,201,141,.16);
+  --danger:#ff7a68; --danger-soft:rgba(255,122,104,.14);
+  --shadow: 0 1px 2px rgba(0,0,0,.35), 0 8px 24px -12px rgba(0,0,0,.55);
+}
+:root[data-theme="light"]{
+  --bg:#f5f7fa; --surface:#ffffff; --surface-2:#eef2f6; --border:#dbe3ea;
+  --text:#16232f; --text-muted:#5b6e7f;
+  --accent:#c9791e; --accent-ink:#2b1a02; --accent-soft:rgba(201,121,30,.12);
+  --success:#1f8f5f; --success-ink:#eafff5; --success-soft:rgba(31,143,95,.12);
+  --danger:#c53c2c; --danger-soft:rgba(197,60,44,.1);
+  --shadow: 0 1px 2px rgba(16,30,45,.06), 0 8px 24px -12px rgba(16,30,45,.18);
+}
+*{box-sizing:border-box;}
+[hidden]{display:none !important;}
+body{background:var(--bg);color:var(--text);font-family:'Atkinson Hyperlegible Next',-apple-system,BlinkMacSystemFont,'Segoe UI',Arial,sans-serif;margin:0;padding:0 0 max(40px, env(safe-area-inset-bottom));}
+.runner-band{position:sticky;top:0;z-index:30;padding-top:max(8px, env(safe-area-inset-top));}
+.wrap{padding:12px 16px;max-width:1200px;margin:0 auto;}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;font:inherit;font-weight:800;font-size:16px;border-radius:12px;min-height:48px;padding:0 18px;cursor:pointer;border:1px solid var(--border);background:var(--surface-2);color:var(--text);text-decoration:none;}
+.btn-accent{background:var(--success);color:var(--success-ink);border-color:var(--success);}
+.filters{display:flex;gap:8px;margin:4px 0 6px;flex-wrap:wrap;}
+.filters button{font:inherit;font-weight:800;font-size:15px;min-height:44px;padding:0 18px;border-radius:999px;border:2px solid var(--border);background:var(--surface);color:var(--text);cursor:pointer;}
+.filters button[aria-pressed="true"]{background:var(--text);border-color:var(--text);color:var(--bg);}
+.list-title{font-family:'Plus Jakarta Sans',system-ui,sans-serif;font-size:20px;margin:18px 0 10px;display:flex;align-items:baseline;gap:10px;}
+.list-title .count{font-family:'Atkinson Hyperlegible Next',system-ui,sans-serif;font-size:15px;font-weight:600;color:var(--text-muted);}
+.grid{display:grid;grid-template-columns:repeat(auto-fill, minmax(min(100%, 320px), 1fr));gap:12px;align-items:start;}
+/* The one thing a runner taps: big, full width. */
+#readyGrid .oc-actions .btn{width:100%;min-height:60px;font-size:18px;}
+#makingGrid .oc{opacity:.85;}
+#makingGrid .oc-actions{display:none;}
+/* Being made: just enough to know what's coming (table, stage, what's in it). */
+#makingGrid .oc-line.oc-muted{display:none;}
+.part-note{display:flex;align-items:center;gap:6px;font-size:14px;font-weight:600;}
+.part-note .ic{width:16px;height:16px;}
+.empty{color:var(--text-muted);background:var(--surface);border:1px dashed var(--border);border-radius:14px;padding:18px;font-size:16px;}
+.status{font-size:14px;font-weight:700;margin-top:10px;padding:10px 12px;border-radius:10px;color:var(--text);background:var(--danger-soft);border:1px solid var(--danger);}
+.picker{max-width:480px;margin:40px auto;padding:0 16px;}
+.picker h1{font-family:'Plus Jakarta Sans',system-ui,sans-serif;font-size:24px;margin:0 0 6px;}
+.picker p{color:var(--text-muted);margin:0 0 16px;}
+.picker .venue-choice{width:100%;margin-bottom:8px;justify-content:flex-start;gap:10px;}
+.toast{position:fixed;left:50%;bottom:max(20px, env(safe-area-inset-bottom));transform:translateX(-50%);background:var(--text);color:var(--bg);font-weight:700;padding:12px 18px;border-radius:12px;z-index:50;max-width:calc(100% - 32px);}
+</style>
+<link rel="stylesheet" href="nipos.css?v=20261203b">
+</head>
+<body>
+<div class="picker" id="venuePicker" hidden>
+  <h1>Choose a venue</h1>
+  <p>Which venue are you running orders for?</p>
+  <div id="venueList"></div>
+  <a class="btn" href="./" data-app-home hidden>All apps</a>
+</div>
+
+<div id="runnerView" hidden>
+  <header class="venue-band runner-band">
+    <div class="grow">
+      <h1 class="venue-name" data-venue-name>Runner</h1>
+      <span class="staff-name" data-staff-name></span>
+    </div>
+    <button class="band-btn" id="switchVenueBtn" type="button" hidden>Switch venue</button>
+    <a class="band-btn" href="./" data-app-home hidden style="text-decoration:none;">All apps</a>
+    <button class="band-btn" id="signOutBtn" type="button">Sign out</button>
+  </header>
+  <main class="wrap">
+    <div class="status" id="dbStatus" role="status" hidden>Can't reach the database. These orders may be out of date.</div>
+    <div class="filters" role="group" aria-label="Show">
+      <button type="button" data-filter="all" aria-pressed="true">All</button>
+      <button type="button" data-filter="bar" aria-pressed="false">Drinks</button>
+      <button type="button" data-filter="kitchen" aria-pressed="false">Food</button>
+    </div>
+    <h2 class="list-title">Ready to take out <span class="count" id="readyCount"></span></h2>
+    <div class="grid" id="readyGrid"></div>
+    <h2 class="list-title">Being made <span class="count" id="makingCount"></span></h2>
+    <div class="grid" id="makingGrid"></div>
+  </main>
+</div>
+
+<p class="picker" id="loadingView">Loading…</p>
+<div class="toast" id="toast" role="status" hidden></div>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.js"></script>
+<script src="db.js?v=20261203b"></script>
+<script src="nipos-app.js?v=20261203b"></script>
+<script>
+// The Runner screen: for food and drink runners. It shows this venue's open orders - the ones ready
+// to take out first, each with one big Delivered button, then the ones still being made (nothing to
+// tap). Delivered does exactly what the till's Open Orders does: the order goes from every screen and
+// whoever took it gets a "delivered" notice. Who can open it: Backend > Users > Runner screen.
+initTheme();
+window.NIPOS_PAGE = "runner";
+const SEND_PUSH_URL = "https://lneypwbdsvfmmpyjwwcu.supabase.co/functions/v1/send-push";
+const LS_FILTER = "nipos.runnerFilter";
+const ordersStore = rowStore("open_orders", 2000);
+let currentUser = null, currentUserId = null, myVenues = [], currentVenue = null;
+let openOrders = [], deliveredHere = new Map(), knownReady = null, foodNames = new Set(), pollTimer = null, filter = "all";
+let audioCtx = null; // db.js wakes it on every tap
+try { const f = localStorage.getItem(LS_FILTER); if (["all", "bar", "kitchen"].includes(f)) filter = f; } catch (e) {}
+
+function show(id){ ["venuePicker", "runnerView", "loadingView"].forEach(x => { document.getElementById(x).hidden = x !== id; }); }
+function showToast(msg){
+  const el = document.getElementById("toast");
+  el.textContent = msg; el.hidden = false;
+  clearTimeout(showToast.t); showToast.t = setTimeout(() => { el.hidden = true; }, 3500);
+}
+function canRun(u){ return !!(u && !u.system && u.perms && u.perms.active !== false && (u.perms.globalAdmin || u.perms.runnerScreen)); }
+
+// Food or drink, for the filter: new orders say so on each line; older ones are looked up by name.
+async function loadFoodNames(){
+  if (!currentVenue) return;
+  try {
+    const [{ data: cats }, { data: items }] = await Promise.all([
+      supabaseClient.from("categories").select("data").eq("venue_id", currentVenue.id),
+      supabaseClient.from("catalogue_items").select("data").eq("venue_id", currentVenue.id)]);
+    const foodCats = new Set((cats || []).filter(c => c.data.mode === "food").map(c => c.data.id));
+    foodNames = new Set((items || []).filter(i => foodCats.has(i.data.categoryId)).map(i => i.data.name));
+  } catch (e) {}
+}
+function isFoodName(name){ const base = String(name || "").replace(/ \+ .*$/, "").replace(/ \([^)]*\)$/, ""); return foodNames.has(base) || foodNames.has(name); }
+// An order's parts (Drinks, Food) still to go out. With the kitchen screen on, each part is made and
+// marked ready on its own screen, so a runner can take the drinks out before the food is ready.
+function partsOf(o){
+  const all = featureOn("kitchenScreen") ? orderStations(o, isFoodName) : ["bar"];
+  return all.filter(st => !o[st + "Delivered"]);
+}
+function partItems(o, st){ return (o.items || []).filter(i => st === "kitchen" ? lineIsFood(i, isFoodName) : !lineIsFood(i, isFoodName)); }
+// What the runner can take out now: one entry per order, either the whole of what's left (everything
+// left is ready) or a single part that's ready ahead of the rest.
+function runs(){
+  const out = [];
+  openOrders.forEach(o => {
+    if (o.delivered || o.flagged) return;
+    const parts = partsOf(o);
+    if (!parts.length) return;
+    const ready = parts.filter(st => stationReady(o, st));
+    if (!ready.length) return;
+    if (ready.length === parts.length) out.push({ o, part: null, parts });
+    else ready.forEach(st => out.push({ o, part: st, parts }));
+  });
+  return out.filter(r => filter === "all" || (r.part ? r.part === filter : r.parts.includes(filter))).sort((a, b) => a.o.ts - b.o.ts);
+}
+function runKey(r){ return r.o.id + ":" + (r.part || "all"); }
+// The order as the runner sees it: only the lines still to go out (or just this part's lines).
+function runOrder(r){
+  const keep = r.part ? [r.part] : r.parts, full = featureOn("kitchenScreen") ? orderStations(r.o, isFoodName) : ["bar"];
+  const items = keep.length === full.length ? r.o.items : keep.flatMap(st => partItems(r.o, st));
+  return { ...r.o, items, ready: true };
+}
+function matchesFilter(o){ return filter === "all" || partsOf(o).includes(filter); }
+
+function render(){
+  const ready = runs();
+  const readyIds = new Set(ready.filter(r => !r.part).map(r => r.o.id));
+  const making = sortOrdersByPriority(openOrders.filter(o => !o.delivered && !readyIds.has(o.id) && partsOf(o).length && matchesFilter(o) && (o.flagged || partsOf(o).some(st => !stationReady(o, st)))));
+  const readyGrid = document.getElementById("readyGrid"), makingGrid = document.getElementById("makingGrid");
+  readyGrid.innerHTML = ""; makingGrid.innerHTML = "";
+  document.getElementById("readyCount").textContent = ready.length ? `(${ready.length})` : "";
+  document.getElementById("makingCount").textContent = making.length ? `(${making.length})` : "";
+  ready.forEach((r, i) => {
+    const o = runOrder(r), name = r.part ? STATION_NAMES[r.part] : "";
+    const card = buildOrderCard(o, { isNext: i === 0, tillView: true, onDeliver: () => markDelivered(r.o.id, r.part) });
+    if (r.part) {
+      const badge = card.querySelector(".state-badge.ready"); if (badge) badge.lastChild.textContent = `${name} ready`;
+      const btn = card.querySelector(".oc-actions .btn"); if (btn) btn.textContent = `${name} delivered${o.table ? " to table " + o.table : ""}`;
+      const left = r.parts.filter(st => st !== r.part).map(st => STATION_NAMES[st].toLowerCase());
+      if (left.length) card.querySelector(".oc-items").insertAdjacentHTML("afterend", `<div class="oc-muted part-note">${icon("clock")} The ${esc(left.join(" and "))} for this table is still being made.</div>`);
+    }
+    readyGrid.appendChild(card);
+  });
+  making.forEach(o => {
+    const parts = partsOf(o), full = featureOn("kitchenScreen") ? orderStations(o, isFoodName) : ["bar"];
+    const shown = parts.length === full.length ? o : { ...o, items: parts.flatMap(st => partItems(o, st)) };
+    const gone = full.filter(st => o[st + "Delivered"]).map(st => STATION_NAMES[st]);
+    const card = buildOrderCard(shown, { tillView: true, partsNote: featureOn("kitchenScreen") ? stationsNote(o, full) : "" });
+    if (gone.length) card.querySelector(".oc-items").insertAdjacentHTML("afterend", `<div class="oc-muted part-note">${icon("check")} ${esc(gone.join(" and "))} already delivered.</div>`);
+    makingGrid.appendChild(card);
+  });
+  if (!ready.length) readyGrid.innerHTML = `<div class="empty">Nothing ready to take out right now. Orders show here as soon as the bar or kitchen marks them ready.</div>`;
+  if (!making.length) makingGrid.innerHTML = `<div class="empty">Nothing being made.</div>`;
+}
+
+async function pullOrders(){
+  if (!currentVenue) return;
+  const rows = await ordersStore.fetchAll();
+  document.getElementById("dbStatus").hidden = !!rows;
+  if (!rows) return;
+  // A poll that set off before a Delivered tap went through mustn't bring that order back.
+  deliveredHere.forEach((t, id) => { if (Date.now() - t > 60000) deliveredHere.delete(id); });
+  openOrders = rows.filter(o => !deliveredHere.has(o.id));
+  healReadyOrders(openOrders, isFoodName);
+  // A sound when an order becomes ready (not for the ones already waiting when the screen opened).
+  const readyNow = new Set(runs().map(runKey));
+  if (knownReady && [...readyNow].some(id => !knownReady.has(id))) {
+    try { playNotificationSound(audioCtx, alertSound("other", currentUser)); } catch (e) {}
+  }
+  knownReady = readyNow;
+  render();
+}
+
+async function sendPushNotification(toUserId, message){
+  const body = JSON.stringify({ toUserId, fromUserId: currentUserId, title: currentUser ? `${currentUser.name} says` : "Notification", body: message, urgent: false });
+  try { await fetch(SEND_PUSH_URL, { method: "POST", headers: { "Content-Type": "application/json", "apikey": SUPABASE_ANON_KEY }, body }); } catch (e) {}
+}
+function tellWhoTookIt(o, what){
+  if (!o.placedById) return;
+  const message = `Table ${o.table || "?"}: ${what || "order"} delivered`;
+  saveNotification({ id: "n" + Date.now() + Math.random().toString(36).slice(2, 6), ts: Date.now(), toUserId: o.placedById, fromUserId: currentUserId, fromName: currentUser ? currentUser.name : "Someone", message, urgent: false });
+  sendPushNotification(o.placedById, message);
+}
+// The last of an order goes out: it comes off every screen, as on the till. Only the screen that
+// actually removes it counts it, so two runners tapping the same order never send the notice twice.
+async function removeOrder(o){
+  openOrders = openOrders.filter(x => x.id !== o.id);
+  deliveredHere.set(o.id, Date.now());
+  render();
+  let removed = true;
+  if (outbox.some(x => x.table === "open_orders")) await ordersStore.remove(o.id);
+  else try {
+    const { data, error } = await supabaseClient.from("open_orders").delete().eq("id", o.id).select("id");
+    if (error) throw error;
+    removed = !!(data && data.length);
+  } catch (e) { await ordersStore.remove(o.id); }
+  return removed;
+}
+// part: "bar" or "kitchen" when only that part is going out now; null for everything that's left.
+async function markDelivered(id, part){
+  const o = openOrders.find(x => x.id === id);
+  const r = o && runs().find(x => x.o.id === id && x.part === (part || null));
+  if (!r) { showToast("That isn't ready to take out yet."); render(); return; }
+  if (knownReady) knownReady.delete(runKey(r));
+  if (part) {
+    const name = STATION_NAMES[part];
+    const fresh = await mergeOpenOrder(id, { [part + "Delivered"]: true, [part + "DeliveredAt"]: Date.now(), [part + "DeliveredBy"]: currentUser ? currentUser.name : null });
+    if (!fresh) { showToast(`Couldn't save that. ${orderLabel(o)} may already be delivered.`); pullOrders(); return; }
+    // Someone else took the rest out at the same moment: that was the last of it.
+    if (!partsOf(fresh).length) await removeOrder(fresh);
+    else { openOrders = openOrders.map(x => x.id === id ? fresh : x); render(); }
+    showToast(`${orderLabel(o)}: ${name.toLowerCase()} delivered`);
+    tellWhoTookIt(o, name.toLowerCase());
+    logActivity(`${name} delivered`, orderLabel(o));
+    return;
+  }
+  const removed = await removeOrder(o);
+  if (!removed) { showToast(`${orderLabel(o)} was already delivered by someone else.`); return; }
+  const half = r.parts.length < (featureOn("kitchenScreen") ? orderStations(o, isFoodName).length : 1);
+  showToast(`${orderLabel(o)} delivered`);
+  tellWhoTookIt(o, half ? STATION_NAMES[r.parts[0]].toLowerCase() : "order");
+  logActivity(half ? `${STATION_NAMES[r.parts[0]]} delivered` : "Order delivered", orderLabel(o));
+}
+
+function renderVenuePicker(){
+  const wrap = document.getElementById("venueList");
+  wrap.innerHTML = "";
+  myVenues.forEach(v => {
+    const b = document.createElement("button");
+    b.type = "button"; b.className = "btn btn-solid venue-choice";
+    b.innerHTML = `<span class="venue-swatch" style="background:${VENUE_ACCENTS[venueAccentKey(v)].color}"></span>${esc(v.name)}`;
+    b.addEventListener("click", () => { setCurrentVenueId(v.id); openVenue(v); });
+    wrap.appendChild(b);
+  });
+  show("venuePicker");
+}
+async function openVenue(v){
+  currentVenue = v; knownReady = null; openOrders = [];
+  await applyVenueIdentity(v, currentUser.name);
+  setTabTitle("runner", v.name);
+  document.getElementById("switchVenueBtn").hidden = myVenues.length < 2;
+  renderAnnouncement(v.id);
+  applyBigText(currentUser, v.id);
+  show("runnerView");
+  render();
+  await loadFoodNames();
+  await pullOrders();
+  clearInterval(pollTimer);
+  pollTimer = setInterval(pullOrders, 3000);
+  sendHeartbeat(currentUserId, currentUser.name);
+}
+async function signOut(){
+  clearInterval(pollTimer);
+  logActivity("Signed out", "Runner screen");
+  await signOutAuth();
+  setSignedInUser(null);
+  location.replace("./");
+}
+
+async function start(){
+  connectAuthClient();
+  await syncMasterTheme();
+  const u = await fetchMyStaffRow();
+  // Not signed in, or not allowed here: the start screen signs them in and shows what they can use.
+  if (!canRun(u)) { location.replace("./"); return; }
+  currentUser = u; currentUserId = u.id;
+  setSignedInUser(u);
+  maintenanceLockScreen(maintenanceLocksOut(u), signOut);
+  startIdleWatch(() => currentUser, () => signOut());
+  myVenues = await fetchMyVenues(u);
+  if (!myVenues.length) {
+    document.getElementById("loadingView").textContent = "None of your venues are open right now.";
+    return;
+  }
+  const saved = myVenues.find(v => v.id === currentVenueId);
+  if (saved) openVenue(saved);
+  else if (myVenues.length === 1) { setCurrentVenueId(myVenues[0].id); openVenue(myVenues[0]); }
+  else renderVenuePicker();
+}
+
+document.querySelectorAll(".filters button").forEach(b => b.addEventListener("click", () => {
+  filter = b.dataset.filter;
+  try { localStorage.setItem(LS_FILTER, filter); } catch (e) {}
+  document.querySelectorAll(".filters button").forEach(x => x.setAttribute("aria-pressed", String(x === b)));
+  knownReady = null; // no sound for orders that were simply hidden by the filter
+  render(); pullOrders();
+}));
+document.querySelectorAll(".filters button").forEach(x => x.setAttribute("aria-pressed", String(x.dataset.filter === filter)));
+document.getElementById("switchVenueBtn").addEventListener("click", () => { clearInterval(pollTimer); renderVenuePicker(); });
+document.getElementById("signOutBtn").addEventListener("click", signOut);
+document.addEventListener("nipos:settingschange", () => { if (currentVenue) { renderAnnouncement(currentVenue.id); render(); } });
+// Minutes-ago on each card stay current between polls.
+setInterval(() => { if (currentVenue) render(); }, 30000);
+start();
+</script>
+</body>
+</html>

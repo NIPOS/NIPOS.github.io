@@ -24,7 +24,8 @@ const PERM_LABELS = {
   sendAnnouncements: "Send Announcements",
   notifySpecificUsers: "Notify Specific Users",
   viewActivityLogs: "View Activity Logs",
-  approveRequests: "Manager approval"
+  approveRequests: "Manager approval",
+  runnerScreen: "Runner screen"
 };
 
 let supabaseClient = null;
@@ -527,6 +528,7 @@ const TAB_TITLES = {
   pos: "NIPOS - {venue}",
   orders: "NIPOS Order Screen - {venue}",
   kitchen: "NIPOS Kitchen View - {kitchen}",
+  runner: "NIPOS Runner - {venue}",
   display: "NIPOS - Customer View",
   backend: "NIPOS Back Office - {venue}"
 };
@@ -1139,7 +1141,7 @@ function showOrderReady(n, sound) {
 }
 
 // Device health (feature "deviceHealth"): every page reports in once a minute.
-const NIPOS_VERSION = "20261203a";
+const NIPOS_VERSION = "20261203b";
 function deviceId() {
   let id = null; try { id = localStorage.getItem("nipos.deviceId"); } catch (e) {}
   if (!id) { id = "dev" + Date.now().toString(36) + Math.random().toString(36).slice(2, 8); try { localStorage.setItem("nipos.deviceId", id); } catch (e) {} }
@@ -1327,8 +1329,10 @@ function activityType(action) {
   return "other";
 }
 function activityScreenName(page) {
-  const p = page || location.pathname.split("/").pop() || "index.html";
-  return /orders/.test(p) ? "Order screen" : /backend/.test(p) ? "Backend" : /(^|\/)app\.html$/.test(p) ? "Start screen" : "Till";
+  // Pages say which screen they are (window.NIPOS_PAGE); older log entries only have the file name, and
+  // "index.html" was the till until the start screen moved to the front page.
+  const p = page || window.NIPOS_PAGE || location.pathname.split("/").pop() || "index.html";
+  return /orders/.test(p) ? "Order screen" : /backend/.test(p) ? "Backend" : /^start$|(^|\/)app\.html$/.test(p) ? "Start screen" : /^runner|runner\.html$/.test(p) ? "Runner screen" : "Till";
 }
 // Entries are queued and sent together every few seconds (one request, not one per tap). Anything
 // that has to land before the person is signed out (signing out itself) passes now = true.
@@ -1342,7 +1346,7 @@ function queueActivity(row) { activityQueue.push(row); saveActivityQueue(); }
 // Backend works across the whole site, so its entries belong to "NIPOS Backend", not a venue; the venue
 // a Backend change was for (if just one) is kept alongside as data.venueId.
 function activityRow(action, detail, venueId, type) {
-  const ts = Date.now(), page = location.pathname.split("/").pop() || "index.html", backend = /backend/.test(page);
+  const ts = Date.now(), page = window.NIPOS_PAGE || location.pathname.split("/").pop() || "index.html", backend = /backend/.test(page);
   const venue = venueId === undefined ? (currentVenueId || null) : venueId;
   const data = { action, type: type || activityType(action), detail: String(detail || "").slice(0, 300), by: signedInUserName || "", page };
   if (backend && venue && type !== "taps") data.venueId = venue;
@@ -1898,7 +1902,7 @@ function orderStations(o, isFood) {
 // Orders accepted or finished before the bar and kitchen were split fall back to the whole order.
 function stationAccepted(o, st) { return !!o[st + "Accepted"] || !!o[st + "Ready"] || !!o.ready || (!o.stationsUsed && !!o.accepted); }
 function stationReady(o, st) { return !!o[st + "Ready"] || !!o.ready; }
-function stationStageText(o, st) { return stationReady(o, st) ? "ready" : stationAccepted(o, st) ? "in progress" : "not started"; }
+function stationStageText(o, st) { return o[st + "Delivered"] ? "delivered" : stationReady(o, st) ? "ready" : stationAccepted(o, st) ? "in progress" : "not started"; }
 // The order as one part sees it, for orderStage() and buildOrderCard().
 function orderForStation(o, st) {
   return { ...o, accepted: stationAccepted(o, st), ready: stationReady(o, st), acceptedBy: o[st + "AcceptedBy"] || (o.stationsUsed ? null : o.acceptedBy) };

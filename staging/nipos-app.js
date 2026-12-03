@@ -8,7 +8,10 @@
   var KEY = "nipos.installPromptClosedAt", AWAY = 14 * 864e5;
   function ready(fn) { if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", fn); else fn(); }
   ready(function () {
-    document.querySelectorAll("[data-app-home]").forEach(function (el) { el.hidden = false; });
+    // Someone with only one part of NIPOS goes straight to it from the start screen, so "All apps" would
+    // just bring them back to the same page: keep it hidden for them.
+    var apps = 2; try { apps = Number(localStorage.getItem("nipos.appCount")) || 2; } catch (e) {}
+    if (apps > 1) document.querySelectorAll("[data-app-home]").forEach(function (el) { el.hidden = false; });
     if (standalone) return;
     if (!ios || /install\.html$/.test(location.pathname)) return;
     var closedAt = 0;
