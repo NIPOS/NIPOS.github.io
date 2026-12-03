@@ -124,6 +124,10 @@ input[type="text"],input[type="password"],input[type="number"],select{width:100%
   body{background:#fff !important;color:#000 !important;}
   .rp-sec,.kpi-tile{background:#fff !important;color:#000 !important;}
 }
+.pay-colour-rows{display:grid;gap:10px;}
+.pay-colour-row{display:flex;align-items:center;gap:12px;min-height:44px;}
+.pay-colour-row input[type="color"]{width:52px;height:44px;padding:0;border:1px solid var(--border);border-radius:8px;background:none;cursor:pointer;}
+.pay-colour-row .tag{min-width:64px;justify-content:center;font-size:14px;padding:5px 12px;}
 .nav-group{margin:0 0 10px;}
 .nav-group:not(:has(.nav-item:not([hidden]))){display:none;}
 .nav-group-title{font-size:11.5px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;color:var(--text-muted);padding:6px 12px 4px;}
@@ -407,7 +411,7 @@ table.data-table tr:last-child td{border-bottom:0;}
   .kpi-row{grid-template-columns:1fr 1fr;}
 }
 </style>
-<link rel="stylesheet" href="nipos.css?v=20261115d">
+<link rel="stylesheet" href="nipos.css?v=20261202p">
 </head>
 <body>
 <div class="login-gate" id="loginGate">
@@ -857,6 +861,13 @@ table.data-table tr:last-child td{border-bottom:0;}
         <div class="feature-actions"><button type="button" class="btn btn-solid" id="siteNameSave">Save name</button></div>
         <p class="note" id="siteNameMsg" role="status"></p>
       </div>
+      <h2 class="layout-title">Payment badges</h2>
+      <p class="note">The badge on every order on the order screen (and the till's Open Orders) that says how it's being paid. The text on each badge turns black or white by itself so it always reads.</p>
+      <div class="card" id="payColourCard" style="max-width:560px;">
+        <div class="pay-colour-rows" id="payColourRows"></div>
+        <div class="feature-actions"><button type="button" class="btn btn-solid" id="payColourSave">Save colours</button><button type="button" class="btn btn-ghost" id="payColourReset">Back to the standard colours</button></div>
+        <p class="note" id="payColourMsg" role="status"></p>
+      </div>
       <h2 class="layout-title">Master theme</h2>
       <p class="note">Changes the colours on every till, order screen and Backend. Devices that are open switch within a minute. Each device's own switch still flips between the theme's normal colours and its dark mode. Green (ready), red (problem or refund) and yellow (in progress) keep their meaning in every theme.</p>
       <p class="note" id="themeMsg" role="status"></p>
@@ -1027,8 +1038,8 @@ table.data-table tr:last-child td{border-bottom:0;}
 </div>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.js"></script>
-<script src="db.js?v=20261115d"></script>
-<script src="nipos-app.js?v=20261115d"></script>
+<script src="db.js?v=20261202p"></script>
+<script src="nipos-app.js?v=20261202p"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.5.1/chart.umd.min.js"></script>
 <script>
 initTheme();
@@ -1219,7 +1230,7 @@ function applyLoginState(){
   }
   setSignedInUser(currentUser);
   maintenanceLockScreen(maintenanceLocksOut(currentUser), signOutBackend);
-  if (currentUser && currentUser.system) { renderThemes(); renderLayouts(); renderWipeVenues(); renderFeaturesIfIdle(); if (document.activeElement !== document.getElementById("siteNameInput")) document.getElementById("siteNameInput").value = siteName(); }
+  if (currentUser && currentUser.system) { renderThemes(); renderLayouts(); renderPayColours(); renderWipeVenues(); renderFeaturesIfIdle(); if (document.activeElement !== document.getElementById("siteNameInput")) document.getElementById("siteNameInput").value = siteName(); }
   renderNotifyNav();
   if (currentUser && !idleStarted) { idleStarted = true; startIdleWatch(() => currentUser, () => signOutBackend()); startDeviceReports(() => ({ venue: "NIPOS Backend" })); }
   if (currentUser && !currentUser.system) setTimeout(() => runRemoteCommands(currentVenueId), 0);
@@ -1602,6 +1613,25 @@ function refreshCornerIdentity(){
   } else renderSidebarAccount();
 }
 
+// Payment badges (Cash / Card / Tab) on order cards: one colour each, for every venue and theme.
+function renderPayColours(colours){
+  const c = colours || payColours(), about = { cash: "Paid in cash", card: "Paid by card", tab: "On a tab, paid at the end" };
+  document.getElementById("payColourRows").innerHTML = Object.keys(PAY_COLOUR_DEFAULTS).map(k => `<label class="pay-colour-row">
+      <input type="color" data-pay-colour="${k}" value="${c[k]}" aria-label="${PAY_LABELS[k]} badge colour">
+      <span class="tag pay-tag" data-pay-preview="${k}" style="background:${c[k]};color:${inkFor(c[k])}">${PAY_LABELS[k]}</span>
+      <span class="note" style="margin:0;">${about[k]}</span></label>`).join("");
+}
+document.getElementById("payColourRows").addEventListener("input", e => {
+  const k = e.target.dataset.payColour; if (!k) return;
+  const b = document.querySelector(`[data-pay-preview="${k}"]`); b.style.background = e.target.value; b.style.color = inkFor(e.target.value);
+  document.getElementById("payColourMsg").textContent = "Not saved yet.";
+});
+document.getElementById("payColourReset").addEventListener("click", () => { renderPayColours({ ...PAY_COLOUR_DEFAULTS }); document.getElementById("payColourMsg").textContent = "Not saved yet."; });
+document.getElementById("payColourSave").addEventListener("click", async () => {
+  const value = { enabled: true };
+  document.querySelectorAll("[data-pay-colour]").forEach(i => { value[i.dataset.payColour] = i.value; });
+  if (await saveFeature("paymentColours", value, "Payment badge colours saved.")) { applyPayColours(); document.getElementById("payColourMsg").textContent = "Saved. Order screens change within a minute."; }
+});
 document.getElementById("siteNameSave").addEventListener("click", async () => {
   const name = document.getElementById("siteNameInput").value.trim() || "Cleethorpes Pearl";
   if (await saveFeature("siteName", { enabled: true, name }, `The name for all venues is now ${name}.`)) { refreshCornerIdentity(); document.getElementById("siteNameMsg").textContent = `Saved: ${name}.`; }
@@ -2959,6 +2989,7 @@ const FIND_INDEX = [
   ["Features", "master settings features switches", "themes", { tab: "ms-features" }],
   ["Themes", "theme colours look dark mode master theme", "themes", { tab: "ms-looks", target: "#themeGrid" }],
   ["Till layout", "layout till screen tiles dock", "themes", { tab: "ms-looks", target: "#layoutGrid" }],
+  ["Payment badge colours", "cash card tab badge colour order screen", "themes", { tab: "ms-looks", target: "#payColourCard" }],
   ["Reset for service", "wipe clear reset sales test night", "themes", { tab: "ms-wipe" }],
   ["Test data", "maintenance test data clear", "testdata"]
 ].map(([label, words, page, opt]) => ({ label, words, page, ...(opt || {}) }));

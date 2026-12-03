@@ -1139,7 +1139,7 @@ function showOrderReady(n, sound) {
 }
 
 // Device health (feature "deviceHealth"): every page reports in once a minute.
-const NIPOS_VERSION = "20261115d";
+const NIPOS_VERSION = "20261202p";
 function deviceId() {
   let id = null; try { id = localStorage.getItem("nipos.deviceId"); } catch (e) {}
   if (!id) { id = "dev" + Date.now().toString(36) + Math.random().toString(36).slice(2, 8); try { localStorage.setItem("nipos.deviceId", id); } catch (e) {} }
@@ -1983,6 +1983,26 @@ async function claimRefund(o, byName, byId) {
 // venueName / venueColor (a kitchen cooking for several venues),
 // tillView (the till's Open Orders: no Accept or Ready, only Delivered once it's ready),
 // alreadyRefunded / onCloseRefunded (the flagged item was refunded already) }
+// How an order is being paid, as a coloured badge: Cash, Card or Tab (still to pay, on a tab). The
+// colours are set in Master settings › Themes and layouts › Payment badges; the text on each is
+// black or white, whichever reads better on that colour.
+const PAY_COLOUR_DEFAULTS = { cash: "#2E9E5B", card: "#3D8BFD", tab: "#F07A2A" };
+const PAY_LABELS = { cash: "Cash", card: "Card", tab: "Tab" };
+function payColours() {
+  const set = (typeof systemSettings !== "undefined" && systemSettings && systemSettings.paymentColours) || {};
+  const out = {};
+  Object.keys(PAY_COLOUR_DEFAULTS).forEach(k => { out[k] = /^#[0-9a-f]{6}$/i.test(set[k] || "") ? set[k] : PAY_COLOUR_DEFAULTS[k]; });
+  return out;
+}
+function applyPayColours() {
+  const root = document.documentElement.style;
+  Object.entries(payColours()).forEach(([k, hex]) => { root.setProperty("--pay-" + k, hex); root.setProperty("--pay-" + k + "-ink", inkFor(hex)); });
+}
+try { applyPayColours(); document.addEventListener("nipos:settingschange", applyPayColours); } catch (e) {}
+function payBadgeHTML(method) {
+  const k = method === "cash" ? "cash" : method === "tab" ? "tab" : "card";
+  return `<span class="tag pay-tag pay-${k}">${PAY_LABELS[k]}</span>`;
+}
 function buildOrderCard(o, opts) {
   const subItem = o.items.find(i => i.substituted);
   const state = orderStage(o), refund = state === "refund" || state === "refunding";
@@ -2011,7 +2031,7 @@ function buildOrderCard(o, opts) {
       : `<div class="oc-problem">${icon("alert")}<span>${what}${o.flagIntent === "substitute" && o.flagSubstitute ? ` Offer ${esc(o.flagSubstitute)} instead, free.` : ""}</span></div>`;
   card.innerHTML = `
     <div class="oc-top">${opts.isNext ? `<span class="state-badge next">Next</span>` : ""}${badge}${orderIsLate(o) ? `<span class="state-badge late">${icon("clock")}Late</span>` : ""}<span class="oc-time">${fmtTime(o.ts)} · ${minutesAgo(o.ts)}</span></div>
-    <div class="oc-head"><h3 class="oc-table">${esc(orderLabel(o))}</h3>${opts.venueName ? `<span class="tag oc-venue"><span class="venue-swatch" style="background:${opts.venueColor || "currentColor"}"></span>${esc(opts.venueName)}</span>` : ""}<span class="tag">${o.method === "cash" ? "Cash" : "Card"}</span></div>
+    <div class="oc-head"><h3 class="oc-table">${esc(orderLabel(o))}</h3>${opts.venueName ? `<span class="tag oc-venue"><span class="venue-swatch" style="background:${opts.venueColor || "currentColor"}"></span>${esc(opts.venueName)}</span>` : ""}${payBadgeHTML(o.method)}</div>
     <div class="oc-items">${items}</div>
     ${o.notes ? `<div class="note-box">${icon("note")}<span>${esc(o.notes)}</span></div>` : ""}
     ${flagText}

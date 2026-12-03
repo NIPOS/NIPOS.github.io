@@ -271,3 +271,9 @@ button,.btn,.tag,.state-badge,.stepper,.nav-item,.drawer-list button,.product .n
 
 /* Link from each sign-in screen to the NIPOS start screen (app.html). */
 .start-link{display:flex;align-items:center;justify-content:center;min-height:var(--tap);margin-top:10px;color:var(--text-muted);font-weight:600;font-size:14px;text-decoration:underline;text-underline-offset:3px;}
+
+/* Payment badge on each order: Cash, Card or Tab, in the colours set in Master settings. */
+.tag.pay-tag{border-color:transparent;font-weight:800;}
+.tag.pay-cash{background:var(--pay-cash,#2E9E5B);color:var(--pay-cash-ink,#141414);}
+.tag.pay-card{background:var(--pay-card,#3D8BFD);color:var(--pay-card-ink,#141414);}
+.tag.pay-tab{background:var(--pay-tab,#F07A2A);color:var(--pay-tab-ink,#141414);}
