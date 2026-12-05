@@ -718,7 +718,7 @@ table.data-table tr:last-child td{border-bottom:0;}
   .kpi-row{grid-template-columns:1fr 1fr;}
 }
 </style>
-<link rel="stylesheet" href="nipos.css?v=20261203q">
+<link rel="stylesheet" href="nipos.css?v=20261205a">
 </head>
 <body>
 <div class="login-gate" id="loginGate">
@@ -1480,8 +1480,8 @@ table.data-table tr:last-child td{border-bottom:0;}
 </div>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.js"></script>
-<script src="db.js?v=20261203q"></script>
-<script src="nipos-app.js?v=20261203q"></script>
+<script src="db.js?v=20261205a"></script>
+<script src="nipos-app.js?v=20261205a"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.5.1/chart.umd.min.js"></script>
 <script>
 initTheme();
@@ -3747,7 +3747,7 @@ const HOME_SECS = [
   { sec: "system", name: "System", icon: "shield", c: "#3B4652" }
 ];
 let homeData = null, homeLoading = false;
-function noWrsList(list){ return list.filter(x => x.method !== "wrs"); }
+function noWrsList(list){ return list; } // WRS counts in takings now
 async function loadHomeFigures(){
   if (!currentUser || !myVenues.length || homeLoading) return;
   homeLoading = true;
@@ -3785,7 +3785,7 @@ function homeSecLine(sec){
   if (!d) return sec === "maintenance" ? [String(staff), "active staff"] : ["…", "loading"];
   return {
     sales: [fmt(d.sum.grandTotal), `${d.sum.txCount} ${d.sum.txCount === 1 ? "sale" : "sales"} today`],
-    cash: [fmt(d.sum.wrsTotal || 0), "transferred to WRS today"],
+    cash: [fmt(d.sum.wrsTotal || 0), "paid to WRS today"],
     stock: [String((realItems || []).length), `products · ${d.stopRows.length} on stop`],
     customers: [String(d.tabs.length), `${d.tabs.length === 1 ? "tab" : "tabs"} open · ${fmt(d.owed)} to pay`],
     maintenance: [String(staff), `active staff · ${(myVenues || []).length} venues`],
@@ -3826,7 +3826,7 @@ function renderHome(){
       + (canSales ? (d ? kpi("Takings", fmt(d.sum.grandTotal), compareLine(d.sum.grandTotal, d.last.grandTotal))
           + kpi("Sales", d.sum.txCount, `<span class="hm-sub">${fmt(d.sum.avgOrderPence)} average</span>`)
           + kpi("Tabs open", d.tabs.length, `<span class="hm-sub">${fmt(d.owed)} still to pay</span>`)
-          + kpi("To WRS", fmt(d.sum.wrsTotal || 0), `<span class="hm-sub">kept out of takings</span>`)
+          + kpi("WRS", fmt(d.sum.wrsTotal || 0), `<span class="hm-sub">tabs paid to WRS, in takings</span>`)
         : kpi("Takings", "…", `<span class="hm-sub">Loading</span>`))
         + `<div class="hm-card hm-chart"><h3>Takings by hour</h3><div class="hm-bars">${slots.map(h => { const v = d ? Math.max(0, d.hours[h] || 0) : 0; return `<span class="${v ? "" : "zero"}" style="height:${Math.max(1, Math.round(v / max * 100))}%" title="${h}:00 ${fmt(v)}"></span>`; }).join("")}</div><div class="hm-hours">${slots.map(h => `<span>${h}</span>`).join("")}</div></div>` : "")
       + `<div class="hm-side">
@@ -3987,13 +3987,12 @@ async function loadDashboardNow(quiet){
 
   document.getElementById("venueBreakdownWrap").hidden = !allVenues;
   if (allVenues) {
-    const rows = computeVenueBreakdown(sales.filter(x => x.method !== "wrs"), myVenues);
+    const rows = computeVenueBreakdown(sales, myVenues);
     document.querySelector("#venueBreakdownTable tbody").innerHTML = rows.map(r => `<tr><td>${esc(r.name)}</td><td>${fmt(r.total)}</td><td>${r.txCount}</td></tr>`).join("") || `<tr><td colspan="3" style="color:var(--text-muted);">No sales in this range.</td></tr>`;
   }
 
   renderTarget(summary.grandTotal, startMs, endMs, venueIds);
-  // Tabs transferred to WRS are counted on the WRS tills, so the charts and people leave them out too.
-  const noWrs = list => list.filter(x => x.method !== "wrs");
+  const noWrs = list => list; // WRS counts in takings, charts and people too
   renderStaffBreakdown(noWrs(sales), noWrs(refunds), startMs, endMs, venueIds);
   const cur = bucketTotals(noWrs(sales), noWrs(refunds), bucket, 0);
   const before = bucketTotals(noWrs(prevSales), noWrs(prevRefunds), bucket, startMs - cmp.startMs);
@@ -4115,7 +4114,7 @@ function renderCharts(){
     <div class="split-row"><span class="k">Cash</span><span><span class="v">${fmt(s2.cashTotal)}</span><span class="pct">${pct(s2.cashTotal)}</span></span></div>
 
     ${all > 0 ? `<div class="split-bar" aria-hidden="true"><div class="cash" style="width:${s2.cashTotal / all * 100}%"></div><div class="card" style="flex:1"></div></div>` : ""}
-    ${s2.wrsTotal ? `<div class="oc-muted">${fmt(s2.wrsTotal)} in tabs transferred to WRS (not in these takings)</div>` : ""}
+    ${s2.wrsTotal ? `<div class="oc-muted">Includes ${fmt(s2.wrsTotal)} of tabs paid to WRS</div>` : ""}
     ${s2.refundTotal ? `<div class="oc-muted">${fmt(s2.refundTotal)} refunded in this period</div>` : ""}`;
 }
 
@@ -4575,7 +4574,7 @@ function rtItemsText(items){ return (items || []).map(i => `${i.qty}× ${i.name}
 function rtTabOwed(t){ return (t.lines || []).reduce((m, l) => m + l.pence * l.qty, 0); }
 function rtBody(p){
   if (!rtData) return `<p class="rt-empty">Loading…</p>`;
-  const d = rtFor(p), many = !p.venue && myVenues.length > 1, noW = l => l.filter(x => x.method !== "wrs");
+  const d = rtFor(p), many = !p.venue && myVenues.length > 1, noW = l => l; // WRS counts in takings
   const where = id => many ? `<div class="rt-items">${esc(venueName(id))}</div>` : "";
   if (p.show === "feed") {
     const rows = [
@@ -4623,7 +4622,7 @@ function rtBody(p){
   if (p.show === "payments") {
     const by = { cash: 0, card: 0, wrs: 0 }, n = { cash: 0, card: 0, wrs: 0 };
     d.sales.forEach(x => { const m = x.method === "cash" ? "cash" : x.method === "wrs" ? "wrs" : "card"; by[m] += x.total || 0; n[m]++; });
-    const rows = [["Cash", by.cash, n.cash], ["Card", by.card, n.card], ["Transferred to WRS", by.wrs, n.wrs], ["Still on tabs", d.tabs.reduce((t, x) => t + rtTabOwed(x), 0), d.tabs.length]], max = Math.max(1, ...rows.map(r => r[1]));
+    const rows = [["Cash", by.cash, n.cash], ["Card", by.card, n.card], ["WRS", by.wrs, n.wrs], ["Still on tabs", d.tabs.reduce((t, x) => t + rtTabOwed(x), 0), d.tabs.length]], max = Math.max(1, ...rows.map(r => r[1]));
     return `<table class="rt-table"><thead><tr><th>Method</th><th class="num">How many</th><th>Value</th></tr></thead><tbody>${rows.map(([l, v, c]) => `<tr><td>${l}</td><td class="num">${c}</td><td><span class="rt-bar" style="width:${Math.max(2, Math.round(v / max * 120))}px"></span>${fmt(v)}</td></tr>`).join("")}</tbody></table>`;
   }
   if (p.show === "staff") {
@@ -6285,10 +6284,8 @@ function categoryOf(cat, venueId, name){
 }
 // Everything a report needs, worked out once from the raw rows.
 function reportFigures(sales, refunds, tips, abandoned, cut, cat){
-  // Tabs transferred to WRS are taken (and counted) on the WRS tills, so they're left out of every
-  // figure here and listed on their own.
+  // WRS (tabs paid to WRS) counts in every figure, on its own line next to cash and card.
   const wrs = sales.filter(x => x.method === "wrs");
-  sales = sales.filter(x => x.method !== "wrs"); refunds = refunds.filter(r => r.method !== "wrs");
   const orders = sales.filter(s => !(s.items || []).length || !(s.items || []).every(i => isTipLine(i.name)));
   const lines = [];
   sales.forEach(s => (s.items || []).forEach(i => { if (!isTipLine(i.name)) lines.push({ ...i, venueId: s.venueId, sale: s, category: categoryOf(cat, s.venueId, i.name) }); }));
@@ -6305,15 +6302,16 @@ function reportFigures(sales, refunds, tips, abandoned, cut, cat){
   const byDay = by(sales, s => tradingDay(s.ts, cut), s => s.total || 0); refunds.forEach(r => { const k = tradingDay(r.ts, cut); byDay.set(k, (byDay.get(k) || 0) - (r.pence || 0)); });
   const ordersByHour = by(orders.filter(s => !s.splitPart || s.splitPart === 1), s => hourOf(s.ts), () => 1);
   const cash = sales.filter(s => (s.method || "card") === "cash").reduce((n, s) => n + (s.total || 0), 0);
-  const card = paid - cash;
+  const wrsPaid = wrs.reduce((n, s) => n + (s.total || 0), 0), card = paid - cash - wrsPaid;
   const refundCash = refunds.filter(r => (r.method || "card") === "cash").reduce((n, r) => n + (r.pence || 0), 0);
+  const refundWrs = refunds.filter(r => r.method === "wrs").reduce((n, r) => n + (r.pence || 0), 0);
   const products = new Map();
   lines.forEach(l => { const k = l.name; const p = products.get(k) || { name: k, category: l.category, qty: 0, menu: 0 }; p.qty += l.qty; p.menu += l.pence * l.qty; products.set(k, p); });
   refunds.forEach(r => { const p = products.get(r.itemName); if (p) { p.refundQty = (p.refundQty || 0) + (r.qty || 0); p.refunded = (p.refunded || 0) + (r.pence || 0); } });
   const categories = new Map();
   lines.forEach(l => { const c = categories.get(l.category) || { name: l.category, qty: 0, menu: 0 }; c.qty += l.qty; c.menu += l.pence * l.qty; categories.set(l.category, c); });
   const best = [...byHour.entries()].sort((a, b) => b[1] - a[1])[0], bestDay = [...byDay.entries()].sort((a, b) => b[1] - a[1])[0];
-  return { wrs, sales, refunds, tips, abandoned, orders, lines, paid, refunded, net, menu, discounts, dealSaved, counted, items, tipsTotal, cash, card, refundCash, refundCard: refunded - refundCash,
+  return { wrs, sales, refunds, tips, abandoned, orders, lines, paid, refunded, net, menu, discounts, dealSaved, counted, items, tipsTotal, cash, card, wrsPaid, refundWrs, refundCash, refundCard: refunded - refundCash - refundWrs,
     avg: counted ? Math.round(net / counted) : 0, perOrder: counted ? items / counted : 0, byHour, byDay, ordersByHour, products, categories, bestHour: best, bestDay,
     abandonedValue: abandoned.reduce((n, a) => n + (a.total || 0), 0) };
 }
@@ -6349,7 +6347,7 @@ function kpiSections(f, p){
     ["Best night", { html: f.bestDay ? dayLabel(f.bestDay[0]) : "-", csv: f.bestDay ? dayLabel(f.bestDay[0]) : "" }, null, f.bestDay ? fmt(f.bestDay[1]) : ""],
     ["Best seller", { html: esc(([...f.products.values()].sort((a, b) => b.qty - a.qty)[0] || {}).name || "-"), csv: ([...f.products.values()].sort((a, b) => b.qty - a.qty)[0] || {}).name || "" }, null, ""],
     ["Top category", { html: esc(([...f.categories.values()].sort((a, b) => b.menu - a.menu)[0] || {}).name || "-"), csv: ([...f.categories.values()].sort((a, b) => b.menu - a.menu)[0] || {}).name || "" }, null, ""],
-    ...(f.wrs.length ? [["Tabs transferred to WRS", money(f.wrs.reduce((n, x) => n + (x.total || 0), 0)), null, `${f.wrs.length} tab${f.wrs.length === 1 ? "" : "s"}, not in these takings (counted on the WRS tills).`]] : []),
+    ...(f.wrs.length ? [["Paid to WRS", share(f.wrsPaid - f.refundWrs, f.net), null, money(f.wrsPaid - f.refundWrs).html + ` after refunds, ${f.wrs.length} tab${f.wrs.length === 1 ? "" : "s"}`]] : []),
     ["Orders not finished", num(f.abandoned.length), p && changeCell(f.abandoned.length, p.abandoned.length, "bad"), f.abandoned.length ? `Worth ${fmt(f.abandonedValue)} at menu price.` : ""]
   ].map(r => [r[0], r[1], r[2] || { html: "", csv: "" }, { html: r[3], csv: String(r[3]).replace(/<[^>]+>/g, "") }]);
   return [{ title: "Key numbers", header: ["Measure", "This period", p ? "Change" : "", "Notes"], rows, kpi: true }];
@@ -6362,8 +6360,9 @@ function breakdownSections(f){
   s.push({ title: "Payments", header: ["Method", "Sales", "Refunds", "Net", "Share"], rows: [
     ["Card", money(f.card), money(f.refundCard), money(f.card - f.refundCard), share(f.card - f.refundCard, f.net)],
     ["Cash", money(f.cash), money(f.refundCash), money(f.cash - f.refundCash), share(f.cash - f.refundCash, f.net)],
+    ...(f.wrs.length ? [["WRS (tabs)", money(f.wrsPaid), money(f.refundWrs), money(f.wrsPaid - f.refundWrs), share(f.wrsPaid - f.refundWrs, f.net)]] : []),
   ] });
-  if (f.wrs.length) s.push({ title: "Tabs transferred to WRS (not in the takings above)", header: ["When", "Tab", "WRS tab", "Items", "Amount"], rows: f.wrs.slice().sort((a, b) => a.ts - b.ts).map(x => [fmtDayTime(x.ts), esc((x.notes || "").replace(/^Tab: /, "") || x.table || "-"), esc(x.wrsRef || "-"), num((x.items || []).reduce((n, i) => n + i.qty, 0)), money(x.total || 0)]) });
+  if (f.wrs.length) s.push({ title: "Tabs paid to WRS", header: ["When", "Tab", "WRS tab", "Items", "Amount"], rows: f.wrs.slice().sort((a, b) => a.ts - b.ts).map(x => [fmtDayTime(x.ts), esc((x.notes || "").replace(/^Tab: /, "") || x.table || "-"), esc(x.wrsRef || "-"), num((x.items || []).reduce((n, i) => n + i.qty, 0)), money(x.total || 0)]) });
   const cats = [...f.categories.values()].sort((a, b) => b.menu - a.menu);
   s.push({ title: "Categories", header: ["Category", "Items", "Sales at menu price", "Share"], rows: cats.map(c => [esc(c.name), num(c.qty), money(c.menu), share(c.menu, f.menu)]) });
   const prods = [...f.products.values()].sort((a, b) => b.menu - a.menu);

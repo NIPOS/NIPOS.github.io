@@ -79,9 +79,10 @@ Deno.serve(async (req) => {
     const r = (refunds || []).filter((x: any) => x.venue_id === v.id && !x.data?.isTest);
     const t = (tips || []).filter((x: any) => x.venue_id === v.id && !x.data?.isTest);
     const sum = (a: any[], f: (x: any) => number) => a.reduce((n, x) => n + (f(x) || 0), 0);
-    const card = sum(s.filter((x: any) => x.data.method !== "cash"), x => x.data.total), cash = sum(s.filter((x: any) => x.data.method === "cash"), x => x.data.total);
+    const cash = sum(s.filter((x: any) => x.data.method === "cash"), x => x.data.total), wrs = sum(s.filter((x: any) => x.data.method === "wrs"), x => x.data.total);
+    const card = sum(s.filter((x: any) => x.data.method !== "cash" && x.data.method !== "wrs"), x => x.data.total);
     const ref = sum(r, x => x.data.pence);
-    return { name: v.data?.name || v.id, orders: s.filter((x: any) => !x.data.splitPart || x.data.splitPart === 1).length, card, cash, refunds: ref, tips: sum(t, x => x.data.amount), takings: card + cash - ref };
+    return { name: v.data?.name || v.id, orders: s.filter((x: any) => !x.data.splitPart || x.data.splitPart === 1).length, card, cash, wrs, refunds: ref, tips: sum(t, x => x.data.amount), takings: card + cash + wrs - ref };
   });
   const total = rows.reduce((n, r) => n + r.takings, 0);
   const night = new Date(start.getTime() + 12 * 3600e3).toLocaleDateString("en-GB", { weekday: "long", day: "numeric", month: "long", timeZone: "Europe/London" });
@@ -89,8 +90,8 @@ Deno.serve(async (req) => {
     <h2 style="margin:0 0 4px;">Takings for ${esc(night)}</h2>
     <p style="margin:0 0 16px;color:#555;">6am to 6am. Total across all venues: <strong>${money(total)}</strong></p>
     <table style="border-collapse:collapse;width:100%;font-size:14px;">
-      <tr style="text-align:left;border-bottom:2px solid #111;"><th style="padding:6px;">Venue</th><th style="padding:6px;">Takings</th><th style="padding:6px;">Card</th><th style="padding:6px;">Cash</th><th style="padding:6px;">Refunds</th><th style="padding:6px;">Tips</th><th style="padding:6px;">Orders</th></tr>
-      ${rows.map(r => `<tr style="border-bottom:1px solid #ddd;"><td style="padding:6px;">${esc(r.name)}</td><td style="padding:6px;"><strong>${money(r.takings)}</strong></td><td style="padding:6px;">${money(r.card)}</td><td style="padding:6px;">${money(r.cash)}</td><td style="padding:6px;">${money(r.refunds)}</td><td style="padding:6px;">${money(r.tips)}</td><td style="padding:6px;">${r.orders}</td></tr>`).join("")}
+      <tr style="text-align:left;border-bottom:2px solid #111;"><th style="padding:6px;">Venue</th><th style="padding:6px;">Takings</th><th style="padding:6px;">Card</th><th style="padding:6px;">Cash</th><th style="padding:6px;">WRS</th><th style="padding:6px;">Refunds</th><th style="padding:6px;">Tips</th><th style="padding:6px;">Orders</th></tr>
+      ${rows.map(r => `<tr style="border-bottom:1px solid #ddd;"><td style="padding:6px;">${esc(r.name)}</td><td style="padding:6px;"><strong>${money(r.takings)}</strong></td><td style="padding:6px;">${money(r.card)}</td><td style="padding:6px;">${money(r.cash)}</td><td style="padding:6px;">${money(r.wrs)}</td><td style="padding:6px;">${money(r.refunds)}</td><td style="padding:6px;">${money(r.tips)}</td><td style="padding:6px;">${r.orders}</td></tr>`).join("")}
     </table>
     <p style="color:#777;font-size:12px;margin-top:16px;">Sent by NIPOS. Change who gets this in Backend › Master settings › Daily summary by email.</p></div>`;
   const res = await fetch("https://api.resend.com/emails", {

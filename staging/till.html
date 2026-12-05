@@ -351,9 +351,9 @@ main{padding:6px 14px 16px;max-width:640px;margin:0 auto;}
   .print-sheet.show .report-range,.print-sheet.show .section-title{color:#333;}
 }
 </style>
-<link rel="stylesheet" href="nipos.css?v=20261203q">
-<link rel="stylesheet" href="layouts.css?v=20261203q">
-<link rel="stylesheet" href="modern.css?v=20261203q">
+<link rel="stylesheet" href="nipos.css?v=20261205a">
+<link rel="stylesheet" href="layouts.css?v=20261205a">
+<link rel="stylesheet" href="modern.css?v=20261205a">
 </head>
 <body>
 
@@ -799,8 +799,8 @@ main{padding:6px 14px 16px;max-width:640px;margin:0 auto;}
 </div>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.js"></script>
-<script src="db.js?v=20261203q"></script>
-<script src="nipos-app.js?v=20261203q"></script>
+<script src="db.js?v=20261205a"></script>
+<script src="nipos-app.js?v=20261205a"></script>
 <script>
 initTheme();
 hydrateIcons();
@@ -3698,7 +3698,7 @@ function renderHistory(){
     if (entry.refund) {
       const r = entry.refund;
       const refundMethod = r.method || "card";
-      if (refundMethod !== "wrs") grand -= r.pence;
+      grand -= r.pence;
       if (refundMethod === "cash") cashTotal -= r.pence; else if (refundMethod === "wrs") wrsTotal -= r.pence; else cardTotal -= r.pence;
       const card = document.createElement("div");
       card.className = "hist-item";
@@ -3716,7 +3716,6 @@ function renderHistory(){
     const sale = entry.sale;
     const method = sale.method || "card";
     grand += sale.total;
-    if (method === "wrs") grand -= sale.total; // transferred to WRS: not NIPOS takings
     if (method === "cash") cashTotal += sale.total; else if (method === "wrs") wrsTotal += sale.total; else cardTotal += sale.total;
     const details = document.createElement("details");
     details.className = "hist-item";

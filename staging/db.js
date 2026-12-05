@@ -1175,7 +1175,7 @@ const NIPOS_VERSION = "20261203h";
 // middle, a launch the first), and its build.
 const NIPOS_RELEASE = "0.48.11";
 // The build: when it was last updated, YYYYMMDD_HHMM (UK time). Set with every update.
-const NIPOS_BUILD = "20261203_2231";
+const NIPOS_BUILD = "20261205_1326";
 function niposBuild() { return NIPOS_BUILD; }
 function niposVersionText() { return `NIPOS - v${NIPOS_RELEASE} build ${niposBuild()}`; }
 function renderBuildLines() { document.querySelectorAll("[data-nipos-build]").forEach(el => { el.textContent = niposVersionText(); }); }
@@ -1697,15 +1697,20 @@ function zReportRows(s){
   const split = s.cashSales != null, wrs = !!(s.wrsSales || s.refundWrs);
   return [
     ...(split ? [["Cash sales", m(s.cashSales)], ["Card sales", m(s.cardSales)]] : [["Cash", m(s.cashTotal)], ["Card", m(s.cardTotal)]]),
+    // Z Reads from 5 Dec 2026 count WRS in takings; older ones kept it apart and still show that way.
+    ...(s.wrsInTakings && wrs ? [["WRS sales (tabs)", m(s.wrsSales)]] : []),
     ["Takings (after refunds)", m(s.grandTotal)],
     ["Tips", m(s.gratuityTotal)], ["Discounts given", m(s.discountTotal)],
-    ["Refunds given", m(s.refundTotal) + (split ? ` (cash ${m(s.refundCash)}, card ${m(s.refundCard)})` : "")],
+    ["Refunds given", m(s.refundTotal) + (split ? ` (cash ${m(s.refundCash)}, card ${m(s.refundCard)}${s.wrsInTakings && s.refundWrs ? `, WRS ${m(s.refundWrs)}` : ""})` : "")],
     ["Abandoned (not counted)", m(s.abandonedTotal)], ["Transactions", String(s.txCount)],
     [REPORT_SECTION, "Media in drawer"],
     ["Cash in drawer" + (split ? " (cash sales − cash refunds)" : ""), m(s.cashTotal)],
     ["Card machine total" + (split ? " (card sales − card refunds)" : ""), m(s.cardTotal)],
-    ["Total takings (drawer + card machine)", m(s.cashTotal + s.cardTotal)],
-    ...(wrs ? [[REPORT_SECTION, "Tabs transferred to WRS"], ["Transferred to WRS (not in takings, counted on the WRS tills)", m(s.wrsTotal)], ["Tabs transferred", String(s.wrsCount || 0)]] : [])
+    ...(s.wrsInTakings
+      ? [...(wrs ? [["WRS (tabs paid to WRS: WRS sales − WRS refunds)", m(s.wrsTotal)], ["Tabs paid to WRS", String(s.wrsCount || 0)]] : []),
+         ["Total takings (drawer + card machine" + (wrs ? " + WRS" : "") + ")", m(s.cashTotal + s.cardTotal + (s.wrsTotal || 0))]]
+      : [["Total takings (drawer + card machine)", m(s.cashTotal + s.cardTotal)],
+         ...(wrs ? [[REPORT_SECTION, "Tabs transferred to WRS"], ["Transferred to WRS (not in takings, counted on the WRS tills)", m(s.wrsTotal)], ["Tabs transferred", String(s.wrsCount || 0)]] : [])])
   ];
 }
 
@@ -1775,7 +1780,7 @@ async function performZRead(venue, closedByName) {
         { name: "Venue", value: venue.name, inline: true },
         { name: "Cash", value: "£" + (fullSummary.cashTotal / 100).toFixed(2), inline: true },
         { name: "Card", value: "£" + (fullSummary.cardTotal / 100).toFixed(2), inline: true },
-        ...(fullSummary.wrsTotal ? [{ name: "Transferred to WRS (not in takings)", value: "£" + (fullSummary.wrsTotal / 100).toFixed(2), inline: true }] : []),
+        ...(fullSummary.wrsTotal ? [{ name: "WRS", value: "£" + (fullSummary.wrsTotal / 100).toFixed(2), inline: true }] : []),
         { name: "Takings", value: "£" + (fullSummary.grandTotal / 100).toFixed(2), inline: true },
         { name: "Refunds", value: "£" + (fullSummary.refundTotal / 100).toFixed(2), inline: true },
         { name: "Transactions", value: String(fullSummary.txCount), inline: true },
@@ -1793,17 +1798,16 @@ function computeSalesSummary(sales, refunds) {
   const refundCard = refunds.filter(r => (r.method || "card") === "card").reduce((s, r) => s + r.pence, 0);
   const cashSales = sales.filter(s => (s.method || "card") === "cash").reduce((s, x) => s + x.total, 0);
   const cardSales = sales.filter(s => (s.method || "card") === "card").reduce((s, x) => s + x.total, 0);
-  // Transfer to WRS is only offered when paying a tab: the tab moves onto a tab on the WRS tills, where
-  // the money is taken and counted, so it's kept out of NIPOS takings (and shown on its own).
+  // WRS is a payment method (offered when paying a tab): it counts in takings on its own line, like cash and card.
   const wrsSales = sales.filter(s => s.method === "wrs").reduce((s, x) => s + x.total, 0);
   const refundWrs = refunds.filter(r => r.method === "wrs").reduce((s, r) => s + r.pence, 0);
   const wrsCount = sales.filter(s => s.method === "wrs").length;
   // cashTotal / cardTotal stay net of refunds: what should be in the drawer and on the card machine.
   const cashTotal = cashSales - refundCash, cardTotal = cardSales - refundCard, wrsTotal = wrsSales - refundWrs;
-  const grandTotal = cashTotal + cardTotal;
+  const grandTotal = cashTotal + cardTotal + wrsTotal;
   const discountTotal = sales.reduce((s, x) => s + (x.discountAmount || 0), 0);
-  const txCount = sales.filter(s => s.method !== "wrs").length;
-  return { cashTotal, cardTotal, cashSales, cardSales, refundCash, refundCard, wrsTotal, wrsSales, refundWrs, wrsCount, grandTotal, discountTotal, refundTotal: refundCash + refundCard, txCount, avgOrderPence: txCount ? Math.round(grandTotal / txCount) : 0 };
+  const txCount = sales.length;
+  return { cashTotal, cardTotal, cashSales, cardSales, refundCash, refundCard, wrsTotal, wrsSales, refundWrs, wrsCount, grandTotal, discountTotal, refundTotal: refundCash + refundCard + refundWrs, txCount, wrsInTakings: true, avgOrderPence: txCount ? Math.round(grandTotal / txCount) : 0 };
 }
 
 function computeBestSellers(sales, limit, refunds) {
