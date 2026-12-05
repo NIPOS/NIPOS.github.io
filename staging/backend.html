@@ -718,7 +718,7 @@ table.data-table tr:last-child td{border-bottom:0;}
   .kpi-row{grid-template-columns:1fr 1fr;}
 }
 </style>
-<link rel="stylesheet" href="nipos.css?v=20261205b">
+<link rel="stylesheet" href="nipos.css?v=20261205c">
 </head>
 <body>
 <div class="login-gate" id="loginGate">
@@ -1094,6 +1094,16 @@ table.data-table tr:last-child td{border-bottom:0;}
         <label class="page-venue"><span>Venue</span><select id="tabsVenue" aria-label="Venue for Tab Management"></select></label></div>
       <p class="note" id="tabsNote">Every open tab, updating by itself. Tap one to see what's on it. Raising a tab's limit needs the "Change tab limits" permission.</p>
       <p class="note" id="tabsMsg" role="status"></p>
+      <details class="card open-tab-box" id="openTabBox"><summary><strong>Open a tab</strong></summary>
+        <div class="edit-row" style="margin-top:10px;">
+          <label>Venue <select id="otVenue"></select></label>
+          <label>Name <input type="text" id="otName" maxlength="40" placeholder="e.g. Sam, or Table 12"></label>
+          <label>Table <input type="text" id="otTable" maxlength="10" placeholder="optional" style="width:90px;"></label>
+          <label>Limit £ <input type="text" id="otLimit" inputmode="decimal" placeholder="no limit" style="width:100px;"></label>
+          <button type="button" class="btn btn-solid" id="otOpen">Open tab</button>
+        </div>
+        <p class="note">The tab shows on that venue's tills straight away, ready for rounds. Only a manager with "Change tab limits" can raise a limit later.</p>
+      </details>
       <div class="card staff-card"><div class="table-scroll" id="tabsList"><div class="empty" style="padding:16px;">Loading…</div></div></div>
     </section>
 
@@ -1480,8 +1490,8 @@ table.data-table tr:last-child td{border-bottom:0;}
 </div>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.js"></script>
-<script src="db.js?v=20261205b"></script>
-<script src="nipos-app.js?v=20261205b"></script>
+<script src="db.js?v=20261205c"></script>
+<script src="nipos-app.js?v=20261205c"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.5.1/chart.umd.min.js"></script>
 <script>
 initTheme();
@@ -4688,6 +4698,8 @@ function tabLinesTotal(t){ return (t.lines || []).reduce((n, l) => n + l.pence *
 async function loadTabsPage(){
   const sel = document.getElementById("tabsVenue");
   const venuesHere = myVenues.length ? myVenues : venues;
+  const ot = document.getElementById("otVenue");
+  if (!ot.options.length) ot.innerHTML = venuesHere.filter(v => v.active !== false).map(v => `<option value="${esc(v.id)}">${esc(v.name)}</option>`).join("");
   if (!sel.options.length) {
     sel.innerHTML = (venuesHere.length > 1 ? `<option value="">Every venue</option>` : "") + venuesHere.map(v => `<option value="${esc(v.id)}">${esc(v.name)}</option>`).join("");
     sel.addEventListener("change", renderTabsPage);
@@ -4701,6 +4713,25 @@ async function loadTabsPage(){
   renderTabsPage();
   if (tabModalId && !document.getElementById("tabModal").hidden) renderTabModal();
 }
+// Open a tab from the Backend: saved exactly as the till saves one, so the tills pick it up for rounds.
+document.getElementById("otOpen").addEventListener("click", async () => {
+  const msg = document.getElementById("tabsMsg"), venueId = document.getElementById("otVenue").value;
+  const name = document.getElementById("otName").value.trim(), table = document.getElementById("otTable").value.trim();
+  const limText = document.getElementById("otLimit").value.trim();
+  if (!venueId) { msg.textContent = "Pick a venue."; return; }
+  if (!name) { msg.textContent = "Give the tab a name (a person, or the table)."; document.getElementById("otName").focus(); return; }
+  let limitPence = null;
+  if (limText) { limitPence = Math.round(parseFloat(limText.replace(/[^0-9.]/g, "")) * 100); if (!(limitPence > 0)) { msg.textContent = "Type a limit like 100.00, or leave it empty for no limit."; return; } }
+  if (backendTabs.some(t => t.__venue === venueId && t.name.toLowerCase() === name.toLowerCase()) && !confirm(`There's already an open tab called "${name}" at this venue. Open another?`)) return;
+  const ts = Date.now(), id = "tab" + ts.toString(36);
+  const tab = { id, ts, name, table: table || null, cart: {}, lines: [], openedBy: currentUser ? currentUser.name : null, openedIn: "Backend", limitPence };
+  const { error } = await supabaseClient.from("tabs").insert({ id, ts, venue_id: venueId, data: tab });
+  if (error) { msg.textContent = "Couldn't open the tab: " + error.message; return; }
+  logActivity("Opened a tab", `${name}${table ? ", table " + table : ""} at ${venueName(venueId)}${limitPence ? ", limit " + fmt(limitPence) : ""} (from the Backend)`, null);
+  ["otName", "otTable", "otLimit"].forEach(i => { document.getElementById(i).value = ""; });
+  await loadTabsPage();
+  msg.textContent = `${name}'s tab is open at ${venueName(venueId)}.`;
+});
 function renderTabsPage(){
   const wrap = document.getElementById("tabsList"), venue = document.getElementById("tabsVenue").value;
   const list = backendTabs.filter(t => !venue || t.__venue === venue);
