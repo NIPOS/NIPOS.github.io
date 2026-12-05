@@ -1175,7 +1175,7 @@ const NIPOS_VERSION = "20261203h";
 // middle, a launch the first), and its build.
 const NIPOS_RELEASE = "0.48.11";
 // The build: when it was last updated, YYYYMMDD_HHMM (UK time). Set with every update.
-const NIPOS_BUILD = "20261205_1326";
+const NIPOS_BUILD = "20261205_1330";
 function niposBuild() { return NIPOS_BUILD; }
 function niposVersionText() { return `NIPOS - v${NIPOS_RELEASE} build ${niposBuild()}`; }
 function renderBuildLines() { document.querySelectorAll("[data-nipos-build]").forEach(el => { el.textContent = niposVersionText(); }); }
@@ -1649,7 +1649,7 @@ function buildReceiptHTML(title, subtitle, rows, transactions){
         ${transactions.slice().reverse().map(sale => {
           const time = fmtTime(sale.ts);
           const itemsText = sale.items.map(i => `${i.qty}× ${i.name}`).join(", ");
-          const method = sale.method === "cash" ? "Cash" : "Card";
+          const method = payMethodName(sale.method); // Cash, Card or WRS (a WRS tab used to read "Card")
           if (sale.isRefund) {
             return `<tr style="color:#c53c2c;"><td>${time}</td><td>-</td><td>${itemsText} <strong>REFUND</strong></td><td>-</td><td>${method}</td><td>−£${(sale.total/100).toFixed(2)}</td></tr>`;
           }
@@ -1926,7 +1926,7 @@ function logRefundToDiscordFor(venue, byName, refundRow, sale) {
     fields: [
       { name: "Item", value: `${refundRow.qty}x ${refundRow.itemName}`, inline: true },
       { name: "Amount", value: "£" + (refundRow.pence / 100).toFixed(2), inline: true },
-      { name: "Method", value: refundRow.method === "cash" ? "Cash" : "Card", inline: true },
+      { name: "Method", value: payMethodName(refundRow.method), inline: true },
       { name: "By", value: byName || "Unknown", inline: true }
     ],
     timestamp: new Date(refundRow.ts).toISOString()
